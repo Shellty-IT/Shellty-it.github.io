@@ -256,95 +256,103 @@ const About = () => {
                             />
                         </p>
 
-                        <h2 className="about__subhead">
-                            <strong>{t("about.approachTitle")}</strong>
-                        </h2>
-                        <p>
-                            <Trans i18nKey="about.approachIntro" />
-                        </p>
+                        <div>
+                            <h2 className="about__subhead">
+                                <strong>{t("about.approachTitle")}</strong>
+                            </h2>
+                            <p>
+                                <Trans i18nKey="about.approachIntro" />
+                            </p>
 
-                        <ul className="about__bullets">
-                            <li>
-                                <Trans
-                                    i18nKey="about.points.design"
-                                    components={{ strong: <strong /> }}
-                                />
-                            </li>
-                            <li>
-                                <Trans
-                                    i18nKey="about.points.deploy"
-                                    components={{ strong: <strong /> }}
-                                />
-                            </li>
-                            <li>
-                                <Trans
-                                    i18nKey="about.points.support"
-                                    components={{ strong: <strong /> }}
-                                />
-                            </li>
-                        </ul>
-
-                        <h2 className="about__subhead">
-                            <strong>{t("about.growthTitle")}</strong>
-                        </h2>
-                        <p>
-                            <Trans i18nKey="about.growth" />
-                        </p>
-
-                        <h2 className="about__subhead">
-                            <strong>{t("about.goalTitle")}</strong>
-                        </h2>
-                        <p>
-                            <Trans i18nKey="about.goal" />
-                        </p>
-
-                        {/* Przyciski */}
-                        <div className="about__actions">
-                            <CtaButton
-                                to="/portfolio/#portfolio"
-                                variant="primary"
-                                icon={portfolioIcon}
-                                iconGlow={portfolioGlow}
-                                kicker={t("about.cta.portfolioKicker")}
-                                title={t("about.cta.portfolioTitle")}
-                                arrow
-                            />
-
-                            <CtaButton
-                                to="/contact/#contact"
-                                icon={contactIcon}
-                                iconGlow={contactGlow}
-                                kicker={t("about.cta.contactKicker")}
-                                title={t("about.cta.contactTitle")}
-                            />
+                            <ul className="about__bullets">
+                                <li>
+                                    <Trans
+                                        i18nKey="about.points.design"
+                                        components={{ strong: <strong /> }}
+                                    />
+                                </li>
+                                <li>
+                                    <Trans
+                                        i18nKey="about.points.deploy"
+                                        components={{ strong: <strong /> }}
+                                    />
+                                </li>
+                                <li>
+                                    <Trans
+                                        i18nKey="about.points.support"
+                                        components={{ strong: <strong /> }}
+                                    />
+                                </li>
+                            </ul>
                         </div>
 
-                        {/* Social */}
-                        <div className="about__social" aria-label="Social">
-                            <a
-                                href="mailto:crispy.it.office@gmail.com"
-                                aria-label={t("about.social.emailAria")}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <FaEnvelope />
-                            </a>
-                            <a
-                                href="https://github.com/shellty-IT"
-                                aria-label={t("about.social.githubAria")}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <FaGithub />
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/in/tomasz-skorupski-a078ba389"
-                                aria-label={t("about.social.linkedinAria")}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <FaLinkedin />
-                            </a>
+                        <div>
+                            <h2 className="about__subhead">
+                                <strong>{t("about.growthTitle")}</strong>
+                            </h2>
+                            <p>
+                                <Trans i18nKey="about.growth" />
+                            </p>
+                        </div>
+
+                        <div>
+                            <h2 className="about__subhead">
+                                <strong>{t("about.goalTitle")}</strong>
+                            </h2>
+                            <p>
+                                <Trans i18nKey="about.goal" />
+                            </p>
+                        </div>
+
+                        <div>
+                            {/* Przyciski */}
+                            <div className="about__actions">
+                                <CtaButton
+                                    to="/portfolio/#portfolio"
+                                    variant="primary"
+                                    icon={portfolioIcon}
+                                    iconGlow={portfolioGlow}
+                                    kicker={t("about.cta.portfolioKicker")}
+                                    title={t("about.cta.portfolioTitle")}
+                                    arrow
+                                />
+
+                                <CtaButton
+                                    to="/contact/#contact"
+                                    icon={contactIcon}
+                                    iconGlow={contactGlow}
+                                    kicker={t("about.cta.contactKicker")}
+                                    title={t("about.cta.contactTitle")}
+                                />
+                            </div>
+
+                            {/* Social */}
+                            <div className="about__social" aria-label="Social">
+                                <a
+                                    href="mailto:crispy.it.office@gmail.com"
+                                    aria-label={t("about.social.emailAria")}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <FaEnvelope />
+                                </a>
+                                <a
+                                    href="https://github.com/shellty-IT"
+                                    aria-label={t("about.social.githubAria")}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <FaGithub />
+                                </a>
+                                <a
+                                    href="https://www.linkedin.com/in/tomasz-skorupski-a078ba389"
+                                    aria-label={t("about.social.linkedinAria")}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <FaLinkedin />
+                                </a>
+                            </div>
                         </div>
 
                     </div>
