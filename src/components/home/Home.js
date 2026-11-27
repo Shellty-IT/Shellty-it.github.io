@@ -2,8 +2,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";
-import LogoSVG from "../../assets/logo/logo_vertical";
 import CtaButton from "../ctaButton/CtaButton";
+import GlowIcon from "../glowIcon/GlowIcon";
+
+import logo3d from '../../assets/logo/logo_3d.webp';
+import logo3dGlow from '../../assets/logo/logo_3d_glow.webp';
+import logo3dHover from '../../assets/logo/logo_3d_hover.webp';
 
 import portfolioIcon from '../../assets/icons/portfolio/portfolio_cta.webp';
 import portfolioGlowIcon from '../../assets/icons/portfolio/portfolio_cta_glow.webp';
@@ -16,6 +20,7 @@ import servicesCenter from '../../assets/icons/services/services_center.webp';
 export default function Home() {
     const { t } = useTranslation();
     const [logoGlow, setLogoGlow] = useState(false);
+    const [reducedMotion] = useState(() => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
     const titleRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
     const secondaryHeadline = t("home.headline.secondary");
@@ -153,9 +158,12 @@ export default function Home() {
                     <div className="visual-orb" aria-hidden="true" />
 
                     <div className="visual-card">
-                        <div className={`logo-auto-glow${logoGlow ? ' is-glowing' : ''}`}>
-                            <LogoSVG />
-                        </div>
+                        <GlowIcon
+                            src={logo3d}
+                            srcGlow={reducedMotion ? logo3dGlow : logo3dHover}
+                            priority
+                            className={`hero-logo${logoGlow ? ' is-glowing' : ''}`}
+                        />
 
                         <div className="visual-logo-text">
                             <span className="visual-logo-shell">Shell</span>

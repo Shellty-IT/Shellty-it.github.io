@@ -54,14 +54,6 @@
     "sub": "Who I am and how I work",
     "title": "Bio",
     "p1": "Hi! I’m Tomasz Skorupski. For years, I ensured that IT systems ran smoothly by managing servers (Windows/Linux), networks, and databases. However, I realized that I wanted to do more than just fix and maintain things-I wanted to create them. Today, I use my solid technical background to build and improve digital solutions.",
-    "videoInvite": "If you prefer listening over reading - feel free to watch my short video introduction",
-    "videoInviteDirDesktop": " on the right.",
-    "videoInviteDirMobile": " below.",
-    "video": {
-      "vimeoId": "1166222682",
-      "playAria": "Play video introduction",
-      "iframeTitle": "Video introduction - Tomasz Skorupski"
-    },
     "approachTitle": "My Approach: Practical Versatility",
     "approachIntro": "I’m not just a developer, nor just an administrator. I am a versatile specialist who sees the bigger picture. My hybrid expertise ensures that the solutions I design are not only innovative but also infrastructurally robust.",
     "points": {

@@ -90,7 +90,6 @@
 .svc-icon-wrap__center {
     opacity: 0;
     z-index: 3;
-    transform: translateX(0.2%) translateY(0.2%);
     transition: opacity 0.65s ease;
 }
 

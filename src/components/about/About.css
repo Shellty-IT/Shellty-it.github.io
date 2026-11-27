@@ -191,7 +191,7 @@
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     gap: 28px;
-    align-items: start;
+    align-items: stretch;
 }
 
 /* ─── Lewa kolumna: tekst ─── */
@@ -292,22 +292,6 @@
 
 .about__bullets li b { color: #fff; }
 
-/* ─── Cytat / video invite ─── */
-.about__video-invite {
-    margin: 14px 0;
-    padding: 12px 16px;
-    border-left: 2px solid #0cc0ff;
-    background: rgba(12, 192, 255, .05);
-    border-radius: 0 10px 10px 0;
-    font-size: 13.5px;
-    color: #94a3b8;
-    font-style: italic;
-}
-
-.about__video-dir--mobile {
-    display: none;
-}
-
 /* ─── Przyciski akcji ─── */
 .about__actions {
     display: grid;
@@ -351,144 +335,6 @@
     }
 }
 
-/* ─── Prawa kolumna: sidebar ─── */
-.about__sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-self: start;
-    width: 100%;
-}
-
-/* ─── Karta wideo ─── */
-.about__video-card {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 16px;
-    background: #000;        /* czarne tło pod filmem */
-    overflow: hidden;
-}
-
-.about__video-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-            radial-gradient(circle at 50% 50%, rgba(12, 192, 255, .18), transparent 60%),
-            repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 12px,
-                    rgba(12, 192, 255, .04) 12px,
-                    rgba(12, 192, 255, .04) 13px
-            );
-    pointer-events: none;
-    z-index: 0;
-}
-
-.about__video-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: #000;        /* czarne tło wrappera */
-}
-
-.about__video-play {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1;
-}
-
-.about__video-thumb {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 20%;  /* 3. Miniatura przesunięta w dół */
-    opacity: 0.6;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-}
-
-.about__video-play:hover .about__video-thumb {
-    opacity: 0.4;
-}
-
-.about__video-play-icon {
-    position: relative;
-    z-index: 2;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    border: 0;
-    color: #051120;
-    display: grid;
-    place-items: center;
-    transition: transform 0.25s ease;
-}
-
-.about__video-play-icon::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: #0cc0ff;
-    opacity: 0;
-    animation: aboutPlayPulse 2.4s ease-out infinite;
-}
-
-.about__video-play:hover .about__video-play-icon {
-    transform: scale(1.12);
-}
-
-.about__video-play-icon svg {
-    width: 24px;
-    height: 24px;
-    margin-left: 3px;
-}
-
-@keyframes aboutPlayPulse {
-    0%   { opacity: .5; transform: scale(1); }
-    70%  { opacity: 0;  transform: scale(1.4375); }
-    100% { opacity: 0;  transform: scale(1); }
-}
-
-.about__video-play:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 3px rgba(12, 192, 255, .5);
-    border-radius: 12px;
-}
-
-.about__video-iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    border-radius: 12px;
-}
-
-/* Label pod wideo */
-.about__video-title,
-.about__video-subtitle {
-    display: none;
-}
-
 /* ─── Karta faktów ─── */
 .about__card {
     padding: 20px;
@@ -498,6 +344,7 @@
     position: relative;
     overflow: visible;
     width: 100%;
+    height: 100%;
 }
 
 .about__fact {
@@ -867,19 +714,12 @@
         grid-template-columns: 1fr;
     }
 
-    .about__sidebar {
-        width: 100%;
-    }
-
     .about__card {
         width: 100%;
         max-width: 100%;
     }
 
     .about__social   { justify-content: center; }
-
-    .about__video-dir--desktop { display: none; }
-    .about__video-dir--mobile  { display: inline; }
 }
 
 @media (max-width: 720px) {

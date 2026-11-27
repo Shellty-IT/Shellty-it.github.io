@@ -30,7 +30,7 @@ function getSharedObserver() {
     return sharedObserver;
 }
 
-const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, className = '' }) => {
+const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, priority = false, className = '' }) => {
     const style = size ? { width: size, height: size } : undefined;
     const [glowReady, setGlowReady] = useState(false);
     const containerRef = useRef(null);
@@ -67,7 +67,8 @@ const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, className = 
                 alt={alt}
                 className="glow-icon-base"
                 draggable="false"
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : undefined}
                 decoding="async"
                 width={size}
                 height={size}

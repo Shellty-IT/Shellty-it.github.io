@@ -17,8 +17,8 @@ import { useIconPhase } from "../../hooks/useIconPhase";
 
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
-import portfolioIcon from "../../assets/icons/portfolio/portfolio_cta.webp";
-import portfolioGlow from "../../assets/icons/portfolio/portfolio_cta_glow.webp";
+import portfolioIcon from "../../assets/icons/about/portfolio_cta.webp";
+import portfolioGlow from "../../assets/icons/about/portfolio_cta_glow.webp";
 import contactIcon from "../../assets/icons/contact/contact_cta.webp";
 import contactGlow from "../../assets/icons/contact/contact_cta_glow.webp";
 
@@ -160,68 +160,9 @@ const TraitBottomSheet = ({ traitKey, iconGlow, onClose, t }) => {
     );
 };
 
-const VideoCard = ({ vimeoId, t }) => {
-    const [playing, setPlaying]       = useState(false);
-    const [thumbError, setThumbError] = useState(false);
-
-    useEffect(() => {
-        setPlaying(false);
-        setThumbError(false);
-    }, [vimeoId]);
-
-    return (
-        <div className="about__video-card">
-            <div className="about__video-wrapper">
-                {!playing ? (
-                    <button
-                        className="about__video-play"
-                        onClick={() => setPlaying(true)}
-                        aria-label={t("about.video.playAria")}
-                    >
-                        {!thumbError && (
-                            <img
-                                src={`https://vumbnail.com/${vimeoId}.jpg`}
-                                alt=""
-                                className="about__video-thumb"
-                                loading="lazy"
-                                width="1280"
-                                height="720"
-                                onError={() => setThumbError(true)}
-                            />
-                        )}
-                        <span
-                            className="about__video-play-icon"
-                            aria-hidden="true"
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                width="24"
-                                height="24"
-                            >
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                        </span>
-                        {/* USUNIĘTO: about__video-label */}
-                    </button>
-                ) : (
-                    <iframe
-                        src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
-                        title={t("about.video.iframeTitle")}
-                        allow="autoplay; fullscreen; picture-in-picture"
-                        allowFullScreen
-                        className="about__video-iframe"
-                    />
-                )}
-            </div>
-        </div>
-    );
-};
-
 /* ─── About (główny komponent) ─── */
 const About = () => {
     const { t } = useTranslation();
-    const vimeoId = t("about.video.vimeoId");
 
     const [isMobile, setIsMobile]           = useState(false);
     const [mobileSheetKey, setMobileSheetKey] = useState(null);
@@ -313,16 +254,6 @@ const About = () => {
                                 i18nKey="about.p1"
                                 components={{ strong: <strong /> }}
                             />
-                        </p>
-
-                        <p className="about__video-invite">
-                            🎬&ensp;{t("about.videoInvite")}
-                            <span className="about__video-dir--desktop">
-                                {t("about.videoInviteDirDesktop")}
-                            </span>
-                            <span className="about__video-dir--mobile">
-                                {t("about.videoInviteDirMobile")}
-                            </span>
                         </p>
 
                         <h2 className="about__subhead">
@@ -419,10 +350,7 @@ const About = () => {
                     </div>
 
                     {/* PRAWA: sidebar */}
-                    <aside className="about__sidebar">
-
-                        {/* Wideo */}
-                        <VideoCard vimeoId={vimeoId} t={t} />
+                    <aside>
 
                         {/* Karta faktów */}
                         <div className="about__card">
