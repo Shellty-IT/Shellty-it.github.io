@@ -27,7 +27,7 @@
     will-change: opacity;
 }
 
-.glow-icon:hover .glow-icon-base {
+.glow-icon-ready:hover .glow-icon-base {
     opacity: 0;
 }
 

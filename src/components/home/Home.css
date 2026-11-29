@@ -354,14 +354,6 @@
     cursor: pointer;
 }
 
-.hero-logo.is-glowing .glow-icon-base {
-    opacity: 0;
-}
-
-.hero-logo.is-glowing .glow-icon-lit {
-    opacity: 1;
-}
-
 .visual-logo-text {
     display: flex;
     align-items: center;

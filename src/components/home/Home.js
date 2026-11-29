@@ -1,5 +1,5 @@
 // src/components/home/Home.js
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
@@ -7,7 +7,6 @@ import GlowIcon from "../glowIcon/GlowIcon";
 
 import logo3d from '../../assets/logo/logo_3d.webp';
 import logo3dGlow from '../../assets/logo/logo_3d_glow.webp';
-import logo3dHover from '../../assets/logo/logo_3d_hover.webp';
 
 import portfolioIcon from '../../assets/icons/portfolio/portfolio_cta.webp';
 import portfolioGlowIcon from '../../assets/icons/portfolio/portfolio_cta_glow.webp';
@@ -19,8 +18,7 @@ import servicesCenter from '../../assets/icons/services/services_center.webp';
 
 export default function Home() {
     const { t } = useTranslation();
-    const [logoGlow, setLogoGlow] = useState(false);
-    const [reducedMotion] = useState(() => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
+    const [shouldLoadLogoGlow, setShouldLoadLogoGlow] = useState(false);
     const titleRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
     const secondaryHeadline = t("home.headline.secondary");
@@ -58,18 +56,9 @@ export default function Home() {
         };
     }, [primaryHeadline, secondaryHeadline]);
 
-    useEffect(() => {
-        let glowTimeout;
-        const interval = setInterval(() => {
-            setLogoGlow(true);
-            glowTimeout = setTimeout(() => setLogoGlow(false), 1500);
-        }, 7000);
-
-        return () => {
-            clearInterval(interval);
-            clearTimeout(glowTimeout);
-        };
-    }, []);
+    const handleLogoPointerEnter = (event) => {
+        if (event.pointerType === "mouse") setShouldLoadLogoGlow(true);
+    };
 
     return (
         <section id="home" className="home">
@@ -160,9 +149,10 @@ export default function Home() {
                     <div className="visual-card">
                         <GlowIcon
                             src={logo3d}
-                            srcGlow={reducedMotion ? logo3dGlow : logo3dHover}
+                            srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}
+                            onPointerEnter={handleLogoPointerEnter}
                             priority
-                            className={`hero-logo${logoGlow ? ' is-glowing' : ''}`}
+                            className="hero-logo"
                         />
 
                         <div className="visual-logo-text">

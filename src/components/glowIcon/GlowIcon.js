@@ -30,7 +30,7 @@ function getSharedObserver() {
     return sharedObserver;
 }
 
-const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, priority = false, className = '' }) => {
+const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, priority = false, className = '', onPointerEnter }) => {
     const style = size ? { width: size, height: size } : undefined;
     const [glowReady, setGlowReady] = useState(false);
     const containerRef = useRef(null);
@@ -43,8 +43,8 @@ const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, priority = f
 
         const onVisible = () => {
             const img = new Image();
-            img.src = srcGlow;
             img.onload = () => setGlowReady(true);
+            img.src = srcGlow;
         };
 
         observerCallbacks.set(el, onVisible);
@@ -59,8 +59,9 @@ const GlowIcon = ({ src, srcGlow, alt = '', size, floating = false, priority = f
     return (
         <div
             ref={containerRef}
-            className={`glow-icon${floating ? ' glow-icon-float' : ''}${className ? ` ${className}` : ''}`}
+            className={`glow-icon${floating ? ' glow-icon-float' : ''}${glowReady ? ' glow-icon-ready' : ''}${className ? ` ${className}` : ''}`}
             style={style}
+            onPointerEnter={onPointerEnter}
         >
             <img
                 src={src}
