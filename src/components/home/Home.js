@@ -1,5 +1,5 @@
 // src/components/home/Home.js
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
@@ -55,6 +55,16 @@ export default function Home() {
             document.fonts.removeEventListener("loadingdone", fitTitle);
         };
     }, [primaryHeadline, secondaryHeadline]);
+
+    useEffect(() => {
+        const idleGlow = setTimeout(() => {
+            if (window.matchMedia("(any-hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+                setShouldLoadLogoGlow(true);
+            }
+        }, 5000);
+
+        return () => clearTimeout(idleGlow);
+    }, []);
 
     const handleLogoPointerEnter = (event) => {
         if (event.pointerType === "mouse") setShouldLoadLogoGlow(true);

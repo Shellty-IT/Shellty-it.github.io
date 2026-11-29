@@ -354,6 +354,49 @@
     cursor: pointer;
 }
 
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero-logo .glow-icon-lit {
+        --circuit-ring: radial-gradient(circle closest-side, transparent 38%, #000 72%, transparent);
+        mask-position: center;
+        mask-repeat: no-repeat;
+    }
+
+    .hero-logo:not(:hover) .glow-icon-lit {
+        animation: circuitSweep 6s ease-in-out 1s infinite;
+        mask-image: var(--circuit-ring);
+    }
+
+    .hero-logo:hover .glow-icon-lit {
+        animation: circuitIgnition 950ms ease-in-out both;
+        mask-image: var(--circuit-ring), linear-gradient(#000, #000);
+        transition: none;
+    }
+
+    .hero-logo.glow-icon-ready:hover .glow-icon-base {
+        animation: circuitBaseFade 950ms ease-in-out both;
+        transition: none;
+    }
+}
+
+@keyframes circuitSweep {
+    0% { mask-size: 0% 0%; opacity: 0; }
+    3%, 14% { opacity: 0.38; }
+    20%, 100% { mask-size: 220% 220%; opacity: 0; }
+}
+
+@keyframes circuitIgnition {
+    0% { mask-size: 0% 0%, 0% 0%; opacity: 0; }
+    24%, 54% { opacity: 0.88; }
+    67% { mask-size: 155% 155%, 0% 0%; opacity: 0.12; }
+    68% { mask-size: 155% 155%, 100% 100%; opacity: 0.12; }
+    100% { mask-size: 155% 155%, 100% 100%; opacity: 1; }
+}
+
+@keyframes circuitBaseFade {
+    0%, 68% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 .visual-logo-text {
     display: flex;
     align-items: center;
