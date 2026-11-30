@@ -1,8 +1,13 @@
-function sprite(size, stops) {
+function makeCanvas(w, h) {
     const c = typeof document === 'undefined'
-        ? new OffscreenCanvas(size, size)
+        ? new OffscreenCanvas(w, h)
         : document.createElement('canvas');
-    c.width = size; c.height = size;
+    c.width = w; c.height = h;
+    return c;
+}
+
+function sprite(size, stops) {
+    const c = makeCanvas(size, size);
     const ctx = c.getContext('2d');
     const r = size / 2;
     const g = ctx.createRadialGradient(r, r, 0, r, r, r);
@@ -23,6 +28,20 @@ const PULSE = sprite(40, [
     [0.22, 'rgba(12,192,255,.55)'],
     [1, 'rgba(0,60,130,0)'],
 ]);
+const TAIL = (() => {
+    const c = makeCanvas(256, 6);
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, 'rgba(12,192,255,0)');
+    g.addColorStop(0.75, 'rgba(120,215,255,.45)');
+    g.addColorStop(1, 'rgba(232,250,255,.95)');
+    ctx.fillStyle = g;
+    [0.12, 0.45, 1, 1, 0.45, 0.12].forEach((a, y) => {
+        ctx.globalAlpha = a;
+        ctx.fillRect(0, y, 256, 1);
+    });
+    return c;
+})();
 
 const nextFrame = typeof requestAnimationFrame === 'function'
     ? (cb) => requestAnimationFrame(cb)
@@ -32,6 +51,7 @@ const cancelFrame = typeof cancelAnimationFrame === 'function'
     : (id) => clearTimeout(id);
 
 const GRID_STEP = 104, GRID_INSET = 120, GRID_PERIOD = 80;
+const FLARE_TIME = 0.4, FLARE_SIZE = 0.35, FLARE_GLOW = 1.2;
 
 const TIER_A = [0.032, 0.068, 0.12];
 const NB = [1, 0, -1, 1, 0, 1, 1, 1];
@@ -62,6 +82,10 @@ class MeshEngine {
         this.W = 0; this.H = 0;
         this.nodes = [];
         this.pulses = [];
+        this.comets = [];
+        this.cometIn = 3 + Math.random() * 5;
+        this.faller = null;
+        this.respawns = [];
         this.tiers = [[], [], []];
         this.mouse = { x: -9000, y: -9000, on: false };
         this.hover = null;
@@ -93,7 +117,7 @@ class MeshEngine {
                _dprCap / _countScale niosą decyzje samoregulacji, dlatego
                przeżywają odbudowę profilu przy zmianie rozmiaru okna. */
             dpr: Math.min(this.dpr, s ? 1 : 1.25, this._dprCap),
-            count: Math.max(16, ((s ? 20 : 40) * this._countScale) | 0),
+            count: Math.max(16, ((s ? 24 : 50) * this._countScale) | 0),
             linkDist: s ? 130 : 165,
             maxPulse: s ? 2 : 3,
             speed: 5.5,
@@ -135,6 +159,7 @@ class MeshEngine {
             ));
         }
         this.pulses = [];
+        this.faller = null;
         this.cells = []; this.gW = 0; this.gH = 0;
     }
 
@@ -305,6 +330,7 @@ class MeshEngine {
         if ((best === null) !== (this.hover === null)) this.onHoverChange(best !== null);
         this.hover = best;
 
+        this._shootingStars(dt);
         this._grid();
         this._links();
 
@@ -324,6 +350,71 @@ class MeshEngine {
             const p = this.pulses[i]; p.t += p.s * dt;
             if (p.t >= 1) this.pulses.splice(i, 1);
         }
+
+    }
+
+    _shootingStars(dt) {
+        this.cometIn -= dt;
+        if (this.cometIn <= 0 && !this.faller) {
+            this.faller = this._pickFaller();
+            this.cometIn = this.faller ? 6 + Math.random() * 8 : 1;
+            if (this.faller) this.faller.flare = 0;
+        }
+
+        const f = this.faller;
+        if (f && (f.dead || f === this.drag || f === this.hover)) {
+            f.flare = 0;
+            this.faller = null;
+        } else if (f && (f.flare += dt) >= FLARE_TIME) {
+            this.faller = null;
+            this._dropNode(f);
+            this.comets.push(this._mkComet(f));
+            this.respawns.push(1.5 + Math.random() * 2.5);
+        }
+
+        for (let i = this.respawns.length - 1; i >= 0; i--) {
+            if ((this.respawns[i] -= dt) > 0) continue;
+            this.respawns.splice(i, 1);
+            this.nodes.push(this._mkNode(
+                40 + Math.random() * (this.W - 80),
+                40 + Math.random() * (this.H - 80),
+                1.5 + Math.random() * 2.2,
+            ));
+        }
+
+        for (let i = this.comets.length - 1; i >= 0; i--) {
+            const c = this.comets[i];
+            c.t += dt;
+            const step = (c.v0 + c.acc * c.t) * dt;
+            c.x += Math.cos(c.ang) * step;
+            c.y += Math.sin(c.ang) * step;
+            if (c.t >= c.life) this.comets.splice(i, 1);
+        }
+    }
+
+    _pickFaller() {
+        const pool = this.nodes.filter((n) => n !== this.drag && n !== this.hover && !n.dead && n.born >= 1
+            && n.x > 0 && n.x < this.W && n.y > 0 && n.y < this.H * 0.7);
+        return pool.length ? pool[(Math.random() * pool.length) | 0] : null;
+    }
+
+    _dropNode(n) {
+        const i = this.nodes.indexOf(n);
+        if (i >= 0) this.nodes.splice(i, 1);
+        this.pulses = this.pulses.filter((p) => p.a !== n && p.b !== n);
+    }
+
+    _mkComet(n) {
+        return {
+            x: n.x,
+            y: n.y,
+            ang: (0.62 + Math.random() * 0.14) * Math.PI,
+            v0: 120,
+            acc: 700 + Math.random() * 400,
+            t: 0,
+            life: 1.3 + Math.random() * 0.5,
+            glow: n.r * 7 * (1 + FLARE_SIZE),
+        };
     }
 
     _draw(time) {
@@ -349,6 +440,24 @@ class MeshEngine {
             ctx.drawImage(PULSE, x - 9, y - 9, 18, 18);
         }
 
+        for (const c of this.comets) {
+            const e = Math.min((c.life - c.t) / 0.45, 1);
+            const len = Math.min(240, 20 + (c.v0 + c.acc * c.t) * 0.18);
+            ctx.globalAlpha = e * 0.7;
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.ang);
+            ctx.drawImage(TAIL, -len, -3, len, 6);
+            ctx.restore();
+            const g = 1 - c.t / 0.35;
+            if (g > 0) {
+                ctx.globalAlpha = g * 0.7;
+                ctx.drawImage(NODE, c.x - c.glow, c.y - c.glow, c.glow * 2, c.glow * 2);
+            }
+            ctx.globalAlpha = e * 0.8;
+            ctx.drawImage(PULSE, c.x - 7, c.y - 7, 14, 14);
+        }
+
         const act = this.drag || this.hover;
         if (act) {
             const L = this.P.linkDist * 1.25, L2 = L * L;
@@ -368,8 +477,9 @@ class MeshEngine {
             const n = nodes[i];
             const tw = 0.62 + 0.38 * Math.sin(n.ph + time * n.sp);
             const boost = n === act ? (this.drag ? 2.6 : 1.9) : 1;
-            const s = n.r * 7 * (1 + n.near * 0.18) * (n === act ? 1.22 : 1) * (0.55 + 0.45 * n.born);
-            const a = (0.20 + 0.16 * tw) * (1 + n.near * 1.5) * boost * (0.3 + 0.7 * n.born);
+            const fl = n.flare ? n.flare / FLARE_TIME : 0;
+            const s = n.r * 7 * (1 + n.near * 0.18) * (n === act ? 1.22 : 1) * (0.55 + 0.45 * n.born) * (1 + FLARE_SIZE * fl);
+            const a = (0.25 + 0.2 * tw) * (1 + n.near * 1.5) * boost * (0.3 + 0.7 * n.born) * (1 + FLARE_GLOW * fl);
             ctx.globalAlpha = a > 1 ? 1 : a;
             ctx.drawImage(NODE, n.x - s, n.y - s, s * 2, s * 2);
         }
@@ -475,7 +585,8 @@ class MeshEngine {
 
     dispose() {
         this.pause();
-        this.nodes = []; this.pulses = [];
+        this.nodes = []; this.pulses = []; this.comets = [];
+        this.faller = null; this.respawns = [];
         this.tiers = [[], [], []];
         this.cells = []; this._spawn = [];
     }
