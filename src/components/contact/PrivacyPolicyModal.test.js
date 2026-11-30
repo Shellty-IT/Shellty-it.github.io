@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import pl from '../../locales/pl/translation.json';
 import en from '../../locales/en/translation.json';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
+import { BACKGROUND_PAUSE_EVENT, setBackgroundPaused } from '../../background/backgroundPause';
 
 const LOCALES = { pl, en };
 
@@ -16,7 +17,7 @@ function renderPolicy(lang) {
         resources: { [lang]: { translation: LOCALES[lang] } },
         interpolation: { escapeValue: false },
     });
-    render(
+    return render(
         <I18nextProvider i18n={i18n}>
             <PrivacyPolicyModal onClose={jest.fn()} />
         </I18nextProvider>
@@ -41,5 +42,35 @@ describe('PrivacyPolicyModal', () => {
         expect(text).toMatch(/12 (miesięcy|months)/);
         expect(text).not.toContain('Google Analytics');
         expect(text).not.toContain('—');
+    });
+
+    it('freezes the page behind the overlay only while it is open', () => {
+        const states = [];
+        const onPause = (event) => states.push(event.detail);
+        window.addEventListener(BACKGROUND_PAUSE_EVENT, onPause);
+
+        const { unmount } = renderPolicy('pl');
+        expect(document.documentElement).toHaveClass('pp-open');
+        expect(states.at(-1)).toBe(true);
+
+        unmount();
+        expect(document.documentElement).not.toHaveClass('pp-open');
+        expect(states.at(-1)).toBe(false);
+        window.removeEventListener(BACKGROUND_PAUSE_EVENT, onPause);
+    });
+
+    it('keeps the background paused when it closes on top of another modal', () => {
+        const states = [];
+        const onPause = (event) => states.push(event.detail);
+        window.addEventListener(BACKGROUND_PAUSE_EVENT, onPause);
+        setBackgroundPaused(true);
+
+        const { unmount } = renderPolicy('pl');
+        unmount();
+        expect(states.at(-1)).toBe(true);
+
+        setBackgroundPaused(false);
+        expect(states.at(-1)).toBe(false);
+        window.removeEventListener(BACKGROUND_PAUSE_EVENT, onPause);
     });
 });

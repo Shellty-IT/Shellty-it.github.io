@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { setBackgroundPaused } from "../../background/backgroundPause";
 import "./PrivacyPolicyModal.css";
 
 function PolicySection({ section, email }) {
@@ -58,10 +59,14 @@ export default function PrivacyPolicyModal({ onClose }) {
         };
         document.addEventListener("keydown", handleKeyDown);
         document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("pp-open");
+        setBackgroundPaused(true);
 
         return () => {
             document.removeEventListener("keydown", handleKeyDown);
             document.body.style.overflow = "";
+            document.documentElement.classList.remove("pp-open");
+            setBackgroundPaused(false);
             previouslyFocused?.focus();
         };
     }, [onClose]);
