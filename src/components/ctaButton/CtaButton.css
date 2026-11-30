@@ -163,6 +163,10 @@
     color: #04121f;
 }
 
+.btn-cta--primary .btn-cta__icon {
+    filter: drop-shadow(0 0 10px rgba(4, 18, 31, 0));
+}
+
 .btn-cta--primary:hover .btn-cta__icon {
     filter: drop-shadow(0 0 10px rgba(4, 18, 31, .45));
 }
@@ -216,6 +220,10 @@
 
 .btn-cta--ghost .btn-cta__arrow {
     color: #0cc0ff;
+}
+
+.btn-cta--ghost .btn-cta__icon {
+    filter: drop-shadow(0 0 12px rgba(12, 192, 255, 0));
 }
 
 .btn-cta--ghost:hover .btn-cta__icon {
