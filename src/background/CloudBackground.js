@@ -36,6 +36,7 @@ const CloudBackground = () => {
         const onReply = (msg) => {
             if (msg.type === 'hover') canGrab = msg.canGrab;
             else if (msg.type === 'grab') setDragging(msg.grabbed);
+            else if (msg.type === 'grid') wrapper.classList.toggle('has-canvas-grid', msg.on);
         };
 
         const viewport = () => {

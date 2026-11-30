@@ -31,6 +31,8 @@ const cancelFrame = typeof cancelAnimationFrame === 'function'
     ? (id) => cancelAnimationFrame(id)
     : (id) => clearTimeout(id);
 
+const GRID_STEP = 104, GRID_INSET = 120, GRID_PERIOD = 80;
+
 const TIER_A = [0.032, 0.068, 0.12];
 const NB = [1, 0, -1, 1, 0, 1, 1, 1];
 const R_MAX = 5.6, R_MIN = 1.25;
@@ -43,11 +45,18 @@ const NEAR_D2 = 22000;
 const FUSE_EVERY = 4;
 
 class MeshEngine {
-    constructor(canvas, reduced, onHoverChange) {
+    constructor(canvas, reduced, onHoverChange, onGridChange) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d', { alpha: true });
         this.reduced = reduced;
         this.onHoverChange = onHoverChange;
+        this.onGridChange = onGridChange;
+        this.gridOn = false;
+        this.gridT = 0;
+        this.gridFill = this.ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        this.gridFill.addColorStop(0, 'rgba(12,192,255,.05)');
+        this.gridFill.addColorStop(0.55, 'rgba(12,192,255,.0225)');
+        this.gridFill.addColorStop(0.82, 'rgba(12,192,255,0)');
         this.small = false;
         this.dpr = 1;
         this.W = 0; this.H = 0;
@@ -137,7 +146,31 @@ class MeshEngine {
         this.canvas.width = Math.round(this.W * this.P.dpr);
         this.canvas.height = Math.round(this.H * this.P.dpr);
         this.ctx.setTransform(this.P.dpr, 0, 0, this.P.dpr, 0, 0);
+        this._syncGrid();
         this._build();
+    }
+
+    _syncGrid() {
+        const on = this.dpr === 1;
+        if (on === this.gridOn) return;
+        this.gridOn = on;
+        this.onGridChange(on);
+    }
+
+    _drawGrid() {
+        const { ctx, W, H } = this;
+        const start = this.gridT / GRID_PERIOD * GRID_STEP - GRID_INSET;
+        const cx = W * 0.5, cy = H * 0.42, rx = W * 0.62, ry = H * 0.58;
+        ctx.save();
+        ctx.transform(rx, 0, 0, ry, cx, cy);
+        ctx.fillStyle = this.gridFill;
+        ctx.beginPath();
+        for (let x = start; x < W; x += GRID_STEP) ctx.rect((x - cx) / rx, -cy / ry, 1 / rx, H / ry);
+        ctx.fill();
+        ctx.beginPath();
+        for (let y = start; y < H; y += GRID_STEP) ctx.rect(-cx / rx, (y - cy) / ry, W / rx, 1 / ry);
+        ctx.fill();
+        ctx.restore();
     }
 
     _grid() {
@@ -296,6 +329,7 @@ class MeshEngine {
     _draw(time) {
         const ctx = this.ctx;
         ctx.clearRect(0, 0, this.W, this.H);
+        if (this.gridOn) this._drawGrid();
         ctx.lineWidth = 1;
         ctx.strokeStyle = 'rgb(12,176,240)';
         for (let t = 0; t < 3; t++) {
@@ -371,6 +405,7 @@ class MeshEngine {
         this.last = now;
         if (dt > 0.06) dt = 0.06;      // po powrocie z tła nie „teleportujemy” sceny
         else if (dt <= 0) return;
+        this.gridT = (this.gridT + dt) % GRID_PERIOD;
         const t0 = performance.now();
         this._step(dt);
         this._draw(now / 1000);
@@ -453,7 +488,12 @@ export function createMeshHost(reply) {
     return (msg) => {
         switch (msg.type) {
             case 'init':
-                engine = new MeshEngine(msg.canvas, msg.reduced, (canGrab) => reply({ type: 'hover', canGrab }));
+                engine = new MeshEngine(
+                    msg.canvas,
+                    msg.reduced,
+                    (canGrab) => reply({ type: 'hover', canGrab }),
+                    (on) => reply({ type: 'grid', on }),
+                );
                 engine.visible = msg.visible;
                 engine.hidden = msg.hidden;
                 engine.resize(msg.width, msg.height, msg.small, msg.dpr);
