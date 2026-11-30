@@ -619,6 +619,12 @@
 }
 
 /* ─── Mobile sheet (trait) ─── */
+html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-overlay *),
+html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-overlay *)::before,
+html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-overlay *)::after {
+    animation-play-state: paused;
+}
+
 .trait-sheet-overlay {
     position: fixed;
     inset: 0;

@@ -15,12 +15,6 @@
     animation: ppFadeIn 0.22s ease;
 }
 
-html.pp-open #root *:not(.cursor-container *),
-html.pp-open #root *:not(.cursor-container *)::before,
-html.pp-open #root *:not(.cursor-container *)::after {
-    animation-play-state: paused;
-}
-
 @keyframes ppFadeIn {
     from { opacity: 0; }
     to   { opacity: 1; }

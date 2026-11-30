@@ -76,6 +76,12 @@ body {
     background-color: transparent;
 }
 
+html.is-page-frozen #root *:not(.cursor-container *),
+html.is-page-frozen #root *:not(.cursor-container *)::before,
+html.is-page-frozen #root *:not(.cursor-container *)::after {
+    animation-play-state: paused;
+}
+
 .main-content {
     position: relative;
     z-index: 1;

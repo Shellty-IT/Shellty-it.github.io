@@ -6,7 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import pl from '../../locales/pl/translation.json';
 import en from '../../locales/en/translation.json';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
-import { BACKGROUND_PAUSE_EVENT, setBackgroundPaused } from '../../background/backgroundPause';
+import { BACKGROUND_PAUSE_EVENT, setBackgroundPaused, setPageFrozen } from '../../background/backgroundPause';
 
 const LOCALES = { pl, en };
 
@@ -50,27 +50,32 @@ describe('PrivacyPolicyModal', () => {
         window.addEventListener(BACKGROUND_PAUSE_EVENT, onPause);
 
         const { unmount } = renderPolicy('pl');
-        expect(document.documentElement).toHaveClass('pp-open');
+        expect(document.documentElement).toHaveClass('is-page-frozen');
         expect(states.at(-1)).toBe(true);
 
         unmount();
-        expect(document.documentElement).not.toHaveClass('pp-open');
+        expect(document.documentElement).not.toHaveClass('is-page-frozen');
         expect(states.at(-1)).toBe(false);
         window.removeEventListener(BACKGROUND_PAUSE_EVENT, onPause);
     });
 
-    it('keeps the background paused when it closes on top of another modal', () => {
+    it.each([
+        ['the chat window', setBackgroundPaused, false],
+        ['the qualifier modal', setPageFrozen, true],
+    ])('keeps the page paused when it closes on top of %s', (_, pauseBelow, frozenBelow) => {
         const states = [];
         const onPause = (event) => states.push(event.detail);
         window.addEventListener(BACKGROUND_PAUSE_EVENT, onPause);
-        setBackgroundPaused(true);
+        pauseBelow(true);
 
         const { unmount } = renderPolicy('pl');
         unmount();
         expect(states.at(-1)).toBe(true);
+        expect(document.documentElement.classList.contains('is-page-frozen')).toBe(frozenBelow);
 
-        setBackgroundPaused(false);
+        pauseBelow(false);
         expect(states.at(-1)).toBe(false);
+        expect(document.documentElement).not.toHaveClass('is-page-frozen');
         window.removeEventListener(BACKGROUND_PAUSE_EVENT, onPause);
     });
 });

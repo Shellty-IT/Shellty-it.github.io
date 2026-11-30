@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
+import { setPageFrozen } from '../../background/backgroundPause';
 import './VideoModal.css';
 
 /**
@@ -19,11 +20,13 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title, t }) => {
         if (isOpen) {
             lastActiveRef.current = document.activeElement;
             document.body.style.overflow = 'hidden';
+            setPageFrozen(true);
             setFrameLoaded(false);
             const focusTimer = setTimeout(() => closeBtnRef.current?.focus(), 0);
             return () => {
                 clearTimeout(focusTimer);
                 document.body.style.overflow = '';
+                setPageFrozen(false);
             };
         } else {
             document.body.style.overflow = '';

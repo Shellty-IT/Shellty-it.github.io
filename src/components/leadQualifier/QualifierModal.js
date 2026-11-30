@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { FaArrowLeft, FaTimes } from 'react-icons/fa';
 import avatar from '../../assets/avatar/tomek_small.webp';
-import { setBackgroundPaused } from '../../background/backgroundPause';
+import { setPageFrozen } from '../../background/backgroundPause';
 import { CONTACT_STEP } from '../../leads/qualifierConfig';
 import { conversationSteps, isQuestionStep, relevantAnswers } from '../../leads/qualifierEngine';
 import { isLeadNoteUnavailable, submitLead, submitLeadNote } from '../../leads/leadApi';
@@ -116,8 +116,8 @@ export default function QualifierModal({ onClose }) {
     useDialog(dialogRef, close, !showPrivacy);
 
     useEffect(() => {
-        setBackgroundPaused(true);
-        return () => setBackgroundPaused(false);
+        setPageFrozen(true);
+        return () => setPageFrozen(false);
     }, []);
 
     useEffect(() => {

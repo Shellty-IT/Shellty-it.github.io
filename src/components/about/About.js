@@ -14,6 +14,7 @@ import { useTranslation, Trans } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { useIconPhase } from "../../hooks/useIconPhase";
+import { setBackgroundPaused } from "../../background/backgroundPause";
 
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
@@ -113,9 +114,13 @@ const TraitBottomSheet = ({ traitKey, iconGlow, onClose, t }) => {
         const onKey = (e) => { if (e.key === "Escape") onClose(); };
         document.addEventListener("keydown", onKey);
         document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-trait-sheet-open");
+        setBackgroundPaused(true);
         return () => {
             document.removeEventListener("keydown", onKey);
             document.body.style.overflow = "";
+            document.documentElement.classList.remove("is-trait-sheet-open");
+            setBackgroundPaused(false);
         };
     }, [onClose]);
 
