@@ -63,7 +63,7 @@ const Navbar = () => {
             return;
         }
 
-        import(`../../locales/${newLang}/translation.json`)
+        import(/* webpackChunkName: "locale-[request]" */ `../../locales/${newLang}/translation.json`)
             .then((mod) => {
                 i18n.addResourceBundle(
                     newLang,

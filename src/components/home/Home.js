@@ -16,10 +16,13 @@ import servicesIcon from '../../assets/icons/services/services.webp';
 import servicesRotating from '../../assets/icons/services/services_rotating.webp';
 import servicesCenter from '../../assets/icons/services/services_center.webp';
 
+const CIRCUIT_SWEEP_PERIOD_MS = 6000;
+
 export default function Home() {
     const { t } = useTranslation();
     const [shouldLoadLogoGlow, setShouldLoadLogoGlow] = useState(false);
     const titleRef = useRef(null);
+    const visualCardRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
     const secondaryHeadline = t("home.headline.secondary");
 
@@ -64,6 +67,37 @@ export default function Home() {
         }, 5000);
 
         return () => clearTimeout(idleGlow);
+    }, []);
+
+    useEffect(() => {
+        const card = visualCardRef.current;
+        let sweep = null;
+
+        const repeatSweep = (animation) => {
+            animation.finished.then(() => {
+                if (sweep !== animation || animation.playState !== "finished") return;
+                const overrun = animation.timeline.currentTime - animation.startTime
+                    - animation.effect.getComputedTiming().endTime;
+                const periods = Math.floor(Math.max(0, overrun) / CIRCUIT_SWEEP_PERIOD_MS) + 1;
+                animation.startTime += periods * CIRCUIT_SWEEP_PERIOD_MS;
+                repeatSweep(animation);
+            }, () => {});
+        };
+
+        const handleAnimationStart = (event) => {
+            if (event.animationName !== "circuitSweep") return;
+            const animation = event.target.getAnimations()
+                .find((item) => item.animationName === "circuitSweep");
+            if (!animation || animation === sweep) return;
+            sweep = animation;
+            repeatSweep(animation);
+        };
+
+        card.addEventListener("animationstart", handleAnimationStart);
+        return () => {
+            card.removeEventListener("animationstart", handleAnimationStart);
+            sweep = null;
+        };
     }, []);
 
     const handleLogoPointerEnter = (event) => {
@@ -156,7 +190,7 @@ export default function Home() {
                 <div className="hero-visual">
                     <div className="visual-orb" aria-hidden="true" />
 
-                    <div className="visual-card">
+                    <div className="visual-card" ref={visualCardRef}>
                         <GlowIcon
                             src={logo3d}
                             srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}

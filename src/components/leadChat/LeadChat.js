@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import { FaCommentDots, FaTimes } from 'react-icons/fa';
 import avatarSmall from '../../assets/avatar/tomek_small.webp';
 import { pageKey } from '../../leads/chatScenario';
 import { trackEvent } from '../../leads/funnelEvents';
@@ -15,6 +14,18 @@ const TEASER_MIN_DELAY_MS = 5000;
 const TEASER_DURATION_MS = 12000;
 const CHAT_SEEN_KEY = 'shellty.chatSeen';
 const NO_TEASER_PAGES = ['/contact'];
+
+const TimesIcon = (props) => (
+    <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z" />
+    </svg>
+);
+
+const CommentDotsIcon = (props) => (
+    <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <path d="M256 32C114.6 32 0 125.1 0 240c0 49.6 21.4 95 57 130.7C44.5 421.1 2.7 466 2.2 466.5c-2.2 2.3-2.8 5.7-1.5 8.7S4.8 480 8 480c66.3 0 116-31.8 140.6-51.4 32.7 12.3 69 19.4 107.4 19.4 141.4 0 256-93.1 256-208S397.4 32 256 32zM128 272c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm128 0c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm128 0c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32z" />
+    </svg>
+);
 
 function chatSeenBefore() {
     try {
@@ -108,7 +119,7 @@ export default function LeadChat({ open, onOpen, onClose }) {
                             onClick={() => setTeaser(false)}
                             aria-label={t('chat.closeTeaser')}
                         >
-                            <FaTimes aria-hidden="true" />
+                            <TimesIcon aria-hidden="true" />
                         </button>
                     </div>
                 )}
@@ -121,11 +132,11 @@ export default function LeadChat({ open, onOpen, onClose }) {
                     aria-expanded={open}
                 >
                     {open ? (
-                        <FaTimes aria-hidden="true" />
+                        <TimesIcon aria-hidden="true" />
                     ) : (
                         <>
                             <img className="lc-launcher__avatar" src={avatarSmall} alt="" />
-                            <FaCommentDots className="lc-launcher__badge" aria-hidden="true" />
+                            <CommentDotsIcon className="lc-launcher__badge" aria-hidden="true" />
                         </>
                     )}
                 </button>

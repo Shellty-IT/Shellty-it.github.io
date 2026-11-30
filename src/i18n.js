@@ -22,7 +22,7 @@ const initialLang = detectLang();
  * Eksportowany Promise pozwala index.js zaczekać przed pierwszym renderem,
  * eliminując migotanie kluczy tłumaczeń.
  */
-const i18nReady = import(`./locales/${initialLang}/translation.json`).then(
+const i18nReady = import(/* webpackChunkName: "locale-[request]" */ `./locales/${initialLang}/translation.json`).then(
     (mod) =>
         i18n
             .use(LanguageDetector)

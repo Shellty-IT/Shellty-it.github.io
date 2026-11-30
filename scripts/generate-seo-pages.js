@@ -192,7 +192,41 @@ if (!fs.existsSync(templatePath)) {
     throw new Error("Najpierw uruchom build Reacta.");
 }
 
-const template = fs.readFileSync(templatePath, "utf8");
+const assetFiles = JSON.parse(fs.readFileSync(path.join(buildDir, "asset-manifest.json"), "utf8")).files;
+
+const assetPath = (name) => {
+    if (!assetFiles[name]) {
+        throw new Error(`Nie znaleziono ${name} w asset-manifest.json`);
+    }
+    return assetFiles[name];
+};
+
+const localeFiles = JSON.stringify({
+    pl: assetPath("locale-pl-translation-json.js"),
+    en: assetPath("locale-en-translation-json.js")
+});
+
+const localePreloadScript = "<script>(function(files){var lang;"
+    + "try{lang=localStorage.getItem(\"i18nextLng\")}catch(e){}"
+    + "if(lang!==\"pl\"&&lang!==\"en\")lang=(navigator.language||\"pl\").indexOf(\"en\")===0?\"en\":\"pl\";"
+    + "var link=document.createElement(\"link\");link.rel=\"preload\";link.as=\"script\";link.href=files[lang];"
+    + `document.head.appendChild(link)})(${localeFiles})</script>`;
+
+const logoPreloadLink = `<link rel="preload" as="image" href="${escapeHtml(assetPath("static/media/logo_3d.webp"))}">`;
+
+const template = replaceRequired(
+    fs.readFileSync(templatePath, "utf8"),
+    /<link\b/i,
+    (tag) => `${localePreloadScript}${tag}`,
+    "locale preload"
+);
+
+const homeTemplate = replaceRequired(
+    template,
+    /<\/head>/i,
+    `${logoPreloadLink}</head>`,
+    "logo preload"
+);
 
 // GitHub Pages keeps the HTTP 404 status while React renders the existing
 // NotFound component at the requested URL, without the query-string redirect.
@@ -206,7 +240,7 @@ fs.writeFileSync(path.join(buildDir, "404.html"), notFoundPage, "utf8");
 for (const [routePath, route] of Object.entries(metadata.routes)) {
     const outputPath = path.join(buildDir, route.output);
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    fs.writeFileSync(outputPath, renderPage(template, routePath, route), "utf8");
+    fs.writeFileSync(outputPath, renderPage(routePath === "/" ? homeTemplate : template, routePath, route), "utf8");
 }
 
 fs.writeFileSync(path.join(buildDir, "sitemap.xml"), renderSitemapXml(), "utf8");
