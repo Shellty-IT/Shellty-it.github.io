@@ -188,7 +188,7 @@
         "loc": "Warsaw / Remote",
         "bullets": [
           "Working directly on application code (Tier 2/3): diagnosing and fixing bugs, optimising code in the frontend and UI layer.",
-          "Working within a development team (two developers/DevOps and a project manager) - supporting the analysis and planning of new features.",
+          "Working within a development team (two developers, two DevOps specialists and a project manager) - supporting the analysis and planning of new features.",
           "Independently managing pull requests in a Git workflow.",
           "Developing and administering a proprietary CMS; involved in testing and designing its successor.",
           "Working with production MySQL databases."

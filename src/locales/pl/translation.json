@@ -511,7 +511,7 @@
         "loc": "Warszawa / zdalnie",
         "bullets": [
           "Praca bezpośrednio na kodzie aplikacji (Tier 2/3): diagnoza i naprawa błędów oraz optymalizacja kodu w warstwie frontendu i UI.",
-          "Praca w zespole deweloperskim (dwóch programistów/devopsów i project manager) - wsparcie przy analizie i planowaniu nowych funkcjonalności.",
+          "Praca w zespole deweloperskim (dwóch programistów, dwóch DevOpsów i project manager) - wsparcie przy analizie i planowaniu nowych funkcjonalności.",
           "Samodzielne prowadzenie pull requestów w workflow Git.",
           "Rozwój i administracja autorskim systemem CMS; udział w testowaniu i projektowaniu jego następcy.",
           "Praca na produkcyjnych bazach MySQL."
