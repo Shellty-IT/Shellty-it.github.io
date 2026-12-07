@@ -21,6 +21,9 @@ const CIRCUIT_SWEEP_PERIOD_MS = 6000;
 export default function Home() {
     const { t } = useTranslation();
     const [shouldLoadLogoGlow, setShouldLoadLogoGlow] = useState(false);
+    const [isLogoHovered, setIsLogoHovered] = useState(false);
+    const [isLogoPressed, setIsLogoPressed] = useState(false);
+    const isLogoLit = isLogoHovered || isLogoPressed;
     const titleRef = useRef(null);
     const visualCardRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
@@ -60,12 +63,14 @@ export default function Home() {
     }, [primaryHeadline, secondaryHeadline]);
 
     useEffect(() => {
-        const idleGlow = setTimeout(() => {
-            if (window.matchMedia("(any-hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
-                setShouldLoadLogoGlow(true);
-            }
-        }, 5000);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+        if (window.matchMedia("(any-hover: none)").matches) {
+            setShouldLoadLogoGlow(true);
+            return;
+        }
+
+        const idleGlow = setTimeout(() => setShouldLoadLogoGlow(true), 5000);
         return () => clearTimeout(idleGlow);
     }, []);
 
@@ -101,7 +106,14 @@ export default function Home() {
     }, []);
 
     const handleLogoPointerEnter = (event) => {
-        if (event.pointerType === "mouse") setShouldLoadLogoGlow(true);
+        if (event.pointerType !== "mouse") return;
+        setShouldLoadLogoGlow(true);
+        setIsLogoHovered(true);
+    };
+
+    const handleLogoClick = () => {
+        setShouldLoadLogoGlow(true);
+        setIsLogoPressed(pressed => !pressed);
     };
 
     return (
@@ -192,11 +204,17 @@ export default function Home() {
 
                     <div className="visual-card" ref={visualCardRef}>
                         <GlowIcon
+                            as="button"
+                            type="button"
+                            aria-label={t("home.logoGlowLabel")}
+                            aria-pressed={isLogoPressed}
                             src={logo3d}
                             srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}
                             onPointerEnter={handleLogoPointerEnter}
+                            onPointerLeave={() => setIsLogoHovered(false)}
+                            onClick={handleLogoClick}
                             priority
-                            className="hero-logo"
+                            className={isLogoLit ? "hero-logo hero-logo--lit" : "hero-logo"}
                         />
 
                         <div className="visual-logo-text">

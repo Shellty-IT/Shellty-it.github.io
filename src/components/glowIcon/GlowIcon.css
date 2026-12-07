@@ -22,16 +22,16 @@
     opacity: 0;
 }
 
-.glow-icon:hover .glow-icon-base,
-.glow-icon:hover .glow-icon-lit {
+.glow-icon:where(:not(button)):hover .glow-icon-base,
+.glow-icon:where(:not(button)):hover .glow-icon-lit {
     will-change: opacity;
 }
 
-.glow-icon-ready:hover .glow-icon-base {
+.glow-icon-ready:where(:not(button)):hover .glow-icon-base {
     opacity: 0;
 }
 
-.glow-icon:hover .glow-icon-lit {
+.glow-icon:where(:not(button)):hover .glow-icon-lit {
     opacity: 1;
 }
 

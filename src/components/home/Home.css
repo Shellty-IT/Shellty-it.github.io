@@ -349,28 +349,44 @@
     width: 112%;
     aspect-ratio: 1;
     margin: 0 -6%;
+    padding: 0;
+    border: 0;
+    background: none;
     cursor: pointer;
 }
 
-@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+.hero-logo:focus-visible {
+    outline: 2px solid #8bdeff;
+    outline-offset: 3px;
+}
+
+.hero-logo--lit .glow-icon-lit {
+    opacity: 1;
+}
+
+.hero-logo--lit.glow-icon-ready .glow-icon-base {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
     .hero-logo .glow-icon-lit {
         --circuit-ring: radial-gradient(circle closest-side, transparent 38%, #000 72%, transparent);
         mask-position: center;
         mask-repeat: no-repeat;
     }
 
-    .hero-logo:not(:hover) .glow-icon-lit {
+    .hero-logo:not(.hero-logo--lit) .glow-icon-lit {
         animation: circuitSweep 1.2s ease-in-out 1s forwards;
         mask-image: var(--circuit-ring);
     }
 
-    .hero-logo:hover .glow-icon-lit {
+    .hero-logo--lit .glow-icon-lit {
         animation: circuitIgnition 950ms ease-in-out both;
         mask-image: var(--circuit-ring), linear-gradient(#000, #000);
         transition: none;
     }
 
-    .hero-logo.glow-icon-ready:hover .glow-icon-base {
+    .hero-logo--lit.glow-icon-ready .glow-icon-base {
         animation: circuitBaseFade 950ms ease-in-out both;
         transition: none;
     }
@@ -416,8 +432,14 @@
     color: #0cc0ff;
 }
 
-.visual-card:hover .visual-logo-text {
+.hero-logo--lit + .visual-logo-text {
     filter: drop-shadow(0 0 8px rgba(12, 192, 255, 0.6));
+}
+
+@media (any-hover: hover) {
+    .visual-card:hover .visual-logo-text {
+        filter: drop-shadow(0 0 8px rgba(12, 192, 255, 0.6));
+    }
 }
 
 .visual-caption {
@@ -624,6 +646,7 @@
     .visual-card,
     .scroll-hint svg,
     .hero-logo img,
+    .visual-logo-text,
     .hero__services-link,
     .hero__services-link svg {
         transition: none !important;

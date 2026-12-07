@@ -35,6 +35,7 @@
       "projects": { "num": "10+", "label": "side projects" },
       "hybrid": { "num": "2-in-1", "label": "developer + IT admin" }
     },
+    "logoGlowLabel": "Shellty logo glow",
     "caption": "The technological foundation of your business",
     "scroll": {
       "aria": "Scroll to About section",
