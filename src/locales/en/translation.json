@@ -83,7 +83,7 @@
       "locationTitle": "Location",
       "locationValue": "Stargard/Szczecin, Poland • open to remote work/hybrid",
       "statusTitle": "Professional status",
-      "statusValue": "LPE platform operator • Business owner",
+      "statusValue": "Business owner",
       "languagesTitle": "Languages",
       "languagesValue": "English B2",
       "educationTitle": "Education",
@@ -150,7 +150,7 @@
     "jobs": {
       "lpe": {
         "where": "LPE • Platform Operator / Developer",
-        "date": "10.2026 - present",
+        "date": "10.2026 - 12.2026",
         "loc": "Remote",
         "bullets": [
           "Contributing to educational materials, applications and tools intended for publication on the Polish Ministry of National Education's Integrated Educational Platform (zpe.gov.pl).",

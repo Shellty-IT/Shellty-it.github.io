@@ -83,7 +83,7 @@
       "locationTitle": "Lokalizacja",
       "locationValue": "Stargard/Szczecin, Polska • otwarty na pracę zdalną/hybrydę",
       "statusTitle": "Status zawodowy",
-      "statusValue": "Operator platformy LPE • Własna działalność",
+      "statusValue": "Własna działalność",
       "languagesTitle": "Języki",
       "languagesValue": "Angielski B2",
       "educationTitle": "Wykształcenie",
@@ -473,7 +473,7 @@
     "jobs": {
       "lpe": {
         "where": "LPE • Operator platformy / developer",
-        "date": "10.2026 - obecnie",
+        "date": "10.2026 - 12.2026",
         "loc": "zdalnie",
         "bullets": [
           "Współtworzenie materiałów, aplikacji i narzędzi edukacyjnych przeznaczonych do publikacji na Zintegrowanej Platformie Edukacyjnej (zpe.gov.pl) Ministerstwa Edukacji Narodowej.",
