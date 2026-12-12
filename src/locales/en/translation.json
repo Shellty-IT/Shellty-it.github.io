@@ -383,7 +383,7 @@
       "demo": "View",
       "code": "Code",
       "downloadWindows": "Download for Windows (x64)",
-      "installApp": "Install the app",
+      "downloadApk": "Download APK file",
       "videoPresentation": "Video presentation"
     },
     "filters": {
@@ -618,13 +618,13 @@
         "title": "Tomi Forno",
         "subtitle": "- Neapolitan Pizzeria · Full-Stack -",
         "year": "2026",
-        "description": "A multi-page full-stack pizzeria website built as a portfolio project. Features an interactive menu, gallery, reservation system, and a custom pizza builder. The builder includes an AI agent that suggests ingredient combinations, recommending which toppings pair well together.",
+        "description": "A custom website for a Neapolitan pizzeria with reservations and a 3D pizza builder. Large pizza photos, an interactive menu carousel and a dedicated bestsellers gallery shape how guests discover the dishes. In the builder, they can make their own pizza, view it from different angles and get AI suggestions for ingredients that go well together.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "Pizza Builder: Interactive layer-by-layer composer (sauce/cheese/toppings) with live visual preview and hybrid pricing (dough + flat toppings)",
-          "AI Agent: Ingredient pairing suggestions based on flavour compatibility - the agent recommends which toppings work well together",
-          "i18n PL/EN: next-intl with [locale] routing, full bilingual support with language switcher in mobile navigation",
-          "Mobile Nav: Pizza wheel as UX signature - hamburger opens a full-screen overlay with interactive navigator"
+          "3D pizza builder - choose the dough, sauce, cheese and toppings, rotate the model and see the price update as you build.",
+          "AI suggestions - find ingredients that pair well together.",
+          "Polish and English versions - switch languages from the mobile menu as well.",
+          "Mobile navigation - a full-screen menu shaped like a pizza wheel."
         ],
         "tech": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Strapi 5", "next-intl"]
       }

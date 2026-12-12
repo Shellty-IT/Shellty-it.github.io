@@ -152,7 +152,7 @@
     "showreel": {
       "kicker": "Prezentacja - 40 s",
       "title": "Zobacz, kim jestem i co mogę dla Ciebie zrobić",
-      "sub": "Krótkie wideo-wizytówka – usługi, doświadczenie, kontakt.",
+      "sub": "Krótkie wideo-wizytówka - usługi, doświadczenie, kontakt.",
       "playAria": "Odtwórz prezentację wideo o usługach",
       "iframeTitle": "Prezentacja usług - Shellty"
     },
@@ -243,7 +243,7 @@
       "demo": "Zobacz",
       "code": "Kod",
       "downloadWindows": "Pobierz na Windows (x64)",
-      "installApp": "Zainstaluj aplikację",
+      "downloadApk": "Pobierz plik APK",
       "videoPresentation": "Prezentacja wideo"
     },
     "filters": {
@@ -480,13 +480,13 @@
         "title": "Tomi Forno",
         "subtitle": "- Pizzeria Neapolitańska · Full-Stack -",
         "year": "2026",
-        "description": "Wielostronicowa aplikacja webowa dla pizzerii neapolitańskiej zbudowana jako projekt portfolio. Zawiera interaktywne menu, galerię, system rezerwacji oraz kreator własnej pizzy. W kreatorze działa agent AI, który podpowiada jakie składniki do siebie pasują i które warto ze sobą łączyć.",
+        "description": "Autorska strona pizzerii neapolitańskiej z rezerwacjami i kreatorem pizzy 3D. Oprawę menu i bestsellerów budują duże fotografie pizz, interaktywna karuzela dań i osobna galeria najpopularniejszych pozycji. W kreatorze można skomponować własną pizzę, obejrzeć ją z różnych stron i skorzystać z podpowiedzi AI przy dobieraniu składników.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
-          "Kreator Pizzy: Interaktywny kompozytor warstw (sos/ser/dodatki) z podglądem graficznym i dynamiczną ceną hybrydową (ciasto + składniki flat)",
-          "AI Agent: Sugestie składników według dopasowania smakowego - agent podpowiada które składniki warto ze sobą łączyć",
-          "i18n PL/EN: next-intl z routingiem [locale], pełna dwujęzyczność z przełącznikiem języka w mobilnej nawigacji",
-          "Mobile Nav: Pizza-koło jako sygnatura UX - hamburger otwiera pełnoekranową nakładkę z interaktywnym navigatorem"
+          "Kreator pizzy 3D - wybór ciasta, sosu, sera i dodatków z obracanym modelem oraz ceną aktualizowaną przy zmianie składników.",
+          "Podpowiedzi AI - propozycje składników, które dobrze do siebie pasują.",
+          "Strona po polsku i angielsku - przełącznik języka jest dostępny także w menu na telefonie.",
+          "Nawigacja mobilna - pełnoekranowe menu w kształcie koła pizzy."
         ],
         "tech": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Strapi 5", "next-intl"]
       }

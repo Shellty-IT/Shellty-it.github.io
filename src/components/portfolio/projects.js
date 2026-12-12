@@ -49,8 +49,8 @@ const PROJECTS = [
         image: lingoThumbnail,
         imageEn: lingoThumbnailAng,
         download: {
-            href: 'https://expo.dev/accounts/shellty-it/projects/shellty-lingo/builds/aaf7bead-6a11-497a-a65a-bc8e7315cbee',
-            labelKey: 'portfolio.actions.installApp',
+            href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/shellty-lingo-v1.2.0-build3/Shellty-Lingo-1.2.0-3.apk',
+            labelKey: 'portfolio.actions.downloadApk',
         },
         highlightIcons: [FaBookOpen, FaSyncAlt, FaComments, FaLanguage, FaTools],
         year: '2026',
