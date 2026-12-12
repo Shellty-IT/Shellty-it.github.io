@@ -200,16 +200,6 @@
     font-weight: 400;
 }
 
-.project-status a {
-    color: #0cc0ff;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.project-status a:hover {
-    color: #7dd3fc;
-}
-
 .project-meta {
     display: flex;
     flex-direction: column;
@@ -278,26 +268,67 @@
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 4px;
+    gap: 8px;
 }
 
 .highlights-list li {
-    position: relative;
-    padding: 0 0 0 14px;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 0;
     font-size: 15.5px;
     color: #94a3b8;
     line-height: 1.6;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
 }
 
-.highlights-list li::before {
-    content: "›";
-    position: absolute;
-    left: 0;
-    color: #0cc0ff;
-    font-weight: 700;
+.highlights-list li:nth-child(2) .highlight-icon {
+    --icon-color: #67e8f9;
+}
+
+.highlights-list li:nth-child(3) .highlight-icon {
+    --icon-color: #fbbf24;
+}
+
+.highlights-list li:nth-child(4) .highlight-icon {
+    --icon-color: #c4b5fd;
+}
+
+.highlights-list li:nth-child(5) .highlight-icon {
+    --icon-color: #86efac;
+}
+
+.highlight-icon {
+    --icon-color: #fda4af;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--icon-color) 45%, transparent);
+    color: var(--icon-color);
+    background: color-mix(in srgb, var(--icon-color) 16%, #10182b);
+    font-size: 15px;
+}
+
+.project-setup-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid rgba(103, 232, 249, .25);
+    border-radius: 10px;
+    background: rgba(103, 232, 249, .07);
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.project-setup-note > svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: #67e8f9;
 }
 
 /* ─── Stack technologiczny ─── */
@@ -364,6 +395,16 @@
     border-color: rgba(12, 192, 255, .5);
     box-shadow: 0 0 16px rgba(12, 192, 255, .25);
     color: #fff;
+}
+
+.project-link--download {
+    gap: 8px;
+    padding: 8px 12px;
+    color: #c9e6f4;
+}
+
+.project-link--download > svg {
+    color: #67e8f9;
 }
 
 /* Wariant primary (gradient) */

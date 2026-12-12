@@ -382,6 +382,8 @@
     "actions": {
       "demo": "View",
       "code": "Code",
+      "downloadWindows": "Download for Windows (x64)",
+      "installApp": "Install the app",
       "videoPresentation": "Video presentation"
     },
     "filters": {
@@ -417,20 +419,32 @@
       }
     },
     "projects": {
+      "meenotly": {
+        "title": "Meenotly",
+        "subtitle": "- AI Meeting Assistant for Windows -",
+        "description": "Meenotly records meetings and creates transcripts and reports with decisions and action items. Ask AI about what was agreed and it can point you to the relevant part of the recording. Recordings and results are stored in a local meeting library.",
+        "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
+        "highlights": [
+          "Record microphone and system audio, import WAV files and recover recordings.",
+          "Edit the transcript and start playback from a selected passage.",
+          "Reports with decisions and action items, plus PDF, Markdown and TXT export.",
+          "Ask AI about the meeting and jump to quoted parts of the recording."
+        ],
+        "setupNote": "Transcription, reports and chat require your own API keys. After installation, add them manually under AI Settings → API Profiles.",
+        "tech": ["Electron", "React", "TypeScript", "SQLite", "FFmpeg"]
+      },
       "shelltyLingo": {
         "title": "Shellty Lingo",
         "subtitle": "- Mobile Language Learning Platform -",
         "description": "A mobile language-learning app being built from the ground up for intentional, lasting progress. It combines focused lessons, intelligent review and AI conversations to guide learners from their first words to more confident communication in English or Thai.",
-        "statusPrefix": " (currently being tested — ",
-        "betaLink": "download the new app version",
-        "statusSuffix": ")",
+        "status": "currently being tested",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "📚 Course-based learning: separate progress, level, error history and learning plan for every language a learner chooses.",
-          "🔁 Spaced repetition: an intelligent review system and personal difficult-word list that reinforce knowledge at the right time.",
-          "🤖 Quality-controlled AI conversations: level-aware scenarios and correction modes, with limits and moderation enforced through the API.",
-          "🇹🇭 English and Thai: courses enhanced by a contextual dictionary, TTS, transliteration, and guidance on tones and cultural context.",
-          "🛠️ Product ecosystem: an Expo app, NestJS API and Next.js administration panel for managing versioned educational content."
+          "Course-based learning: separate progress, level, error history and learning plan for every language a learner chooses.",
+          "Spaced repetition: an intelligent review system and personal difficult-word list that reinforce knowledge at the right time.",
+          "Quality-controlled AI conversations: level-aware scenarios and correction modes, with limits and moderation enforced through the API.",
+          "English and Thai: courses enhanced by a contextual dictionary, TTS, transliteration, and guidance on tones and cultural context.",
+          "Product ecosystem: an Expo app, NestJS API and Next.js administration panel for managing versioned educational content."
         ],
         "tech": ["React Native", "Expo", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "Next.js", "TanStack Query", "Zustand", "i18next"]
       },
@@ -440,27 +454,28 @@
         "description": "Next.js and Payload CMS as a lightweight alternative to WordPress. Full control over code and content without unnecessary baggage.",
         "highlightsTitle": "KEY ACHIEVEMENTS:",
         "highlights": [
-          "🔄 Clone & Deploy: 12 ready-made collections, replace content in CMS instead of writing code from scratch",
-          "🌍 i18n PL/EN: Payload localization, [locale] routing and URL helpers out of the box",
-          "🖼️ Cloudinary Plugin: Automatic upload and auto-delete of media on free tier",
-          "🔒 Security: Upstash rate limit, SHA-256 IP hashing, CSRF and honeypot",
-          "🤖 AI Lead Agent (WIP): Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
+          "Clone & Deploy: 12 ready-made collections, replace content in CMS instead of writing code from scratch",
+          "i18n PL/EN: Payload localization, [locale] routing and URL helpers out of the box",
+          "Cloudinary Plugin: Automatic upload and auto-delete of media on free tier",
+          "Security: Upstash rate limit, SHA-256 IP hashing, CSRF and honeypot",
+          "AI Lead Agent (WIP): Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
         ],
         "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
       },
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
         "subtitle": "- AI Prompt Engineering Coach -",
-        "description": "An educational tool for prompt engineering that doesn't just give advice - it generates complete, ready-to-use prompts from the user's goal. Every prompt is grounded in a knowledge base (RAG) with cited sources and scored against measurable quality criteria; an existing prompt can also be analyzed or transformed using one of five modes (light, professional, agent, coding, research).",
+        "description": "Prompt Coach helps you learn prompt engineering by turning your goal into a ready-to-use prompt. It draws on a knowledge base (RAG), cites its sources and scores prompts against measurable quality criteria. You can also analyze an existing prompt or refine it in one of five modes.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "🧠 Prompt generator: Builds a complete prompt from scratch based on the user's goal - streamed in real time, with quality scoring and cited knowledge sources",
-          "🔍 Prompt analysis: Scans an existing prompt, flags strengths/weaknesses/gaps, and produces a targeted, improved version",
-          "✨ Improve mode: Transforms a draft prompt using one of 5 modes - light, professional, agent, coding, research",
-          "🔎 Hybrid knowledge base (RAG): Semantic search (embeddings) combined with full-text search via Reciprocal Rank Fusion, filtered by source reliability",
-          "🌍 PL/EN: Bilingual interface"
+          "Prompt generator: Builds a complete prompt from scratch based on the user's goal - streamed in real time, with quality scoring and cited knowledge sources",
+          "Prompt analysis: Scans an existing prompt, flags strengths/weaknesses/gaps, and produces a targeted, improved version",
+          "Improve mode: Transforms a draft prompt using one of 5 modes - light, professional, agent, coding, research",
+          "Hybrid knowledge base (RAG): Semantic search (embeddings) combined with full-text search via Reciprocal Rank Fusion, filtered by source reliability",
+          "PL/EN: Bilingual interface"
         ],
-        "tech": ["Next.js", "React", "Typenpm run startScript", "FastAPI", "PostgreSQL", "pgvector", "Tailwind CSS", "Gemini AI", "Vercel"]
+        "setupNote": "After creating an account, choose your AI providers in Settings and add your own API keys. If you want to try the app with everything set up, contact me for access to my test account.",
+        "tech": ["Next.js", "React", "TypeScript", "FastAPI", "PostgreSQL", "pgvector", "Tailwind CSS", "Gemini AI", "Vercel"]
       },
       "shelltyPulse": {
         "title": "Shellty Pulse - Service Health Monitor & Keep-Alive",
@@ -479,10 +494,10 @@
         "description": "A modern PWA application for comprehensive Social Media management with AI support. Enables creating, scheduling, and fully autonomous publishing of content on Facebook, Instagram, and LinkedIn.",
         "highlightsTitle": "WHAT'S WORTH KNOWING:",
         "highlights": [
-          "🤖 Autopilot Mode: Autonomous post generation and queuing system based on the brand's unique \"Voice DNA\", running in the background via APScheduler",
-          "🎨 AI Creator: Hybrid text (Gemini/Groq), image (Flux/SDXL), and video engine with an intelligent automatic provider switching mechanism (fallback)",
-          "🔒 Data Protection: Secure storage of OAuth tokens encrypted symmetrically (Fernet AES) and asynchronous backend architecture in FastAPI 0.110",
-          "📲 PWA & Liquid Design: Responsive Next.js 14 interface with glass-morphism effect, fully adapted for smartphone installation and offline use"
+          "Autopilot Mode: Autonomous post generation and queuing system based on the brand's unique \"Voice DNA\", running in the background via APScheduler",
+          "AI Creator: Hybrid text (Gemini/Groq), image (Flux/SDXL), and video engine with an intelligent automatic provider switching mechanism (fallback)",
+          "Data Protection: Secure storage of OAuth tokens encrypted symmetrically (Fernet AES) and asynchronous backend architecture in FastAPI 0.110",
+          "PWA & Liquid Design: Responsive Next.js 14 interface with glass-morphism effect, fully adapted for smartphone installation and offline use"
         ],
         "tech": ["Python 3.11", "FastAPI", "Next.js 14", "PWA", "Gemini AI", "PostgreSQL", "Tailwind CSS", "Framer Motion"]
       },
@@ -492,11 +507,11 @@
         "description": "A complete sales CRM for preparing quotes: it combines client management, a PDF block editor, sales workflow automation, and e-invoice integration. The application uses professional, ready-made document templates that AI automatically fills with content tailored to the client and scope of work.",
         "highlightsTitle": "KEY ACHIEVEMENTS",
         "highlights": [
-          "📋  Professional quote templates\nAI automatically fills a ready-made document structure with content tailored to the client and scope of work",
-          "🤖  AI (Gemini 2.5 Flash)\nContent generation for quotes, profitability analysis, post-mortem",
-          "📄  Dual PDF Engine\nPDFKit (classic) + Puppeteer/Vercel (proposal)",
-          "✍️  E-signature with Audit\nCanvas + SHA-256 hash, token-based public pages",
-          "🔗  KSeF Integration\nHMAC-SHA256 webhook, idempotent send, NIP cache"
+          " Professional quote templates\nAI automatically fills a ready-made document structure with content tailored to the client and scope of work",
+          " AI (Gemini 2.5 Flash)\nContent generation for quotes, profitability analysis, post-mortem",
+          " Dual PDF Engine\nPDFKit (classic) + Puppeteer/Vercel (proposal)",
+          " E-signature with Audit\nCanvas + SHA-256 hash, token-based public pages",
+          " KSeF Integration\nHMAC-SHA256 webhook, idempotent send, NIP cache"
         ],
         "tech": [
           "Next.js 16",
@@ -517,10 +532,10 @@
         "description": "A fullstack Kanban application for task management and team collaboration, built from scratch with .NET 10 and React 18. It includes board and card management with drag & drop, real-time collaboration via SignalR, and a complete Web Push system that works even when the app is closed.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "📡 Real-time with SignalR: live board updates, presence indicators, and \"who is editing\" status visible to all users without page refresh.",
-          "🔔 Web Push (VAPID + Service Worker): granular notification preferences per device and event type (create, update, move, delete, assign); system notifications work even when the app is closed.",
-          "🔒 JWT + Refresh Token: token rotation on every use, interceptor-based auto-refresh; secure per-device logout without disabling push notifications on other devices.",
-          "⚙️ CI/CD + Tests: GitHub Actions builds, tests, and deploys; 60+ xUnit tests with code coverage above 95%."
+          "Real-time with SignalR: live board updates, presence indicators, and \"who is editing\" status visible to all users without page refresh.",
+          "Web Push (VAPID + Service Worker): granular notification preferences per device and event type (create, update, move, delete, assign); system notifications work even when the app is closed.",
+          "JWT + Refresh Token: token rotation on every use, interceptor-based auto-refresh; secure per-device logout without disabling push notifications on other devices.",
+          "CI/CD + Tests: GitHub Actions builds, tests, and deploys; 60+ xUnit tests with code coverage above 95%."
         ],
         "tech": [".NET 10", "React 18", "SignalR", "Web Push API", "Service Worker", "PostgreSQL", "EF Core", "xUnit", "GitHub Actions", "JWT"]
       },
@@ -553,12 +568,23 @@
         "title": "Mobile Cookbook (PWA)",
         "subtitle": "Progressive Web Application - diploma project.",
         "description": "I developed a progressive web application (PWA) that helps in planning meals based on ingredients available in the kitchen. It integrates a recipe database, preparation instructions, and side dish cooking times, and a built-in timer with sound notification facilitates process control. The application was designed with a mobile-first approach and also works offline, remaining available on any device with a browser. As a result, it realy shortens the time spent on cooking and facilitates decision-making \"what to cook\". Project implemented based on React with an emphasis on performance and user convenience. It was created as part of a diploma thesis.",
+        "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
+        "highlights": [
+          "Find recipes based on the ingredients you have.",
+          "Cooking timer with an audible alert.",
+          "Mobile-first layout and offline access."
+        ],
         "tech": ["React", "Firebase", "PWA"]
       },
       "animalsOnePage": {
         "title": "Interesting Animals - One Page",
         "subtitle": "Simple One Page website (student project).",
         "description": "A very simple, static one-page website prepared during studies as part of one of the tasks. It presents selected, interesting animal species in short sections with basic information and trivia. I treat it as a modest supplementary material showing consistency in documenting progress. I am aware that this is not a project representative of my current skills and I will soon replace it with newer, original projects.",
+        "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
+        "highlights": [
+          "An overview of selected animal species.",
+          "Short descriptions and trivia on a single page."
+        ],
         "tech": ["HTML", "CSS", "JavaScript"]
       },
       "ksefMaster": {
@@ -595,10 +621,10 @@
         "description": "A multi-page full-stack pizzeria website built as a portfolio project. Features an interactive menu, gallery, reservation system, and a custom pizza builder. The builder includes an AI agent that suggests ingredient combinations, recommending which toppings pair well together.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "🍕 Pizza Builder: Interactive layer-by-layer composer (sauce/cheese/toppings) with live visual preview and hybrid pricing (dough + flat toppings)",
-          "🤖 AI Agent: Ingredient pairing suggestions based on flavour compatibility - the agent recommends which toppings work well together",
-          "🌍 i18n PL/EN: next-intl with [locale] routing, full bilingual support with language switcher in mobile navigation",
-          "📱 Mobile Nav: Pizza wheel as UX signature - hamburger opens a full-screen overlay with interactive navigator"
+          "Pizza Builder: Interactive layer-by-layer composer (sauce/cheese/toppings) with live visual preview and hybrid pricing (dough + flat toppings)",
+          "AI Agent: Ingredient pairing suggestions based on flavour compatibility - the agent recommends which toppings work well together",
+          "i18n PL/EN: next-intl with [locale] routing, full bilingual support with language switcher in mobile navigation",
+          "Mobile Nav: Pizza wheel as UX signature - hamburger opens a full-screen overlay with interactive navigator"
         ],
         "tech": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Strapi 5", "next-intl"]
       }

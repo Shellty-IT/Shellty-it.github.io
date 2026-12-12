@@ -1,3 +1,10 @@
+import {
+    FaBalanceScale, FaBell, FaBookOpen, FaBrain, FaBroadcastTower, FaBullhorn, FaCalendarAlt,
+    FaCheckCircle, FaClipboardList, FaClock, FaCode, FaCodeBranch, FaComments, FaDocker, FaFileAlt,
+    FaFileInvoice, FaImage, FaLanguage, FaLink, FaLock, FaMagic, FaMicrophone, FaMobileAlt, FaPalette, FaPaw,
+    FaPhoneAlt, FaPizzaSlice, FaPlug, FaRobot, FaRocket, FaSearch, FaShieldAlt, FaSignature,
+    FaSitemap, FaSyncAlt, FaTasks, FaTools, FaUtensils, FaWifi,
+} from 'react-icons/fa';
 import mobisalonThumbnail from '../../assets/thumbnails/mobisalon.webp';
 import ksefThumbnail from '../../assets/thumbnails/ksef_master.webp';
 import ksefThumbnailAng from '../../assets/thumbnails/ksef_master_ang.webp';
@@ -19,16 +26,33 @@ import promptCoachThumbnail from '../../assets/thumbnails/coach.webp';
 import promptCoachThumbnailAng from '../../assets/thumbnails/coach_ang.webp';
 import lingoThumbnail from '../../assets/thumbnails/lingo.webp';
 import lingoThumbnailAng from '../../assets/thumbnails/lingo_ang.webp';
+import meenotlyThumbnail from '../../assets/thumbnails/meenotly.webp';
+import meenotlyThumbnailEn from '../../assets/thumbnails/meenotly_en.webp';
 
 const PROJECTS = [
+    {
+        id: "meenotly",
+        categories: ['ai', 'tools'],
+        image: meenotlyThumbnail,
+        imageEn: meenotlyThumbnailEn,
+        highlightIcons: [FaMicrophone, FaFileAlt, FaTasks, FaComments],
+        download: {
+            href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/meenotly-v0.5.5/Meenotly-Setup-0.5.5.exe',
+            labelKey: 'portfolio.actions.downloadWindows',
+        },
+        hasSetupNote: true,
+        year: '2026',
+    },
     {
         id: "shelltyLingo",
         categories: ['mobile', 'ai'],
         image: lingoThumbnail,
         imageEn: lingoThumbnailAng,
-        githubLink: 'https://github.com/Shellty-IT/Shellty-Lingo',
-        status: true,
-        hasHighlights: true,
+        download: {
+            href: 'https://expo.dev/accounts/shellty-it/projects/shellty-lingo/builds/aaf7bead-6a11-497a-a65a-bc8e7315cbee',
+            labelKey: 'portfolio.actions.installApp',
+        },
+        highlightIcons: [FaBookOpen, FaSyncAlt, FaComments, FaLanguage, FaTools],
         year: '2026',
     },
     {
@@ -40,7 +64,7 @@ const PROJECTS = [
         demoLink: 'https://tomi-forno.shellty.pl',
         githubLink: null,
         videoLink: 'https://vimeo.com/1212534874',
-        hasHighlights: true,
+        highlightIcons: [FaPizzaSlice, FaRobot, FaLanguage, FaMobileAlt],
         year: '2026',
     },
     {
@@ -52,7 +76,8 @@ const PROJECTS = [
         demoLink: 'https://prompt-coach.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
-        hasHighlights: true,
+        highlightIcons: [FaBrain, FaSearch, FaMagic, FaBookOpen, FaLanguage],
+        hasSetupNote: true,
         year: '2026',
     },
     {
@@ -63,7 +88,7 @@ const PROJECTS = [
         demoLink: 'https://smart-quote.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/SmartQuote',
         videoLink: 'https://vimeo.com/1211656250',
-        hasHighlights: true,
+        highlightIcons: [FaClipboardList, FaRobot, FaFileAlt, FaSignature, FaLink],
         year: '2026',
         hasCaseStudy: true,
         testAccount: {
@@ -81,7 +106,7 @@ const PROJECTS = [
         demoLink: 'https://cms.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1213704067',
-        hasHighlights: true,
+        highlightIcons: [FaSyncAlt, FaLanguage, FaImage, FaLock, FaRobot],
         year: '2026',
     },
     {
@@ -91,7 +116,8 @@ const PROJECTS = [
         demoLink: 'https://dev-customer-test.pantheonsite.io/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210625892?share=copy&fl=sv&fe=ci',
-        hasHighlights: true,
+        highlightIcons: [FaCode, FaLanguage, FaTools, FaRocket],
+        highlightIconsEn: [FaLanguage, FaPhoneAlt, FaImage, FaSearch, FaRocket],
         year: '2026',
     },
     {
@@ -101,7 +127,7 @@ const PROJECTS = [
         imageEn: kanbanThumbnailAng,
         demoLink: 'https://kanban.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/NerdsApp_KanbanApp',
-        hasHighlights: true,
+        highlightIcons: [FaBroadcastTower, FaBell, FaLock, FaCodeBranch],
         year: '2026',
         hasCaseStudy: true,
         testAccount: {
@@ -117,7 +143,8 @@ const PROJECTS = [
         image: shelltyPulseThumbnail,
         demoLink: 'https://pulse.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
-        hasHighlights: true,
+        highlightIcons: [FaShieldAlt, FaClock, FaDocker, FaCodeBranch],
+        highlightIconsEn: [FaDocker, FaCodeBranch],
         year: '2026',
         hasCaseStudy: true,
     },
@@ -128,7 +155,7 @@ const PROJECTS = [
         imageEn: ksefThumbnailAng,
         demoLink: 'https://ksef-master.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/KSeF_Master',
-        hasHighlights: true,
+        highlightIcons: [FaPlug, FaFileInvoice, FaCodeBranch, FaSitemap],
         year: '2026',
         hasCaseStudy: true,
         testAccount: {
@@ -146,7 +173,7 @@ const PROJECTS = [
         demoLink: 'https://blog.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty_Blog',
         videoLink: 'https://vimeo.com/1175749805',
-        hasHighlights: true,
+        highlightIcons: [FaBalanceScale, FaSitemap, FaImage, FaDocker],
         year: '2026',
         hasCaseStudy: true,
         testAccount: {
@@ -163,7 +190,7 @@ const PROJECTS = [
         imageEn: postlioThumbnailAng,
         demoLink: 'https://postlio.shellty.pl/',
         githubLink: null,
-        hasHighlights: true,
+        highlightIcons: [FaRobot, FaPalette, FaLock, FaMobileAlt],
         year: '2026',
         hasCaseStudy: true,
         testAccount: {
@@ -179,7 +206,7 @@ const PROJECTS = [
         image: mobisalonThumbnail,
         demoLink: 'https://mobisalon.netlify.app/',
         githubLink: 'https://github.com/Shellty-IT/mobi-grooming',
-        hasHighlights: true,
+        highlightIcons: [FaBullhorn, FaCalendarAlt],
         year: '2025',
         hasCaseStudy: true,
     },
@@ -189,6 +216,7 @@ const PROJECTS = [
         image: cookbookThumbnail,
         demoLink: 'https://mobilnaksiazkakucharska.netlify.app',
         githubLink: 'https://github.com/shellty-it/Mobilna-ksiazka-kucharska',
+        highlightIcons: [FaUtensils, FaClock, FaWifi],
         year: '2021',
         hasCaseStudy: true,
         testAccount: {
@@ -204,25 +232,30 @@ const PROJECTS = [
         image: animalsThumbnail,
         demoLink: 'https://zwierzeta.netlify.app/#fourty-page',
         githubLink: 'https://github.com/shellty-it/Strona-typu-One-Page',
+        highlightIcons: [FaPaw, FaFileAlt],
         year: '2018',
         hasCaseStudy: true,
     }
 ];
 
 export function getProjects(t, language) {
-    return PROJECTS.map(({ imageEn, hasHighlights, hasCaseStudy, ...project }) => {
+    return PROJECTS.map(({ imageEn, highlightIcons, highlightIconsEn, hasSetupNote, hasCaseStudy, ...project }) => {
         const key = `portfolio.projects.${project.id}`;
+        const icons = language === 'en' && highlightIconsEn ? highlightIconsEn : highlightIcons;
         return {
             ...project,
             image: language === 'en' && imageEn ? imageEn : project.image,
             title: t(`${key}.title`),
+            status: t(`${key}.status`, { defaultValue: '' }),
             subtitle: t(`${key}.subtitle`),
             description: t(`${key}.description`),
             technologies: t(`${key}.tech`, { returnObjects: true }),
             role: t(`${key}.role`, { defaultValue: 'Developer' }),
-            ...(hasHighlights && {
-                highlightsTitle: t(`${key}.highlightsTitle`, { defaultValue: '' }),
-                highlights: t(`${key}.highlights`, { returnObjects: true, defaultValue: [] }),
+            highlightsTitle: t(`${key}.highlightsTitle`, { defaultValue: '' }),
+            highlights: t(`${key}.highlights`, { returnObjects: true, defaultValue: [] })
+                .map((text, index) => ({ text, Icon: icons[index] ?? FaCheckCircle })),
+            ...(hasSetupNote && {
+                setupNote: t(`${key}.setupNote`),
             }),
             ...(hasCaseStudy && {
                 caseStudyLink: t(`${key}.case`, { defaultValue: '' }) || null,

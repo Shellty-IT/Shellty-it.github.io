@@ -5,7 +5,7 @@ import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
 import './styles/Skeleton.css';
 import './styles/TestAccount.css';
-import { FaGithub, FaExternalLinkAlt, FaKey, FaCopy, FaCheck, FaPlay } from 'react-icons/fa';
+import { FaGithub, FaExternalLinkAlt, FaKey, FaCopy, FaCheck, FaPlay, FaDownload } from 'react-icons/fa';
 import { useTranslation, Trans } from 'react-i18next';
 import VideoModal from '../video/VideoModal';
 import { getProjects } from './projects';
@@ -318,19 +318,7 @@ const Portfolio = () => {
                                 <header className="project-header">
                                     <h2 className="project-heading" itemProp="name">
                                         {project.title}
-                                        {project.status && (
-                                            <span className="project-status">
-                                                {t('portfolio.projects.shelltyLingo.statusPrefix')}
-                                                <a
-                                                    href="https://expo.dev/accounts/shellty-it/projects/shellty-lingo/builds/aaf7bead-6a11-497a-a65a-bc8e7315cbee"
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    {t('portfolio.projects.shelltyLingo.betaLink')}
-                                                </a>
-                                                {t('portfolio.projects.shelltyLingo.statusSuffix')}
-                                            </span>
-                                        )}
+                                        {project.status && <span className="project-status"> ({project.status})</span>}
                                     </h2>
                                     <div className="project-meta">
                                         {project.subtitle && <span className="project-subtitle" itemProp="about">{project.subtitle}</span>}
@@ -344,12 +332,15 @@ const Portfolio = () => {
 
                                 <ProjectDescription description={project.description} />
 
-                                {project.highlights && Array.isArray(project.highlights) && project.highlights.length > 0 && (
+                                {project.highlights.length > 0 && (
                                     <div className="project-highlights">
                                         {project.highlightsTitle && <p className="highlights-title">{project.highlightsTitle}</p>}
                                         <ul className="highlights-list">
-                                            {project.highlights.map((highlight, i) => (
-                                                <li key={i}>{highlight}</li>
+                                            {project.highlights.map(({ text, Icon }) => (
+                                                <li key={text}>
+                                                    <span className="highlight-icon" aria-hidden="true"><Icon /></span>
+                                                    <span>{text}</span>
+                                                </li>
                                             ))}
                                         </ul>
                                     </div>
@@ -363,7 +354,23 @@ const Portfolio = () => {
 
                                 <div className="project-bottom">
                                     <TestAccountBox account={project.testAccount} t={t} />
+                                    {project.setupNote && (
+                                        <p className="project-setup-note">
+                                            <FaKey aria-hidden="true" />
+                                            <span>{project.setupNote}</span>
+                                        </p>
+                                    )}
                                     <div className="project-links">
+                                        {project.download && (
+                                            <a
+                                                href={project.download.href}
+                                                className="project-link project-link--download"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <FaDownload aria-hidden="true" /> {t(project.download.labelKey)}
+                                            </a>
+                                        )}
                                         {project.demoLink && (
                                             <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className="project-link project-link--primary">
                                                 <FaExternalLinkAlt /> {t('portfolio.actions.demo')}
