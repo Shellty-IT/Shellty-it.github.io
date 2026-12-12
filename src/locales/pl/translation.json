@@ -83,7 +83,7 @@
       "locationTitle": "Lokalizacja",
       "locationValue": "Stargard/Szczecin, Polska • otwarty na pracę zdalną/hybrydę",
       "statusTitle": "Status zawodowy",
-      "statusValue": "Operator platformy LPE • Własna działalność",
+      "statusValue": "Własna działalność",
       "languagesTitle": "Języki",
       "languagesValue": "Angielski B2",
       "educationTitle": "Wykształcenie",
@@ -236,9 +236,9 @@
     }
   },
   "portfolio": {
-    "sub": "Wybrane projekty autorskie",
+    "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
-    "subtitleHtml": "Poniższe projekty są w całości moim autorskim dziełem - moimi pomysłami, wizjami i rozwiązaniami, zrealizowanymi od podstaw według własnej koncepcji. Dotychczas wykonałem znacznie więcej projektów dla pracodawców, jednak nie prezentuję ich w tym miejscu - to moja strona osobista, a tamte projekty w dużej mierze były wizją i pomysłem klientów, realizowaną według ich założeń i wytycznych. Z tego względu nie uważam za zasadne prezentowanie ich w tym miejscu jako mojego autorskiego dorobku. <br/><br/><warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
+    "subtitleHtml": "W portfolio pokazuję własne aplikacje i strony zrealizowane na zlecenie klientów. <br/><br/><warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
     "actions": {
       "demo": "Zobacz",
       "code": "Kod",
@@ -279,6 +279,19 @@
       }
     },
     "projects": {
+      "ppFasteners": {
+        "title": "P&P Fasteners",
+        "status": "w przygotowaniu",
+        "subtitle": "- Strona produktowa dla dostawcy narzędzi i elementów mocujących -",
+        "description": "Strona WordPress tworzona na zlecenie P&P Fasteners. Prezentuje ofertę gwoździarek Green Max, gwoździ, wkrętów i akcesoriów. Klienci mogą sprawdzić parametry produktów, obejrzeć wybrane narzędzia z różnych stron i uzyskać pomoc w doborze sprzętu do konkretnej pracy.",
+        "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
+        "highlights": [
+          "Autorski motyw WordPress - oprawa nawiązująca do warsztatu, z dużymi zdjęciami produktów i czytelnymi kartami technicznymi.",
+          "Interaktywne modele 3D - wybrane gwoździarki można obracać i przybliżać bezpośrednio na stronie.",
+          "Pomoc w doborze - asystent korzysta z katalogu, żeby odpowiadać na pytania o produkty i ich zastosowania."
+        ],
+        "tech": ["WordPress", "PHP", "JavaScript", "CSS", "model-viewer"]
+      },
       "meenotly": {
         "title": "Meenotly",
         "subtitle": "- Asystent spotkań AI dla Windows -",
@@ -499,7 +512,7 @@
     "jobs": {
       "lpe": {
         "where": "LPE • Operator platformy / developer",
-        "date": "10.2026 - obecnie",
+        "date": "10.2026 - 12.2026",
         "loc": "zdalnie",
         "bullets": [
           "Współtworzenie materiałów, aplikacji i narzędzi edukacyjnych przeznaczonych do publikacji na Zintegrowanej Platformie Edukacyjnej (zpe.gov.pl) Ministerstwa Edukacji Narodowej.",

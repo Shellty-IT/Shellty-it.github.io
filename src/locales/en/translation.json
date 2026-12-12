@@ -83,7 +83,7 @@
       "locationTitle": "Location",
       "locationValue": "Stargard/Szczecin, Poland • open to remote work/hybrid",
       "statusTitle": "Professional status",
-      "statusValue": "LPE platform operator • Business owner",
+      "statusValue": "Business owner",
       "languagesTitle": "Languages",
       "languagesValue": "English B2",
       "educationTitle": "Education",
@@ -150,7 +150,7 @@
     "jobs": {
       "lpe": {
         "where": "LPE • Platform Operator / Developer",
-        "date": "10.2026 - present",
+        "date": "10.2026 - 12.2026",
         "loc": "Remote",
         "bullets": [
           "Contributing to educational materials, applications and tools intended for publication on the Polish Ministry of National Education's Integrated Educational Platform (zpe.gov.pl).",
@@ -376,9 +376,9 @@
     }
   },
   "portfolio": {
-    "sub": "Selected personal projects",
+    "sub": "Selected personal and client projects",
     "title": "Portfolio",
-    "subtitleHtml": "The projects below are entirely my own work - my ideas, visions, and solutions, built from the ground up to my own concept. I have completed considerably more projects for employers, but I don't showcase them here - this is my personal site, and those projects were, to a large extent, the clients' own vision and ideas, implemented according to their briefs and requirements. For that reason, I don't consider it appropriate to present them here as my own authorial work. <br/><br/><warning>Note:</warning> I use free‑tier backend services on Render in some projects. It is recommended to wake up the services using <pulseLink>Shellty Pulse</pulseLink> before using the application.",
+    "subtitleHtml": "This portfolio includes my own apps and websites commissioned by clients. <br/><br/><warning>Note:</warning> I use free‑tier backend services on Render in some projects. It is recommended to wake up the services using <pulseLink>Shellty Pulse</pulseLink> before using the application.",
     "actions": {
       "demo": "View",
       "code": "Code",
@@ -419,6 +419,19 @@
       }
     },
     "projects": {
+      "ppFasteners": {
+        "title": "P&P Fasteners",
+        "status": "in development",
+        "subtitle": "- Product website for a tool and fastener supplier -",
+        "description": "A WordPress website commissioned by P&P Fasteners. It showcases Green Max nailers, nails, screws and accessories. Customers can check specifications, explore selected tools from different angles and get help choosing equipment for a specific job.",
+        "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
+        "highlights": [
+          "Custom WordPress theme - a workshop-inspired design with large product photos and clear specification cards.",
+          "Interactive 3D models - rotate and zoom in on selected nailers directly on the website.",
+          "Help choosing products - the assistant uses the catalog to answer questions about products and their uses."
+        ],
+        "tech": ["WordPress", "PHP", "JavaScript", "CSS", "model-viewer"]
+      },
       "meenotly": {
         "title": "Meenotly",
         "subtitle": "- AI Meeting Assistant for Windows -",

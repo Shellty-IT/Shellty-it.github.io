@@ -1,6 +1,6 @@
 import {
     FaBalanceScale, FaBell, FaBookOpen, FaBrain, FaBroadcastTower, FaBullhorn, FaCalendarAlt,
-    FaCheckCircle, FaClipboardList, FaClock, FaCode, FaCodeBranch, FaComments, FaDocker, FaFileAlt,
+    FaCheckCircle, FaClipboardList, FaClock, FaCode, FaCodeBranch, FaComments, FaCube, FaDocker, FaFileAlt,
     FaFileInvoice, FaImage, FaLanguage, FaLink, FaLock, FaMagic, FaMicrophone, FaMobileAlt, FaPalette, FaPaw,
     FaPhoneAlt, FaPizzaSlice, FaPlug, FaRobot, FaRocket, FaSearch, FaShieldAlt, FaSignature,
     FaSitemap, FaSyncAlt, FaTasks, FaTools, FaUtensils, FaWifi,
@@ -28,8 +28,16 @@ import lingoThumbnail from '../../assets/thumbnails/lingo.webp';
 import lingoThumbnailAng from '../../assets/thumbnails/lingo_ang.webp';
 import meenotlyThumbnail from '../../assets/thumbnails/meenotly.webp';
 import meenotlyThumbnailEn from '../../assets/thumbnails/meenotly_en.webp';
+import ppFastenersThumbnail from '../../assets/thumbnails/pp-fasteners.webp';
 
 const PROJECTS = [
+    {
+        id: "ppFasteners",
+        categories: ['web', 'wordpress'],
+        image: ppFastenersThumbnail,
+        highlightIcons: [FaCode, FaCube, FaComments],
+        year: '2026',
+    },
     {
         id: "meenotly",
         categories: ['ai', 'tools'],

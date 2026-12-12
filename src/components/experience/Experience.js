@@ -46,8 +46,8 @@ const TAG_ICONS = {
 };
 
 const JOBS = [
-    { key: "lpe",       bulletCount: 4, tags: ["accessibility", "requirements", "testing", "elearning"] },
     { key: "shellty",   bulletCount: 4, tags: ["tools", "db", "nextjs", "wordpress", "hosting"] },
+    { key: "lpe",       bulletCount: 4, tags: ["accessibility", "requirements", "testing", "elearning"] },
     { key: "streetcom", bulletCount: 5, tags: ["servers", "net", "db", "tools"] },
     { key: "ata",       bulletCount: 4, tags: ["print", "net", "mon"] },
     { key: "hisert",    bulletCount: 4, tags: ["servers", "net", "backup"] },
