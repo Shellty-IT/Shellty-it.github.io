@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-import { createMeshHost } from './meshEngine';
 import { BACKGROUND_PAUSE_EVENT } from './backgroundPause';
 import './CloudBackground.css';
 
@@ -54,11 +53,16 @@ const CloudBackground = () => {
         });
 
         const startLocal = () => {
-            const host = createMeshHost(onReply);
             started = true;
-            send = host;
-            stop = () => host({ type: 'dispose' });
-            host(initMessage(canvas));
+            let cancelled = false;
+            stop = () => { cancelled = true; };
+            import('./meshEngine').then(({ createMeshHost }) => {
+                if (cancelled) return;
+                const host = createMeshHost(onReply);
+                send = host;
+                stop = () => host({ type: 'dispose' });
+                host(initMessage(canvas));
+            }).catch(error => console.error('Nie udało się uruchomić animacji tła.', error));
         };
 
         const worker = createMeshWorker(canvas);

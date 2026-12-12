@@ -18,49 +18,13 @@ import servicesCenter from '../../assets/icons/services/services_center.webp';
 
 const CIRCUIT_SWEEP_PERIOD_MS = 6000;
 
-export default function Home() {
+function VisualCard() {
     const { t } = useTranslation();
     const [shouldLoadLogoGlow, setShouldLoadLogoGlow] = useState(false);
     const [isLogoHovered, setIsLogoHovered] = useState(false);
     const [isLogoPressed, setIsLogoPressed] = useState(false);
     const isLogoLit = isLogoHovered || isLogoPressed;
-    const titleRef = useRef(null);
     const visualCardRef = useRef(null);
-    const primaryHeadline = t("home.headline.primary");
-    const secondaryHeadline = t("home.headline.secondary");
-
-    useLayoutEffect(() => {
-        const title = titleRef.current;
-        let active = true;
-
-        const fitTitle = () => {
-            if (!active) return;
-            if (window.matchMedia("(max-width: 560px)").matches) {
-                title.style.removeProperty("--hero-title-size");
-                return;
-            }
-
-            const widestLine = Math.max(...Array.from(title.children,
-                line => line.getBoundingClientRect().width));
-            if (!widestLine || title.clientWidth <= 1) return;
-
-            const currentSize = parseFloat(getComputedStyle(title).fontSize);
-            const fittedSize = Math.floor(currentSize * (title.clientWidth - 1) / widestLine * 10) / 10;
-            title.style.setProperty("--hero-title-size", `${fittedSize}px`);
-        };
-
-        fitTitle();
-        const observer = new ResizeObserver(fitTitle);
-        observer.observe(title);
-        document.fonts.ready.then(fitTitle);
-        document.fonts.addEventListener("loadingdone", fitTitle);
-
-        return () => {
-            active = false;
-            observer.disconnect();
-            document.fonts.removeEventListener("loadingdone", fitTitle);
-        };
-    }, [primaryHeadline, secondaryHeadline]);
 
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -115,6 +79,73 @@ export default function Home() {
         setShouldLoadLogoGlow(true);
         setIsLogoPressed(pressed => !pressed);
     };
+
+    return (
+        <div className="visual-card" ref={visualCardRef}>
+            <GlowIcon
+                as="button"
+                type="button"
+                aria-label={t("home.logoGlowLabel")}
+                aria-pressed={isLogoPressed}
+                src={logo3d}
+                srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}
+                onPointerEnter={handleLogoPointerEnter}
+                onPointerLeave={() => setIsLogoHovered(false)}
+                onClick={handleLogoClick}
+                priority
+                className={isLogoLit ? "hero-logo hero-logo--lit" : "hero-logo"}
+            />
+
+            <div className="visual-logo-text">
+                <span className="visual-logo-shell">Shell</span>
+                <span className="visual-logo-ty">ty</span>
+            </div>
+
+            <div className="visual-caption">
+                {t("home.caption")}
+            </div>
+        </div>
+    );
+}
+
+export default function Home() {
+    const { t } = useTranslation();
+    const titleRef = useRef(null);
+    const primaryHeadline = t("home.headline.primary");
+    const secondaryHeadline = t("home.headline.secondary");
+
+    useLayoutEffect(() => {
+        const title = titleRef.current;
+        let active = true;
+
+        const fitTitle = () => {
+            if (!active) return;
+            if (window.matchMedia("(max-width: 560px)").matches) {
+                title.style.removeProperty("--hero-title-size");
+                return;
+            }
+
+            const widestLine = Math.max(...Array.from(title.children,
+                line => line.getBoundingClientRect().width));
+            if (!widestLine || title.clientWidth <= 1) return;
+
+            const currentSize = parseFloat(getComputedStyle(title).fontSize);
+            const fittedSize = Math.floor(currentSize * (title.clientWidth - 1) / widestLine * 10) / 10;
+            title.style.setProperty("--hero-title-size", `${fittedSize}px`);
+        };
+
+        fitTitle();
+        const observer = new ResizeObserver(fitTitle);
+        observer.observe(title);
+        document.fonts.ready.then(fitTitle);
+        document.fonts.addEventListener("loadingdone", fitTitle);
+
+        return () => {
+            active = false;
+            observer.disconnect();
+            document.fonts.removeEventListener("loadingdone", fitTitle);
+        };
+    }, [primaryHeadline, secondaryHeadline]);
 
     return (
         <section id="home" className="home">
@@ -202,30 +233,7 @@ export default function Home() {
                 <div className="hero-visual">
                     <div className="visual-orb" aria-hidden="true" />
 
-                    <div className="visual-card" ref={visualCardRef}>
-                        <GlowIcon
-                            as="button"
-                            type="button"
-                            aria-label={t("home.logoGlowLabel")}
-                            aria-pressed={isLogoPressed}
-                            src={logo3d}
-                            srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}
-                            onPointerEnter={handleLogoPointerEnter}
-                            onPointerLeave={() => setIsLogoHovered(false)}
-                            onClick={handleLogoClick}
-                            priority
-                            className={isLogoLit ? "hero-logo hero-logo--lit" : "hero-logo"}
-                        />
-
-                        <div className="visual-logo-text">
-                            <span className="visual-logo-shell">Shell</span>
-                            <span className="visual-logo-ty">ty</span>
-                        </div>
-
-                        <div className="visual-caption">
-                            {t("home.caption")}
-                        </div>
-                    </div>
+                    <VisualCard />
                 </div>
 
             </div>

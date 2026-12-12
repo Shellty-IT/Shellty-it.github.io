@@ -43,7 +43,6 @@ const Navbar = () => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [logoHovered, setLogoHovered] = useState(false);
 
     const navItems = useMemo(() => ([
         { to: '/',           labelKey: 'nav.home',       num: '01', end: true  },
@@ -104,15 +103,13 @@ const Navbar = () => {
                     to="/"
                     className="nav__logo"
                     aria-label={t('logo.ariaLabel')}
-                    onMouseEnter={() => setLogoHovered(true)}
-                    onMouseLeave={() => setLogoHovered(false)}
                     onClick={closeMenu}
                 >
                     <GlowIcon
                         src={homeIcon}
                         srcGlow={homeGlow}
                         alt=""
-                        className={`logo-glow-icon${logoHovered ? ' hovered' : ''}`}
+                        className="logo-glow-icon"
                     />
                     <span className="logo-text">
                         <span className="logo-text-shell">Shell</span>

@@ -82,7 +82,8 @@ const CustomCursor = () => {
             // Keep the same trailing motion on 60, 120 and 144 Hz displays.
             const frames = lastFrame ? Math.min((now - lastFrame) / (1000 / 60), 4) : 1;
             lastFrame = now;
-            const ease = (speed) => reducedMotion.matches ? 1 : 1 - Math.pow(1 - speed, frames);
+            const reduced = reducedMotion.matches;
+            const ease = (speed) => reduced ? 1 : 1 - Math.pow(1 - speed, frames);
             const ringEase = ease(0.16);
             ringPos.x += (mouse.x - ringPos.x) * ringEase;
             ringPos.y += (mouse.y - ringPos.y) * ringEase;
@@ -91,7 +92,7 @@ const CustomCursor = () => {
 
             let settled = Math.abs(scale - targetScale) < 0.001
                 && Math.abs(ringPos.x - mouse.x) < 0.1 && Math.abs(ringPos.y - mouse.y) < 0.1;
-            if (!reducedMotion.matches) {
+            if (!reduced) {
                 for (let i = 0; i < TRAIL_COUNT; i++) {
                     const prev = i === 0 ? ringPos : trails[i - 1];
                     const trail = trails[i];

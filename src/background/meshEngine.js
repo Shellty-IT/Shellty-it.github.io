@@ -95,7 +95,9 @@ class MeshEngine {
         this.last = 0;
         this.visible = true;
         this.hidden = false;
-        this.cells = []; this.gW = 0; this.gH = 0; this.cs = 0;
+        this.cells = [];
+        this.candidates = [];
+        this.gridCount = 0;
         this._spawn = [];
         this._fuseTick = 0;
         this._fuseDt = 0;
@@ -140,7 +142,7 @@ class MeshEngine {
     _mkNode(x, y, r, a) {
         const ang = a === undefined ? Math.random() * 6.283 : a;
         return {
-            x, y,
+            x, y, cell: -1,
             vx: Math.cos(ang) * this.P.speed,
             vy: Math.sin(ang) * this.P.speed * 0.6,
             r, ph: Math.random() * 6.283, sp: 0.35 + Math.random() * 0.5,
@@ -160,7 +162,11 @@ class MeshEngine {
         }
         this.pulses = [];
         this.faller = null;
-        this.cells = []; this.gW = 0; this.gH = 0;
+        this.gW = Math.max(1, Math.ceil((this.W + 240) / this.P.linkDist));
+        this.gH = Math.max(1, Math.ceil((this.H + 240) / this.P.linkDist));
+        this.cells = Array.from({ length: this.gW * this.gH }, () => []);
+        this.gridCount = 0;
+        this.candidates.length = 0;
     }
 
     resize(w, h, small, dpr) {
@@ -199,49 +205,54 @@ class MeshEngine {
     }
 
     _grid() {
-        this.cs = this.P.linkDist;
-        const w = Math.max(1, Math.ceil((this.W + 240) / this.cs));
-        const h = Math.max(1, Math.ceil((this.H + 240) / this.cs));
-        if (w !== this.gW || h !== this.gH) {
-            this.gW = w; this.gH = h;
-            this.cells = Array.from({ length: this.gW * this.gH }, () => []);
-        } else {
-            for (let i = 0; i < this.cells.length; i++) this.cells[i].length = 0;
+        const { nodes, cells, gW, gH, candidates } = this;
+        const size = this.P.linkDist;
+        let changed = nodes.length !== this.gridCount;
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            const x = Math.max(0, Math.min(gW - 1, Math.floor((node.x + 120) / size)));
+            const y = Math.max(0, Math.min(gH - 1, Math.floor((node.y + 120) / size)));
+            const cell = y * gW + x;
+            if (cell !== node.cell) {
+                node.cell = cell;
+                changed = true;
+            }
         }
-        for (const n of this.nodes) {
-            let cx = ((n.x + 120) / this.cs) | 0, cy = ((n.y + 120) / this.cs) | 0;
-            if (cx < 0) cx = 0; else if (cx >= this.gW) cx = this.gW - 1;
-            if (cy < 0) cy = 0; else if (cy >= this.gH) cy = this.gH - 1;
-            n.c = cy * this.gW + cx;
-            this.cells[n.c].push(n);
-        }
-    }
+        if (!changed) return;
 
-    _links() {
-        const tiers = this.tiers;
-        tiers[0].length = tiers[1].length = tiers[2].length = 0;
-        const { L2, T0, T1, cells, gW, gH } = this;
+        this.gridCount = nodes.length;
+        for (const cell of cells) cell.length = 0;
+        for (const node of nodes) cells[node.cell].push(node);
+        candidates.length = 0;
         for (let ci = 0; ci < cells.length; ci++) {
-            const A = cells[ci]; if (!A.length) continue;
+            const current = cells[ci];
+            if (!current.length) continue;
             const cx = ci % gW, cy = (ci / gW) | 0;
-            for (let i = 0; i < A.length; i++) {
-                const a = A[i], ax = a.x, ay = a.y;
-                for (let j = i + 1; j < A.length; j++) {
-                    const b = A[j], dx = ax - b.x, dy = ay - b.y, d2 = dx * dx + dy * dy;
-                    if (d2 > L2) continue;
-                    (d2 > T0 ? tiers[0] : d2 > T1 ? tiers[1] : tiers[2]).push(a, b);
+            for (let i = 0; i < current.length; i++) {
+                const node = current[i];
+                for (let j = i + 1; j < current.length; j++) {
+                    candidates.push(node, current[j]);
                 }
                 for (let k = 0; k < 4; k++) {
                     const nx = cx + NB[k * 2], ny = cy + NB[k * 2 + 1];
                     if (nx < 0 || nx >= gW || ny >= gH) continue;
-                    const B = cells[ny * gW + nx];
-                    for (let j = 0; j < B.length; j++) {
-                        const b = B[j], dx = ax - b.x, dy = ay - b.y, d2 = dx * dx + dy * dy;
-                        if (d2 > L2) continue;
-                        (d2 > T0 ? tiers[0] : d2 > T1 ? tiers[1] : tiers[2]).push(a, b);
-                    }
+                    const neighbor = cells[ny * gW + nx];
+                    for (let j = 0; j < neighbor.length; j++) candidates.push(node, neighbor[j]);
                 }
             }
+        }
+    }
+
+    _links() {
+        const { candidates, tiers, L2, T0, T1 } = this;
+        tiers[0].length = tiers[1].length = tiers[2].length = 0;
+        for (let i = 0; i < candidates.length; i += 2) {
+            const a = candidates[i], b = candidates[i + 1];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const distance = dx * dx + dy * dy;
+            if (distance > L2) continue;
+            const tier = distance > T0 ? 0 : distance > T1 ? 1 : 2;
+            tiers[tier].push(a, b);
         }
     }
 
@@ -588,7 +599,7 @@ class MeshEngine {
         this.nodes = []; this.pulses = []; this.comets = [];
         this.faller = null; this.respawns = [];
         this.tiers = [[], [], []];
-        this.cells = []; this._spawn = [];
+        this.cells = []; this.candidates = []; this._spawn = [];
     }
 }
 
@@ -610,7 +621,7 @@ export function createMeshHost(reply) {
                 engine.resize(msg.width, msg.height, msg.small, msg.dpr);
                 if (msg.reduced) engine.renderStatic();
                 else engine.play();
-                settleTimer = setInterval(() => engine.settleSpeeds(), 200);
+                if (!msg.reduced) settleTimer = setInterval(() => engine.settleSpeeds(), 200);
                 break;
             case 'resize':
                 engine.resize(msg.width, msg.height, msg.small, msg.dpr);
