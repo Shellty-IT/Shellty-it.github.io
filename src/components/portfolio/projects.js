@@ -29,12 +29,14 @@ import lingoThumbnailAng from '../../assets/thumbnails/lingo_ang.webp';
 import meenotlyThumbnail from '../../assets/thumbnails/meenotly.webp';
 import meenotlyThumbnailEn from '../../assets/thumbnails/meenotly_en.webp';
 import ppFastenersThumbnail from '../../assets/thumbnails/pp-fasteners.webp';
+import ppFastenersThumbnailEn from '../../assets/thumbnails/pp-fasteners_en.webp';
 
 const PROJECTS = [
     {
         id: "ppFasteners",
         categories: ['web', 'wordpress'],
         image: ppFastenersThumbnail,
+        imageEn: ppFastenersThumbnailEn,
         highlightIcons: [FaCode, FaCube, FaComments],
         year: '2026',
     },
