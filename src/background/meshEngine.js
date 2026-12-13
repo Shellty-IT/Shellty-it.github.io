@@ -52,6 +52,8 @@ const cancelFrame = typeof cancelAnimationFrame === 'function'
 
 const GRID_STEP = 104, GRID_INSET = 120, GRID_PERIOD = 80;
 const FLARE_TIME = 0.4, FLARE_SIZE = 0.35, FLARE_GLOW = 1.2;
+const FUSE_SIZE = 0.4, FUSE_GLOW = 0.55, FUSE_EASE = 4;
+const POP_TIME = 0.6, POP_SIZE = 0.5, POP_GLOW = 1;
 
 const TIER_A = [0.032, 0.068, 0.12];
 const NB = [1, 0, -1, 1, 0, 1, 1, 1];
@@ -147,6 +149,7 @@ class MeshEngine {
             vy: Math.sin(ang) * this.P.speed * 0.6,
             r, ph: Math.random() * 6.283, sp: 0.35 + Math.random() * 0.5,
             near: 0, cd: 0.6 + Math.random() * 0.8, born: 0, dead: 0,
+            fused: 0, fz: 0, pop: 0,
         };
     }
 
@@ -268,7 +271,8 @@ class MeshEngine {
                     if (m > R_MAX * R_MAX) continue;
                     a.x = (a.x * ma + b.x * mb) / m; a.y = (a.y * ma + b.y * mb) / m;
                     a.vx = (a.vx * ma + b.vx * mb) / m; a.vy = (a.vy * ma + b.vy * mb) / m;
-                    a.r = Math.sqrt(m); a.cd = 1.4 + Math.random() * 1.6; a.born = 0.55;
+                    a.r = Math.sqrt(m); a.cd = 1.4 + Math.random() * 1.6;
+                    a.fused = 1; a.pop = 1;
                     b.dead = 1;
                     break;
                 }
@@ -290,6 +294,7 @@ class MeshEngine {
             const c = Math.cos(a), si = Math.sin(a);
             n.r = r1; n.x += c * off; n.y += si * off;
             n.vx += c * sp; n.vy += si * sp; n.cd = 2 + Math.random() * 2; n.born = 0.5;
+            n.fused = 0; n.pop = 0;
             const q = this._mkNode(n.x - c * off * 2, n.y - si * off * 2, r2);
             q.vx = n.vx - c * sp * 2; q.vy = n.vy - si * sp * 2;
             q.cd = n.cd; q.born = 0.5;
@@ -314,9 +319,12 @@ class MeshEngine {
         const P = this.P, nodes = this.nodes;
         const mOn = this.mouse.on, mx = this.mouse.x, my = this.mouse.y;
         let best = null, bestD = P.grab * P.grab;
+        const ease = dt * FUSE_EASE > 1 ? 1 : dt * FUSE_EASE;
 
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
+            n.fz += (n.fused - n.fz) * ease;
+            if (n.pop > 0) n.pop = n.pop > dt / POP_TIME ? n.pop - dt / POP_TIME : 0;
             if (n === this.drag) {
                 n.x = mx; n.y = my; n.near = 1;
                 continue;
@@ -489,8 +497,10 @@ class MeshEngine {
             const tw = 0.62 + 0.38 * Math.sin(n.ph + time * n.sp);
             const boost = n === act ? (this.drag ? 2.6 : 1.9) : 1;
             const fl = n.flare ? n.flare / FLARE_TIME : 0;
-            const s = n.r * 7 * (1 + n.near * 0.18) * (n === act ? 1.22 : 1) * (0.55 + 0.45 * n.born) * (1 + FLARE_SIZE * fl);
-            const a = (0.25 + 0.2 * tw) * (1 + n.near * 1.5) * boost * (0.3 + 0.7 * n.born) * (1 + FLARE_GLOW * fl);
+            const s = n.r * 7 * (1 + n.near * 0.18) * (n === act ? 1.22 : 1) * (0.55 + 0.45 * n.born) * (1 + FLARE_SIZE * fl)
+                * (1 + FUSE_SIZE * n.fz + POP_SIZE * n.pop);
+            const a = (0.25 + 0.2 * tw) * (1 + n.near * 1.5) * boost * (0.3 + 0.7 * n.born) * (1 + FLARE_GLOW * fl)
+                * (1 + FUSE_GLOW * n.fz + POP_GLOW * n.pop);
             ctx.globalAlpha = a > 1 ? 1 : a;
             ctx.drawImage(NODE, n.x - s, n.y - s, s * 2, s * 2);
         }
