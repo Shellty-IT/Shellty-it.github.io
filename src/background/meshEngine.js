@@ -119,7 +119,7 @@ class MeshEngine {
                _dprCap / _countScale niosą decyzje samoregulacji, dlatego
                przeżywają odbudowę profilu przy zmianie rozmiaru okna. */
             dpr: Math.min(this.dpr, s ? 1 : 1.25, this._dprCap),
-            count: Math.max(16, ((s ? 24 : 50) * this._countScale) | 0),
+            count: Math.max(16, ((s ? 26 : 55) * this._countScale) | 0),
             linkDist: s ? 130 : 165,
             maxPulse: s ? 2 : 3,
             speed: 5.5,
