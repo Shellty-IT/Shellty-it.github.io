@@ -378,7 +378,9 @@
   "portfolio": {
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
-    "subtitleHtml": "This portfolio includes my own apps and websites commissioned by clients. <br/><br/><warning>Note:</warning> I use free‑tier backend services on Render in some projects. It is recommended to wake up the services using <pulseLink>Shellty Pulse</pulseLink> before using the application.",
+    "introHtml": "Here I show projects built on <b>my own concept</b>: my own apps and websites designed from scratch for clients, <b>published with their consent</b>.",
+    "introMore": "This is only part of my work. Before, I completed many commercial projects for employers and clients, mostly following their guidelines. Back then I didn't think about showing them in my portfolio, so I didn't ask for consent. I only ask for it with new projects.",
+    "noteHtml": "<warning>Note:</warning> I use free‑tier backend services on Render in some projects. It is recommended to wake up the services using <pulseLink>Shellty Pulse</pulseLink> before using the application.",
     "actions": {
       "demo": "View",
       "code": "Code",

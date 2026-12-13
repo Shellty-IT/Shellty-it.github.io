@@ -238,7 +238,9 @@
   "portfolio": {
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
-    "subtitleHtml": "W portfolio pokazuję własne aplikacje i strony zrealizowane na zlecenie klientów. <br/><br/><warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
+    "introHtml": "Pokazuję tu projekty, które powstały <b>z mojej koncepcji</b>: własne aplikacje oraz strony zaprojektowane od podstaw dla klientów, <b>publikowane za ich zgodą</b>.",
+    "introMore": "To tylko część mojej pracy. Wcześniej wykonałem wiele projektów komercyjnych dla pracodawców i klientów, głównie według ich wytycznych. Nie myślałem wtedy o pokazywaniu ich w portfolio, więc nie pytałem o zgodę. Pytam o nią dopiero przy nowych projektach.",
+    "noteHtml": "<warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
     "actions": {
       "demo": "Zobacz",
       "code": "Kod",

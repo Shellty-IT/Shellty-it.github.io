@@ -231,16 +231,21 @@ const Portfolio = () => {
                             hovered={titleHovered}
                         />
                     </div>
-                    <p className="portfolio-subtitle">
-                        <Trans
-                            i18nKey="portfolio.subtitleHtml"
-                            components={{
-                                link: <a href="https://github.com/shellty-it" target="_blank" rel="noopener noreferrer" aria-label="GitHub" />,
-                                pulseLink: <PulseGlow as="a" href="https://shellty-pulse.duckdns.org" target="_blank" rel="noopener noreferrer" className="warning-glow" aria-label="Shellty Pulse" />,
-                                warning: <PulseGlow className="warning-glow" />
-                            }}
-                        />
-                    </p>
+                    <div className="portfolio-intro">
+                        <p className="portfolio-intro__lead">
+                            <Trans i18nKey="portfolio.introHtml" components={{ b: <b /> }} />
+                        </p>
+                        <p className="portfolio-intro__more">{t('portfolio.introMore')}</p>
+                        <p className="portfolio-intro__note">
+                            <Trans
+                                i18nKey="portfolio.noteHtml"
+                                components={{
+                                    pulseLink: <PulseGlow as="a" href="https://shellty-pulse.duckdns.org" target="_blank" rel="noopener noreferrer" className="warning-glow" aria-label="Shellty Pulse" />,
+                                    warning: <PulseGlow className="warning-glow" />
+                                }}
+                            />
+                        </p>
+                    </div>
 
                     <div
                         className="portfolio-filters"
