@@ -440,7 +440,6 @@
     "projects": {
       "ppFasteners": {
         "title": "P&P Fasteners",
-        "status": "in development",
         "subtitle": "- Product website for a tool and fastener supplier -",
         "goal": "A product website for a tool supplier, built to attract customers: it presents the range and helps choose equipment for a specific job.",
         "description": "A WordPress website commissioned by P&P Fasteners. It showcases Green Max nailers, nails, screws and accessories. Customers can check specifications, explore selected tools from different angles and get help choosing equipment for a specific job.",

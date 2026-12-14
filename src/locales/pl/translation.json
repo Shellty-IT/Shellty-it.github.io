@@ -300,10 +300,9 @@
     "projects": {
       "ppFasteners": {
         "title": "P&P Fasteners",
-        "status": "w przygotowaniu",
         "subtitle": "- Strona produktowa dla dostawcy narzędzi i elementów mocujących -",
         "goal": "Strona produktowa dostawcy narzędzi, która ma przyciągać klientów: pokazuje ofertę i pomaga dobrać sprzęt do konkretnej pracy.",
-        "description": "Strona WordPress tworzona na zlecenie P&P Fasteners. Prezentuje ofertę gwoździarek Green Max, gwoździ, wkrętów i akcesoriów. Klienci mogą sprawdzić parametry produktów, obejrzeć wybrane narzędzia z różnych stron i uzyskać pomoc w doborze sprzętu do konkretnej pracy.",
+        "description": "Strona WordPress stworzona na zlecenie P&P Fasteners. Prezentuje ofertę gwoździarek Green Max, gwoździ, wkrętów i akcesoriów. Klienci mogą sprawdzić parametry produktów, obejrzeć wybrane narzędzia z różnych stron i uzyskać pomoc w doborze sprzętu do konkretnej pracy.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
           "Autorski motyw WordPress - oprawa nawiązująca do warsztatu, z dużymi zdjęciami produktów i czytelnymi kartami technicznymi.",
