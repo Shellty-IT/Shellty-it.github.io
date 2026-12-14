@@ -397,8 +397,6 @@
       "wordpress": "CMS",
       "tools": "DevOps & tools"
     },
-    "featuredBadge": "Featured",
-    "videoBadge": "Video",
     "videoModal": {
       "closeAria": "Close video window",
       "loading": "Loading video..."
@@ -420,11 +418,31 @@
         "token": "Copy token"
       }
     },
+    "page": {
+      "back": "All projects",
+      "breadcrumbAria": "Breadcrumb",
+      "about": "About the project",
+      "tech": "Technologies",
+      "features": "What sets it apart",
+      "facts": {
+        "year": "Year",
+        "category": "Category",
+        "status": "Status"
+      },
+      "prev": "Previous project",
+      "next": "Next project",
+      "pagerAria": "More projects",
+      "contact": "Contact",
+      "ctaTitle": "Need something similar?",
+      "ctaText": "Describe what you need. I will reply and suggest how to build it.",
+      "ctaButton": "Get in touch"
+    },
     "projects": {
       "ppFasteners": {
         "title": "P&P Fasteners",
         "status": "in development",
         "subtitle": "- Product website for a tool and fastener supplier -",
+        "goal": "A product website for a tool supplier, built to attract customers: it presents the range and helps choose equipment for a specific job.",
         "description": "A WordPress website commissioned by P&P Fasteners. It showcases Green Max nailers, nails, screws and accessories. Customers can check specifications, explore selected tools from different angles and get help choosing equipment for a specific job.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
@@ -437,13 +455,14 @@
       "meenotly": {
         "title": "Meenotly",
         "subtitle": "- AI Meeting Assistant for Windows -",
+        "goal": "A meeting assistant for Windows: it records the conversation, transcribes it and prepares a report with decisions and tasks.",
         "description": "Meenotly records meetings and creates transcripts and reports with decisions and action items. Ask AI about what was agreed and it can point you to the relevant part of the recording. Recordings and results are stored in a local meeting library.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "Record microphone and system audio, import WAV files and recover recordings.",
-          "Edit the transcript and start playback from a selected passage.",
-          "Reports with decisions and action items, plus PDF, Markdown and TXT export.",
-          "Ask AI about the meeting and jump to quoted parts of the recording."
+          "Recording: microphone and system audio, WAV import and recording recovery.",
+          "Transcript: edit the text and start playback from a selected passage.",
+          "Meeting report: decisions and action items, plus PDF, Markdown and TXT export.",
+          "Ask AI: questions about the meeting with links to quoted parts of the recording."
         ],
         "setupNote": "Transcription, reports and chat require your own API keys. After installation, add them manually under AI Settings → API Profiles.",
         "tech": ["Electron", "React", "TypeScript", "SQLite", "FFmpeg"]
@@ -451,6 +470,7 @@
       "shelltyLingo": {
         "title": "Shellty Lingo",
         "subtitle": "- Mobile Language Learning Platform -",
+        "goal": "A mobile app for learning English and Thai: short lessons, well-timed reviews and AI conversations.",
         "description": "A mobile language-learning app being built from the ground up for intentional, lasting progress. It combines focused lessons, intelligent review and AI conversations to guide learners from their first words to more confident communication in English or Thai.",
         "status": "currently being tested",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
@@ -466,6 +486,7 @@
       "shelltyCMS": {
         "title": "Shellty CMS",
         "subtitle": "- WordPress Alternative for B2B -",
+        "goal": "A ready-made foundation for a business website with a content panel, lighter than WordPress: content is edited in the panel, without writing code.",
         "description": "Next.js and Payload CMS as a lightweight alternative to WordPress. Full control over code and content without unnecessary baggage.",
         "highlightsTitle": "KEY ACHIEVEMENTS:",
         "highlights": [
@@ -480,6 +501,7 @@
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
         "subtitle": "- AI Prompt Engineering Coach -",
+        "goal": "A tool for people who struggle to write good prompts: it creates, scores and improves prompts using a knowledge base.",
         "description": "Prompt Coach helps you learn prompt engineering by turning your goal into a ready-to-use prompt. It draws on a knowledge base (RAG), cites its sources and scores prompts against measurable quality criteria. You can also analyze an existing prompt or refine it in one of five modes.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
@@ -495,6 +517,7 @@
       "shelltyPulse": {
         "title": "Shellty Pulse - Service Health Monitor & Keep-Alive",
         "subtitle": "Service Health Monitor & Keep-Alive.",
+        "goal": "A service monitor that keeps apps on free hosting tiers from going to sleep and shows whether they are up.",
         "description": "A professional-grade Service Health Monitor designed for real-time tracking of web service availability. It acts as an intelligent \"keep-alive\" mechanism for applications on free-tier platforms (e.g., Render), preventing idle sleep through automated, configurable pings.",
         "highlightsTitle": "Key Highlights:",
         "highlights": [
@@ -506,6 +529,7 @@
       "postlio": {
         "title": "Postlio (in development)",
         "subtitle": "- AI Social Media Autopilot -",
+        "goal": "Running company social media with AI: it creates posts and publishes them on Facebook, Instagram and LinkedIn.",
         "description": "A modern PWA application for comprehensive Social Media management with AI support. Enables creating, scheduling, and fully autonomous publishing of content on Facebook, Instagram, and LinkedIn.",
         "highlightsTitle": "WHAT'S WORTH KNOWING:",
         "highlights": [
@@ -519,14 +543,15 @@
       "smartQuoteAI": {
         "title": "SmartQuote",
         "subtitle": "- CRM & Sales Automation -",
-        "description": "A complete sales CRM for preparing quotes: it combines client management, a PDF block editor, sales workflow automation, and e-invoice integration. The application uses professional, ready-made document templates that AI automatically fills with content tailored to the client and scope of work.",
+        "goal": "A CRM for managing clients and quotes: AI drafts the quote, and the client signs it online.",
+        "description": "A sales CRM for preparing quotes. It combines client management, a PDF block editor, and online signing. AI fills quote templates with content tailored to the client and scope of work.",
         "highlightsTitle": "KEY ACHIEVEMENTS",
         "highlights": [
           " Professional quote templates\nAI automatically fills a ready-made document structure with content tailored to the client and scope of work",
           " AI (Gemini 2.5 Flash)\nContent generation for quotes, profitability analysis, post-mortem",
           " Dual PDF Engine\nPDFKit (classic) + Puppeteer/Vercel (proposal)",
           " E-signature with Audit\nCanvas + SHA-256 hash, token-based public pages",
-          " KSeF Integration\nHMAC-SHA256 webhook, idempotent send, NIP cache"
+          " KSeF Master\nOptionally forwards data to KSeF Master after a quote is accepted."
         ],
         "tech": [
           "Next.js 16",
@@ -543,6 +568,7 @@
       "shelltyKanban": {
         "title": "Shellty.Kanban",
         "subtitle": "- Real-time Project Management -",
+        "goal": "A task board for teams: everyone sees changes instantly, and notifications arrive even when the app is closed.",
         "year": "2026",
         "description": "A fullstack Kanban application for task management and team collaboration, built from scratch with .NET 10 and React 18. It includes board and card management with drag & drop, real-time collaboration via SignalR, and a complete Web Push system that works even when the app is closed.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
@@ -557,6 +583,7 @@
       "shelltyBlog": {
         "title": "Shellty Blog",
         "subtitle": "- Modern MVC Blog Platform -",
+        "goal": "A blog platform with an admin panel where administrator rights are granted by a joint vote.",
         "description": "A modern CMS system built on ASP.NET Core MVC architecture with emphasis on design patterns and Clean Code. Fully containerized application integrated with a cloud PostgreSQL database (Neon).",
         "highlightsTitle": "TECHNICAL FEATURES:",
         "highlights": [
@@ -571,6 +598,7 @@
       "mobiSalon": {
         "title": "Grooming Business Card with CMS",
         "subtitle": "Website for a grooming salon.",
+        "goal": "A website for a dog grooming salon: the salon publishes announcements and marks free dates on its own.",
         "description": "This is a light and clear one-page website designed with Next.js/React. The project combines an aesthetic presentation of a grooming salon with functionality that facilitates daily communication with customers. The site is fully responsive, which guarantees its impeccable operation and readability on smartphones and tablets.",
         "highlightsTitle": "The heart of the site management is the News section, over which the owner has full control from the CMS panel (Decap CMS). They can instantly publish there:",
         "highlights": [
@@ -582,29 +610,32 @@
       "pwaCookbook": {
         "title": "Mobile Cookbook (PWA)",
         "subtitle": "Progressive Web Application - diploma project.",
+        "goal": "Suggests what to cook from the ingredients you have and times the cooking.",
         "description": "I developed a progressive web application (PWA) that helps in planning meals based on ingredients available in the kitchen. It integrates a recipe database, preparation instructions, and side dish cooking times, and a built-in timer with sound notification facilitates process control. The application was designed with a mobile-first approach and also works offline, remaining available on any device with a browser. As a result, it realy shortens the time spent on cooking and facilitates decision-making \"what to cook\". Project implemented based on React with an emphasis on performance and user convenience. It was created as part of a diploma thesis.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "Find recipes based on the ingredients you have.",
-          "Cooking timer with an audible alert.",
-          "Mobile-first layout and offline access."
+          "Recipes from ingredients: find recipes based on the ingredients you have.",
+          "Timer: cooking timer with an audible alert.",
+          "Mobile and offline: mobile-first layout and offline access."
         ],
         "tech": ["React", "Firebase", "PWA"]
       },
       "animalsOnePage": {
         "title": "Interesting Animals - One Page",
         "subtitle": "Simple One Page website (student project).",
+        "goal": "A simple one-page website about interesting animal species, built as a university assignment.",
         "description": "A very simple, static one-page website prepared during studies as part of one of the tasks. It presents selected, interesting animal species in short sections with basic information and trivia. I treat it as a modest supplementary material showing consistency in documenting progress. I am aware that this is not a project representative of my current skills and I will soon replace it with newer, original projects.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",
         "highlights": [
-          "An overview of selected animal species.",
-          "Short descriptions and trivia on a single page."
+          "Animal species: an overview of selected species.",
+          "Trivia: short descriptions collected on a single page."
         ],
         "tech": ["HTML", "CSS", "JavaScript"]
       },
       "ksefMaster": {
         "title": "KSeF Master",
         "subtitle": "- National E-Invoicing Ecosystem -",
+        "goal": "Issuing e-invoices and sending them to the Polish government KSeF system, with a PDF preview.",
         "description": "Professional platform for integration with the government e-invoicing system (KSeF). .NET 8 and React 19 architecture providing full support for FA(2) documents, XML schema validation, and PDF visualizations.",
         "highlightsTitle": "KEY SOLUTIONS:",
         "highlights": [
@@ -618,20 +649,22 @@
       "budmaxTheme": {
         "title": "BudMax Theme",
         "subtitle": "Custom WordPress theme designed for the BudMax construction company. Minimalist design, performance, and full content control via ACF.",
+        "goal": "A WordPress theme for a construction company: all website content is edited in the admin panel, without heavy page builders.",
         "description": "The project was created as a complete marketing solution - from PHP architecture through CSS/JS animations to AJAX forms with anti-spam protection. The theme does not use the block editor, which guarantees speed and code predictability.",
         "highlightsTitle": "Key features of the project:",
         "highlights": [
-          "Custom i18n system (PL/EN) based on cookies and query params - without WooCommerce Multilingual or WPML.",
-          "Speed Dial FAB with contact modal, honeypot, and rate-limiting.",
-          "Focal point (image cropping) controlled from the ACF panel via object-position.",
+          "Native i18n: custom PL/EN system based on cookies and query params - without WooCommerce Multilingual or WPML.",
+          "Contact button: Speed Dial FAB with contact modal, honeypot, and rate-limiting.",
+          "Focal point: image cropping controlled from the ACF panel via object-position.",
           "SEO: hreflang, canonical, Open Graph - generated dynamically.",
-          "Deployment to Pantheon via Git with cache busting via filemtime()."
+          "Pantheon deployment: Git-based deployment with cache busting via filemtime()."
         ],
         "tech": ["WordPress", "PHP", "ACF", "CSS", "JavaScript", "Pantheon", "AJAX", "i18n"]
       },
       "tomiForno": {
         "title": "Tomi Forno",
         "subtitle": "- Neapolitan Pizzeria · Full-Stack -",
+        "goal": "A pizzeria website built to attract guests: it shows the menu, takes reservations and lets visitors build their own pizza.",
         "year": "2026",
         "description": "A custom website for a Neapolitan pizzeria with reservations and a 3D pizza builder. Large pizza photos, an interactive menu carousel and a dedicated bestsellers gallery shape how guests discover the dishes. In the builder, they can make their own pizza, view it from different angles and get AI suggestions for ingredients that go well together.",
         "highlightsTitle": "WHAT MAKES THIS PROJECT STAND OUT:",

@@ -8,7 +8,8 @@ import {
 import mobisalonThumbnail from '../../assets/thumbnails/mobisalon.webp';
 import ksefThumbnail from '../../assets/thumbnails/ksef_master.webp';
 import ksefThumbnailAng from '../../assets/thumbnails/ksef_master_ang.webp';
-import smartquoteThumbnail from '../../assets/thumbnails/smartquote.webp';
+import smartquoteThumbnailPl from '../../assets/thumbnails/smartquote-cover-pl.webp';
+import smartquoteThumbnailEn from '../../assets/thumbnails/smartquote-cover-en.webp';
 import postlioThumbnail from '../../assets/thumbnails/postlio.webp';
 import postlioThumbnailAng from '../../assets/thumbnails/postlio_ang.webp';
 import cookbookThumbnail from '../../assets/thumbnails/mobile_cook.webp';
@@ -20,8 +21,10 @@ import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
 import shelltyCmsThumbnail from '../../assets/thumbnails/shellty_cms.webp';
 import shelltyCmsThumbnailAng from '../../assets/thumbnails/shellty_cms_en.webp';
 import budmaxThumbnail from '../../assets/thumbnails/wordpress_theme.webp';
-import tomiFornoPl from '../../assets/thumbnails/tomi_forno_pl.webp';
-import tomiFornoEn from '../../assets/thumbnails/tomi_forno_ang.webp';
+import tomiFornoPoster from '../../assets/thumbnails/tomi-forno-cover.webp';
+import tomiFornoCoverVideo from '../../assets/thumbnails/tomi-forno-cover.mp4';
+import tomiFornoPosterEn from '../../assets/thumbnails/tomi-forno-cover-en.webp';
+import tomiFornoCoverVideoEn from '../../assets/thumbnails/tomi-forno-cover-en.mp4';
 import promptCoachThumbnail from '../../assets/thumbnails/coach.webp';
 import promptCoachThumbnailAng from '../../assets/thumbnails/coach_ang.webp';
 import lingoThumbnail from '../../assets/thumbnails/lingo.webp';
@@ -33,15 +36,76 @@ import ppFastenersThumbnailEn from '../../assets/thumbnails/pp-fasteners_en.webp
 
 const PROJECTS = [
     {
+        id: "tomiForno",
+        slug: 'tomi-forno',
+        categories: ['web', 'ai', 'wordpress'],
+        image: tomiFornoPoster,
+        imageEn: tomiFornoPosterEn,
+        coverVideo: tomiFornoCoverVideo,
+        coverVideoEn: tomiFornoCoverVideoEn,
+        demoLink: 'https://tomi-forno.shellty.pl',
+        githubLink: null,
+        videoLink: 'https://vimeo.com/1212534874',
+        highlightIcons: [FaPizzaSlice, FaRobot, FaLanguage, FaMobileAlt],
+        year: '2026',
+    },
+    {
         id: "ppFasteners",
+        slug: 'pp-fasteners',
         categories: ['web', 'wordpress'],
         image: ppFastenersThumbnail,
         imageEn: ppFastenersThumbnailEn,
+        demoLink: 'https://ppfasteners.pl/',
         highlightIcons: [FaCode, FaCube, FaComments],
         year: '2026',
     },
     {
+        id: "shelltyPromptCoach",
+        slug: 'prompt-coach',
+        categories: ['web', 'ai'],
+        image: promptCoachThumbnail,
+        imageEn: promptCoachThumbnailAng,
+        demoLink: 'https://prompt-coach.shellty.pl/',
+        githubLink: null,
+        videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
+        highlightIcons: [FaBrain, FaSearch, FaMagic, FaBookOpen, FaLanguage],
+        hasSetupNote: true,
+        year: '2026',
+    },
+    {
+        id: "smartQuoteAI",
+        slug: 'smartquote',
+        categories: ['web', 'ai', 'mobile'],
+        image: smartquoteThumbnailPl,
+        imageEn: smartquoteThumbnailEn,
+        demoLink: 'https://smart-quote.shellty.pl',
+        githubLink: 'https://github.com/Shellty-IT/SmartQuote',
+        videoLink: 'https://vimeo.com/1211656250',
+        highlightIcons: [FaClipboardList, FaRobot, FaFileAlt, FaSignature, FaLink],
+        year: '2026',
+        testAccount: {
+            fields: [
+                { labelKey: 'login', value: 'testowy@test.pl' },
+                { labelKey: 'password', value: 'Testowe123!' },
+            ],
+        },
+    },
+    {
+        id: "shelltyLingo",
+        slug: 'shellty-lingo',
+        categories: ['mobile', 'ai'],
+        image: lingoThumbnail,
+        imageEn: lingoThumbnailAng,
+        download: {
+            href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/shellty-lingo-v1.2.0-build3/Shellty-Lingo-1.2.0-3.apk',
+            labelKey: 'portfolio.actions.downloadApk',
+        },
+        highlightIcons: [FaBookOpen, FaSyncAlt, FaComments, FaLanguage, FaTools],
+        year: '2026',
+    },
+    {
         id: "meenotly",
+        slug: 'meenotly',
         categories: ['ai', 'tools'],
         image: meenotlyThumbnail,
         imageEn: meenotlyThumbnailEn,
@@ -54,62 +118,8 @@ const PROJECTS = [
         year: '2026',
     },
     {
-        id: "shelltyLingo",
-        categories: ['mobile', 'ai'],
-        image: lingoThumbnail,
-        imageEn: lingoThumbnailAng,
-        download: {
-            href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/shellty-lingo-v1.2.0-build3/Shellty-Lingo-1.2.0-3.apk',
-            labelKey: 'portfolio.actions.downloadApk',
-        },
-        highlightIcons: [FaBookOpen, FaSyncAlt, FaComments, FaLanguage, FaTools],
-        year: '2026',
-    },
-    {
-        id: "tomiForno",
-        categories: ['web', 'ai', 'wordpress'],
-        featured: true,
-        image: tomiFornoPl,
-        imageEn: tomiFornoEn,
-        demoLink: 'https://tomi-forno.shellty.pl',
-        githubLink: null,
-        videoLink: 'https://vimeo.com/1212534874',
-        highlightIcons: [FaPizzaSlice, FaRobot, FaLanguage, FaMobileAlt],
-        year: '2026',
-    },
-    {
-        id: "shelltyPromptCoach",
-        categories: ['web', 'ai'],
-        featured: true,
-        image: promptCoachThumbnail,
-        imageEn: promptCoachThumbnailAng,
-        demoLink: 'https://prompt-coach.shellty.pl/',
-        githubLink: null,
-        videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
-        highlightIcons: [FaBrain, FaSearch, FaMagic, FaBookOpen, FaLanguage],
-        hasSetupNote: true,
-        year: '2026',
-    },
-    {
-        id: "smartQuoteAI",
-        categories: ['web', 'ai', 'mobile'],
-        featured: true,
-        image: smartquoteThumbnail,
-        demoLink: 'https://smart-quote.shellty.pl',
-        githubLink: 'https://github.com/Shellty-IT/SmartQuote',
-        videoLink: 'https://vimeo.com/1211656250',
-        highlightIcons: [FaClipboardList, FaRobot, FaFileAlt, FaSignature, FaLink],
-        year: '2026',
-        hasCaseStudy: true,
-        testAccount: {
-            fields: [
-                { labelKey: 'login', value: 'testowy@test.pl' },
-                { labelKey: 'password', value: 'Testowe123!' },
-            ],
-        },
-    },
-    {
         id: "shelltyCMS",
+        slug: 'shellty-cms',
         categories: ['web', 'wordpress'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
@@ -121,7 +131,8 @@ const PROJECTS = [
     },
     {
         id: "budmaxTheme",
-        categories: ['wordpress'],
+        slug: 'budmax-theme',
+        categories: ['web', 'wordpress'],
         image: budmaxThumbnail,
         demoLink: 'https://dev-customer-test.pantheonsite.io/',
         githubLink: null,
@@ -132,14 +143,14 @@ const PROJECTS = [
     },
     {
         id: "shelltyKanban",
-        categories: ['web'],
+        slug: 'shellty-kanban',
+        categories: ['web', 'mobile'],
         image: kanbanThumbnail,
         imageEn: kanbanThumbnailAng,
         demoLink: 'https://kanban.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/NerdsApp_KanbanApp',
         highlightIcons: [FaBroadcastTower, FaBell, FaLock, FaCodeBranch],
         year: '2026',
-        hasCaseStudy: true,
         testAccount: {
             fields: [
                 { labelKey: 'login', value: 'testowe@test.pl' },
@@ -149,25 +160,25 @@ const PROJECTS = [
     },
     {
         id: "shelltyPulse",
-        categories: ['tools'],
+        slug: 'shellty-pulse',
+        categories: ['web', 'tools'],
         image: shelltyPulseThumbnail,
         demoLink: 'https://pulse.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
         highlightIcons: [FaShieldAlt, FaClock, FaDocker, FaCodeBranch],
         highlightIconsEn: [FaDocker, FaCodeBranch],
         year: '2026',
-        hasCaseStudy: true,
     },
     {
         id: "ksefMaster",
-        categories: ['web', 'tools'],
+        slug: 'ksef-master',
+        categories: ['web'],
         image: ksefThumbnail,
         imageEn: ksefThumbnailAng,
         demoLink: 'https://ksef-master.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/KSeF_Master',
         highlightIcons: [FaPlug, FaFileInvoice, FaCodeBranch, FaSitemap],
         year: '2026',
-        hasCaseStudy: true,
         testAccount: {
             noteKey: 'portfolio.testAccount.noteKsef',
             fields: [
@@ -178,14 +189,14 @@ const PROJECTS = [
     },
     {
         id: "shelltyBlog",
-        categories: ['web'],
+        slug: 'shellty-blog',
+        categories: ['web', 'wordpress'],
         image: shelltyBlogThumbnail,
         demoLink: 'https://blog.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty_Blog',
         videoLink: 'https://vimeo.com/1175749805',
         highlightIcons: [FaBalanceScale, FaSitemap, FaImage, FaDocker],
         year: '2026',
-        hasCaseStudy: true,
         testAccount: {
             fields: [
                 { labelKey: 'login', value: 'admin@shellty.com' },
@@ -195,6 +206,7 @@ const PROJECTS = [
     },
     {
         id: "postlio",
+        slug: 'postlio',
         categories: ['web', 'ai', 'mobile'],
         image: postlioThumbnail,
         imageEn: postlioThumbnailAng,
@@ -202,7 +214,6 @@ const PROJECTS = [
         githubLink: null,
         highlightIcons: [FaRobot, FaPalette, FaLock, FaMobileAlt],
         year: '2026',
-        hasCaseStudy: true,
         testAccount: {
             fields: [
                 { labelKey: 'login', value: 'test@test.pl' },
@@ -212,23 +223,23 @@ const PROJECTS = [
     },
     {
         id: "mobiSalon",
-        categories: ['web'],
+        slug: 'wizytowka-groomerska',
+        categories: ['web', 'wordpress'],
         image: mobisalonThumbnail,
         demoLink: 'https://mobisalon.netlify.app/',
         githubLink: 'https://github.com/Shellty-IT/mobi-grooming',
         highlightIcons: [FaBullhorn, FaCalendarAlt],
         year: '2025',
-        hasCaseStudy: true,
     },
     {
         id: "pwaCookbook",
-        categories: ['mobile'],
+        slug: 'mobilna-ksiazka-kucharska',
+        categories: ['web', 'mobile'],
         image: cookbookThumbnail,
         demoLink: 'https://mobilnaksiazkakucharska.netlify.app',
         githubLink: 'https://github.com/shellty-it/Mobilna-ksiazka-kucharska',
         highlightIcons: [FaUtensils, FaClock, FaWifi],
         year: '2021',
-        hasCaseStudy: true,
         testAccount: {
             fields: [
                 { labelKey: 'login', value: 'test@testowy.pl' },
@@ -238,37 +249,33 @@ const PROJECTS = [
     },
     {
         id: "animalsOnePage",
+        slug: 'interesujace-zwierzeta',
         categories: ['web'],
         image: animalsThumbnail,
         demoLink: 'https://zwierzeta.netlify.app/#fourty-page',
         githubLink: 'https://github.com/shellty-it/Strona-typu-One-Page',
         highlightIcons: [FaPaw, FaFileAlt],
         year: '2018',
-        hasCaseStudy: true,
     }
 ];
 
 export function getProjects(t, language) {
-    return PROJECTS.map(({ imageEn, highlightIcons, highlightIconsEn, hasSetupNote, hasCaseStudy, ...project }) => {
+    return PROJECTS.map(({ imageEn, coverVideoEn, highlightIcons, highlightIconsEn, hasSetupNote, ...project }) => {
         const key = `portfolio.projects.${project.id}`;
         const icons = language === 'en' && highlightIconsEn ? highlightIconsEn : highlightIcons;
         return {
             ...project,
             image: language === 'en' && imageEn ? imageEn : project.image,
+            coverVideo: language === 'en' ? coverVideoEn : project.coverVideo,
             title: t(`${key}.title`),
             status: t(`${key}.status`, { defaultValue: '' }),
-            subtitle: t(`${key}.subtitle`),
             description: t(`${key}.description`),
+            goal: t(`${key}.goal`),
             technologies: t(`${key}.tech`, { returnObjects: true }),
-            role: t(`${key}.role`, { defaultValue: 'Developer' }),
-            highlightsTitle: t(`${key}.highlightsTitle`, { defaultValue: '' }),
             highlights: t(`${key}.highlights`, { returnObjects: true, defaultValue: [] })
                 .map((text, index) => ({ text, Icon: icons[index] ?? FaCheckCircle })),
             ...(hasSetupNote && {
                 setupNote: t(`${key}.setupNote`),
-            }),
-            ...(hasCaseStudy && {
-                caseStudyLink: t(`${key}.case`, { defaultValue: '' }) || null,
             }),
         };
     });

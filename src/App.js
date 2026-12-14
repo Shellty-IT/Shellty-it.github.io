@@ -14,6 +14,7 @@ const Services    = lazy(() => import(/* webpackPrefetch: true */ "./components/
 const Experience  = lazy(() => import(/* webpackPrefetch: true */ "./components/experience/Experience"));
 const Skills      = lazy(() => import(/* webpackPrefetch: true */ "./components/skills/Skills"));
 const Portfolio   = lazy(() => import(/* webpackPrefetch: true */ "./components/portfolio/Portfolio"));
+const ProjectPage = lazy(() => import("./components/portfolio/ProjectPage"));
 const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
 const CustomCursor = lazy(() => import("./components/customCursor"));
@@ -43,6 +44,7 @@ function App() {
                         <Route path="/experience" element={<Experience />} />
                         <Route path="/skills" element={<Skills />} />
                         <Route path="/portfolio" element={<Portfolio />} />
+                        <Route path="/portfolio/:slug" element={<ProjectPage />} />
                         <Route path="/contact" element={<Contact />} />
                         <Route path="*" element={<NotFound />} />
                     </Routes>

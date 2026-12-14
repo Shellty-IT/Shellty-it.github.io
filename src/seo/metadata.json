@@ -92,6 +92,246 @@
         "socialDescription": "Examples of websites, web applications and business solutions created by Shellty."
       }
     },
+    "/portfolio/tomi-forno/": {
+      "output": "portfolio/tomi-forno/index.html",
+      "pl": {
+        "title": "Tomi Forno - strona pizzerii z kreatorem pizzy 3D | Shellty",
+        "description": "Strona pizzerii neapolitańskiej z menu, rezerwacjami i kreatorem pizzy 3D z podpowiedziami AI. Projekt Next.js i Strapi wykonany przez Shellty.",
+        "socialTitle": "Tomi Forno - strona pizzerii | Shellty",
+        "socialDescription": "Wizytówka pizzerii z menu, rezerwacjami i kreatorem pizzy 3D."
+      },
+      "en": {
+        "title": "Tomi Forno - pizzeria website with a 3D pizza builder | Shellty",
+        "description": "A Neapolitan pizzeria website with a menu, reservations and a 3D pizza builder with AI suggestions. Built with Next.js and Strapi by Shellty.",
+        "socialTitle": "Tomi Forno - pizzeria website | Shellty",
+        "socialDescription": "A pizzeria website with a menu, reservations and a 3D pizza builder."
+      }
+    },
+    "/portfolio/pp-fasteners/": {
+      "output": "portfolio/pp-fasteners/index.html",
+      "pl": {
+        "title": "P&P Fasteners - strona produktowa na WordPressie | Shellty",
+        "description": "Strona produktowa dostawcy narzędzi i elementów mocujących: oferta gwoździarek, modele 3D produktów i pomoc w doborze sprzętu. Autorski motyw WordPress.",
+        "socialTitle": "P&P Fasteners - strona produktowa | Shellty",
+        "socialDescription": "Strona dostawcy narzędzi z modelami 3D i pomocą w doborze sprzętu."
+      },
+      "en": {
+        "title": "P&P Fasteners - WordPress product website | Shellty",
+        "description": "A product website for a tool and fastener supplier: nailer range, 3D product models and help choosing equipment. Custom WordPress theme.",
+        "socialTitle": "P&P Fasteners - product website | Shellty",
+        "socialDescription": "A tool supplier website with 3D models and help choosing equipment."
+      }
+    },
+    "/portfolio/prompt-coach/": {
+      "output": "portfolio/prompt-coach/index.html",
+      "pl": {
+        "title": "Prompt Coach - narzędzie do pisania promptów AI | Shellty",
+        "description": "Prompt Coach tworzy, ocenia i poprawia prompty na podstawie bazy wiedzy (RAG) i cytuje źródła. Aplikacja Next.js i FastAPI z Gemini AI.",
+        "socialTitle": "Prompt Coach - nauka prompt engineeringu | Shellty",
+        "socialDescription": "Narzędzie, które tworzy, ocenia i poprawia prompty AI."
+      },
+      "en": {
+        "title": "Prompt Coach - AI prompt writing tool | Shellty",
+        "description": "Prompt Coach creates, scores and improves prompts using a knowledge base (RAG) and cites its sources. A Next.js and FastAPI app with Gemini AI.",
+        "socialTitle": "Prompt Coach - prompt engineering coach | Shellty",
+        "socialDescription": "A tool that creates, scores and improves AI prompts."
+      }
+    },
+    "/portfolio/smartquote/": {
+      "output": "portfolio/smartquote/index.html",
+      "pl": {
+        "title": "SmartQuote - CRM do ofert z AI | Shellty",
+        "description": "SmartQuote to CRM do obsługi klientów i ofert. AI przygotowuje treść na podstawie szablonu, a klient może podpisać ofertę online.",
+        "socialTitle": "SmartQuote - CRM i automatyzacja ofert | Shellty",
+        "socialDescription": "CRM, w którym AI przygotowuje oferty, a klient podpisuje je online."
+      },
+      "en": {
+        "title": "SmartQuote - AI-assisted quoting CRM | Shellty",
+        "description": "SmartQuote is a CRM for clients and quotes. AI drafts the quote from a template, and the client can sign it online.",
+        "socialTitle": "SmartQuote - CRM and sales automation | Shellty",
+        "socialDescription": "A CRM where AI drafts quotes and clients sign them online."
+      }
+    },
+    "/portfolio/shellty-lingo/": {
+      "output": "portfolio/shellty-lingo/index.html",
+      "pl": {
+        "title": "Shellty Lingo - aplikacja do nauki języków | Shellty",
+        "description": "Aplikacja mobilna do nauki angielskiego i tajskiego: krótkie lekcje, system powtórek i rozmowy z AI. React Native, Expo i NestJS.",
+        "socialTitle": "Shellty Lingo - mobilna nauka języków | Shellty",
+        "socialDescription": "Nauka angielskiego i tajskiego z powtórkami i rozmowami AI."
+      },
+      "en": {
+        "title": "Shellty Lingo - language learning app | Shellty",
+        "description": "A mobile app for learning English and Thai: short lessons, spaced repetition and AI conversations. Built with React Native, Expo and NestJS.",
+        "socialTitle": "Shellty Lingo - mobile language learning | Shellty",
+        "socialDescription": "Learn English and Thai with reviews and AI conversations."
+      }
+    },
+    "/portfolio/meenotly/": {
+      "output": "portfolio/meenotly/index.html",
+      "pl": {
+        "title": "Meenotly - asystent spotkań AI dla Windows | Shellty",
+        "description": "Meenotly nagrywa spotkania, tworzy transkrypcje i raporty z decyzjami i zadaniami, a AI odpowiada na pytania o ustalenia. Aplikacja Electron.",
+        "socialTitle": "Meenotly - asystent spotkań AI | Shellty",
+        "socialDescription": "Nagrania spotkań, transkrypcje i raporty z decyzjami i zadaniami."
+      },
+      "en": {
+        "title": "Meenotly - AI meeting assistant for Windows | Shellty",
+        "description": "Meenotly records meetings, creates transcripts and reports with decisions and tasks, and AI answers questions about what was agreed. An Electron app.",
+        "socialTitle": "Meenotly - AI meeting assistant | Shellty",
+        "socialDescription": "Meeting recordings, transcripts and reports with decisions and tasks."
+      }
+    },
+    "/portfolio/shellty-cms/": {
+      "output": "portfolio/shellty-cms/index.html",
+      "pl": {
+        "title": "Shellty CMS - lekka alternatywa dla WordPressa | Shellty",
+        "description": "Gotowa podstawa strony firmowej na Next.js i Payload: treści zmienia się w panelu, strona działa po polsku i angielsku. Lżejsza niż WordPress.",
+        "socialTitle": "Shellty CMS - alternatywa dla WordPressa | Shellty",
+        "socialDescription": "Strona firmowa z panelem treści na Next.js i Payload."
+      },
+      "en": {
+        "title": "Shellty CMS - a lightweight WordPress alternative | Shellty",
+        "description": "A ready-made business website foundation built on Next.js and Payload: content is edited in the panel, in Polish and English. Lighter than WordPress.",
+        "socialTitle": "Shellty CMS - WordPress alternative | Shellty",
+        "socialDescription": "A business website with a content panel built on Next.js and Payload."
+      }
+    },
+    "/portfolio/budmax-theme/": {
+      "output": "portfolio/budmax-theme/index.html",
+      "pl": {
+        "title": "BudMax Theme - motyw WordPress dla firmy budowlanej | Shellty",
+        "description": "Autorski motyw WordPress dla branży budowlanej: pełna edycja treści przez ACF, wersja PL/EN i szybkie ładowanie bez page builderów.",
+        "socialTitle": "BudMax Theme - motyw WordPress | Shellty",
+        "socialDescription": "Motyw WordPress dla firmy budowlanej z pełną edycją treści w panelu."
+      },
+      "en": {
+        "title": "BudMax Theme - WordPress theme for construction | Shellty",
+        "description": "A custom WordPress theme for the construction industry: full content editing with ACF, Polish and English versions and fast loading without page builders.",
+        "socialTitle": "BudMax Theme - WordPress theme | Shellty",
+        "socialDescription": "A construction company WordPress theme with full content editing."
+      }
+    },
+    "/portfolio/shellty-kanban/": {
+      "output": "portfolio/shellty-kanban/index.html",
+      "pl": {
+        "title": "Shellty.Kanban - tablica zadań w czasie rzeczywistym | Shellty",
+        "description": "Aplikacja Kanban dla zespołów: zmiany widoczne od razu dzięki SignalR i powiadomienia Web Push nawet przy zamkniętej aplikacji. .NET 10 i React.",
+        "socialTitle": "Shellty.Kanban - zarządzanie zadaniami | Shellty",
+        "socialDescription": "Tablica zadań z pracą zespołową na żywo i powiadomieniami push."
+      },
+      "en": {
+        "title": "Shellty.Kanban - real-time task board | Shellty",
+        "description": "A Kanban app for teams: changes appear instantly via SignalR, and Web Push notifications arrive even when the app is closed. .NET 10 and React.",
+        "socialTitle": "Shellty.Kanban - project management | Shellty",
+        "socialDescription": "A task board with live collaboration and push notifications."
+      }
+    },
+    "/portfolio/shellty-pulse/": {
+      "output": "portfolio/shellty-pulse/index.html",
+      "pl": {
+        "title": "Shellty Pulse - monitor dostępności usług | Shellty",
+        "description": "Monitor dostępności usług webowych z automatycznym keep-alive dla aplikacji na darmowych serwerach. Flask, Docker i Ansible na Oracle Cloud.",
+        "socialTitle": "Shellty Pulse - monitoring i keep-alive | Shellty",
+        "socialDescription": "Pilnuje, żeby aplikacje na darmowych serwerach nie usypiały."
+      },
+      "en": {
+        "title": "Shellty Pulse - service uptime monitor | Shellty",
+        "description": "An uptime monitor for web services with automatic keep-alive for apps on free hosting tiers. Flask, Docker and Ansible on Oracle Cloud.",
+        "socialTitle": "Shellty Pulse - monitoring and keep-alive | Shellty",
+        "socialDescription": "Keeps apps on free hosting tiers from going to sleep."
+      }
+    },
+    "/portfolio/ksef-master/": {
+      "output": "portfolio/ksef-master/index.html",
+      "pl": {
+        "title": "KSeF Master - e-faktury i integracja z KSeF | Shellty",
+        "description": "Platforma do wystawiania e-faktur i wysyłania ich do KSeF: dokumenty FA(2), walidacja XML i podgląd PDF z kodem QR. .NET 8 i React 19.",
+        "socialTitle": "KSeF Master - e-faktury KSeF | Shellty",
+        "socialDescription": "Wystawianie e-faktur i wysyłka do KSeF z podglądem PDF."
+      },
+      "en": {
+        "title": "KSeF Master - e-invoicing and KSeF integration | Shellty",
+        "description": "A platform for issuing e-invoices and sending them to the Polish KSeF system: FA(2) documents, XML validation and PDF previews with QR codes. .NET 8 and React 19.",
+        "socialTitle": "KSeF Master - KSeF e-invoicing | Shellty",
+        "socialDescription": "Issue e-invoices and send them to KSeF with a PDF preview."
+      }
+    },
+    "/portfolio/shellty-blog/": {
+      "output": "portfolio/shellty-blog/index.html",
+      "pl": {
+        "title": "Shellty Blog - platforma blogowa ASP.NET Core MVC | Shellty",
+        "description": "Platforma blogowa w ASP.NET Core MVC z panelem administracji, głosowaniem nad uprawnieniami i obsługą grafik. Aplikacja w Dockerze z bazą PostgreSQL.",
+        "socialTitle": "Shellty Blog - platforma blogowa | Shellty",
+        "socialDescription": "Blog w ASP.NET Core MVC z panelem administracji."
+      },
+      "en": {
+        "title": "Shellty Blog - ASP.NET Core MVC blog platform | Shellty",
+        "description": "A blog platform built with ASP.NET Core MVC, with an admin panel, voting on permissions and image uploads. Runs in Docker with PostgreSQL.",
+        "socialTitle": "Shellty Blog - blog platform | Shellty",
+        "socialDescription": "An ASP.NET Core MVC blog with an admin panel."
+      }
+    },
+    "/portfolio/postlio/": {
+      "output": "portfolio/postlio/index.html",
+      "pl": {
+        "title": "Postlio - social media z pomocą AI | Shellty",
+        "description": "Aplikacja PWA do prowadzenia social mediów z AI: tworzenie, planowanie i publikacja postów na Facebooku, Instagramie i LinkedInie.",
+        "socialTitle": "Postlio - autopilot social media | Shellty",
+        "socialDescription": "Tworzenie i publikacja postów w social mediach z pomocą AI."
+      },
+      "en": {
+        "title": "Postlio - AI-assisted social media | Shellty",
+        "description": "A PWA for running social media with AI: creating, scheduling and publishing posts on Facebook, Instagram and LinkedIn.",
+        "socialTitle": "Postlio - social media autopilot | Shellty",
+        "socialDescription": "Create and publish social media posts with AI."
+      }
+    },
+    "/portfolio/wizytowka-groomerska/": {
+      "output": "portfolio/wizytowka-groomerska/index.html",
+      "pl": {
+        "title": "Wizytówka salonu groomerskiego z CMS | Shellty",
+        "description": "Strona salonu groomerskiego w Next.js z panelem Decap CMS: salon sam publikuje komunikaty i zaznacza wolne terminy w kalendarzu.",
+        "socialTitle": "Wizytówka groomerska z CMS | Shellty",
+        "socialDescription": "Strona salonu z komunikatami i kalendarzem wolnych terminów."
+      },
+      "en": {
+        "title": "Dog grooming salon website with a CMS | Shellty",
+        "description": "A dog grooming salon website built with Next.js and Decap CMS: the salon publishes announcements and marks free dates in a calendar.",
+        "socialTitle": "Dog grooming salon website | Shellty",
+        "socialDescription": "A salon website with announcements and an availability calendar."
+      }
+    },
+    "/portfolio/mobilna-ksiazka-kucharska/": {
+      "output": "portfolio/mobilna-ksiazka-kucharska/index.html",
+      "pl": {
+        "title": "Mobilna Książka Kucharska - aplikacja PWA | Shellty",
+        "description": "Aplikacja PWA, która podpowiada przepisy na podstawie dostępnych składników, odmierza czas gotowania i działa offline. Projekt dyplomowy w React.",
+        "socialTitle": "Mobilna Książka Kucharska (PWA) | Shellty",
+        "socialDescription": "Przepisy z dostępnych składników i minutnik, także offline."
+      },
+      "en": {
+        "title": "Mobile Cookbook - PWA app | Shellty",
+        "description": "A PWA that suggests recipes based on the ingredients you have, times the cooking and works offline. A React diploma project.",
+        "socialTitle": "Mobile Cookbook (PWA) | Shellty",
+        "socialDescription": "Recipes from the ingredients you have and a timer, offline too."
+      }
+    },
+    "/portfolio/interesujace-zwierzeta/": {
+      "output": "portfolio/interesujace-zwierzeta/index.html",
+      "pl": {
+        "title": "Interesujące Zwierzęta - strona one-page | Shellty",
+        "description": "Prosta, statyczna strona one-page o ciekawych gatunkach zwierząt, przygotowana na studiach. Projekt w HTML, CSS i JavaScript.",
+        "socialTitle": "Interesujące Zwierzęta - one-page | Shellty",
+        "socialDescription": "Studencka strona one-page o ciekawych gatunkach zwierząt."
+      },
+      "en": {
+        "title": "Interesting Animals - one-page website | Shellty",
+        "description": "A simple static one-page website about interesting animal species, built as a university assignment with HTML, CSS and JavaScript.",
+        "socialTitle": "Interesting Animals - one-page | Shellty",
+        "socialDescription": "A student one-page website about interesting animal species."
+      }
+    },
     "/contact/": {
       "output": "contact/index.html",
       "pl": {

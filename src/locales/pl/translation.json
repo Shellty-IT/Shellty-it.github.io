@@ -257,8 +257,6 @@
       "wordpress": "CMS",
       "tools": "DevOps i narzędzia"
     },
-    "featuredBadge": "Wyróżnione",
-    "videoBadge": "Wideo",
     "videoModal": {
       "closeAria": "Zamknij okno wideo",
       "loading": "Ładowanie wideo..."
@@ -280,11 +278,31 @@
         "token": "Kopiuj token"
       }
     },
+    "page": {
+      "back": "Wszystkie projekty",
+      "breadcrumbAria": "Ścieżka nawigacji",
+      "about": "O projekcie",
+      "tech": "Technologie",
+      "features": "Co wyróżnia projekt",
+      "facts": {
+        "year": "Rok",
+        "category": "Kategoria",
+        "status": "Status"
+      },
+      "prev": "Poprzedni projekt",
+      "next": "Następny projekt",
+      "pagerAria": "Inne projekty",
+      "contact": "Kontakt",
+      "ctaTitle": "Potrzebujesz podobnego rozwiązania?",
+      "ctaText": "Opisz, czego potrzebujesz. Odpowiem i zaproponuję, jak to zrobić.",
+      "ctaButton": "Napisz do mnie"
+    },
     "projects": {
       "ppFasteners": {
         "title": "P&P Fasteners",
         "status": "w przygotowaniu",
         "subtitle": "- Strona produktowa dla dostawcy narzędzi i elementów mocujących -",
+        "goal": "Strona produktowa dostawcy narzędzi, która ma przyciągać klientów: pokazuje ofertę i pomaga dobrać sprzęt do konkretnej pracy.",
         "description": "Strona WordPress tworzona na zlecenie P&P Fasteners. Prezentuje ofertę gwoździarek Green Max, gwoździ, wkrętów i akcesoriów. Klienci mogą sprawdzić parametry produktów, obejrzeć wybrane narzędzia z różnych stron i uzyskać pomoc w doborze sprzętu do konkretnej pracy.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
@@ -297,13 +315,14 @@
       "meenotly": {
         "title": "Meenotly",
         "subtitle": "- Asystent spotkań AI dla Windows -",
+        "goal": "Asystent spotkań dla Windows: nagrywa rozmowę, spisuje ją i przygotowuje raport z decyzjami i zadaniami.",
         "description": "Meenotly nagrywa spotkania i tworzy transkrypcje oraz raporty z decyzjami i zadaniami. AI odpowiada na pytania o ustalenia na podstawie transkrypcji i może wskazać odpowiedni fragment rozmowy. Nagrania i wyniki trafiają do lokalnej biblioteki spotkań.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
-          "Nagrywanie mikrofonu i systemu, import WAV i odzyskiwanie nagrań.",
-          "Edycja transkrypcji i odtwarzanie od wybranej wypowiedzi.",
-          "Raport z decyzjami i zadaniami oraz eksport do PDF, Markdown i TXT.",
-          "Pytania do AI z odnośnikami do cytowanych fragmentów nagrania."
+          "Nagrywanie: mikrofon i dźwięk systemu, import WAV i odzyskiwanie nagrań.",
+          "Transkrypcja: edycja tekstu i odtwarzanie od wybranej wypowiedzi.",
+          "Raport ze spotkania: decyzje i zadania oraz eksport do PDF, Markdown i TXT.",
+          "Pytania do AI: odpowiedzi z odnośnikami do cytowanych fragmentów nagrania."
         ],
         "setupNote": "Transkrypcja, raporty i czat wymagają własnych kluczy API. Po instalacji dodaj je ręcznie w Ustawienia AI → Profile API.",
         "tech": ["Electron", "React", "TypeScript", "SQLite", "FFmpeg"]
@@ -311,12 +330,13 @@
       "shelltyLingo": {
         "title": "Shellty Lingo",
         "subtitle": "- Mobilna platforma do nauki języków -",
+        "goal": "Aplikacja mobilna do nauki angielskiego i tajskiego: krótkie lekcje, powtórki we właściwym momencie i rozmowy z AI.",
         "description": "Projektowana od podstaw aplikacja mobilna do świadomej nauki języków. Łączy krótkie, dopasowane lekcje, inteligentne powtórki i rozmowy AI, aby prowadzić użytkownika od pierwszych słów do swobodniejszej komunikacji po angielsku lub tajsku.",
         "status": "w trakcie testowania",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
           "Nauka dopasowana do kursu: niezależny postęp, poziom, historia błędów i plan nauki dla każdego wybranego języka.",
-          "Spaced repetition: system powtórek i osobista lista trudnych słów, które pomagają utrwalać materiał we właściwym momencie.",
+          "Powtórki rozłożone w czasie: system powtórek i osobista lista trudnych słów, które pomagają utrwalać materiał we właściwym momencie.",
           "Rozmowy AI z kontrolą jakości: scenariusze dopasowane do poziomu oraz tryby korekty, limity i moderacja obsługiwane po stronie API.",
           "Angielski i tajski: kursy wspierane przez słownik kontekstowy, TTS, transliterację oraz materiały o tonach i kontekście kulturowym.",
           "Ekosystem produktu: aplikacja Expo, API NestJS i panel administracyjny Next.js do zarządzania wersjonowanymi treściami edukacyjnymi."
@@ -326,20 +346,22 @@
       "shelltyCMS": {
         "title": "Shellty CMS",
         "subtitle": "- WordPress Alternative for B2B -",
+        "goal": "Gotowa podstawa strony firmowej z panelem treści, lżejsza niż WordPress: treści zmienia się w panelu, bez pisania kodu.",
         "description": "Next.js i Payload jako lekka alternatywa dla WordPressa. Pełna kontrola nad kodem i treścią bez zbędnego balastu.",
         "highlightsTitle": "ROZWIĄZANIA TECHNICZNE:",
         "highlights": [
-          "Clone & Deploy: 12 gotowych kolekcji, wymiana treści w CMS zamiast pisania kodu od zera",
-          "i18n PL/EN: Payload localization, [locale] routing i helpery URL out of the box",
-          "Cloudinary Plugin: Automatyczny upload i auto-delete mediów na darmowym tierze",
+          "Szybkie wdrożenie: 12 gotowych kolekcji, wymiana treści w CMS zamiast pisania kodu od zera",
+          "Dwujęzyczność PL/EN: Payload localization, [locale] routing i helpery URL out of the box",
+          "Integracja z Cloudinary: Automatyczny upload i auto-delete mediów na darmowym tierze",
           "Bezpieczeństwo: Rate limit Upstash, IP hashing SHA-256, CSRF i honeypot",
-          "AI Lead Agent (WIP): Widget czatu oparty na Gemini 2.5 Flash i Vercel AI SDK"
+          "Asystent AI dla klientów (w budowie): Widget czatu oparty na Gemini 2.5 Flash i Vercel AI SDK"
         ],
         "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
       },
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
         "subtitle": "- AI Prompt Engineering Coach -",
+        "goal": "Narzędzie dla osób, którym trudno napisać dobry prompt: tworzy, ocenia i poprawia prompty na podstawie bazy wiedzy.",
         "description": "Prompt Coach to narzędzie do nauki prompt engineeringu. Tworzy gotowe prompty na podstawie celu użytkownika, korzystając z bazy wiedzy (RAG) i cytując źródła. Ocenia je według mierzalnych kryteriów jakości. Istniejący prompt możesz przeanalizować lub dopracować w jednym z pięciu trybów.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
@@ -355,40 +377,43 @@
       "shelltyPulse": {
         "title": "Shellty Pulse",
         "subtitle": "- Service Health Monitor & Keep-Alive -",
+        "goal": "Monitor usług, który pilnuje, żeby aplikacje na darmowych serwerach nie usypiały, i pokazuje, czy działają.",
         "description": "Monitor dostępności usług webowych z automatycznym keep-alive dla aplikacji na darmowych tierach. Flask + APScheduler na Oracle Cloud Always Free - działa 24/7 bez żadnych kosztów.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
-          "SSRF Protection: Blokada requestów do localhost, metadanych chmury i link-local - bezpieczny do wystawienia publicznie",
-          "Business Hours: Automatyczne pingi tylko w skonfigurowanych godzinach pracy ze strefą czasową Europe/Warsaw",
-          "Infrastructure as Code: Docker Compose + Ansible - pełny provisioning serwera jedną komendą",
-          "CI/CD Pipeline: GitHub Actions - lint, testy, build obrazu Docker i deploy przez SSH przy każdym pushu na main"
+          "Ochrona przed SSRF: Blokada requestów do localhost, metadanych chmury i link-local - bezpieczny do wystawienia publicznie",
+          "Godziny pracy: Automatyczne pingi tylko w skonfigurowanych godzinach pracy ze strefą czasową Europe/Warsaw",
+          "Infrastruktura jako kod: Docker Compose + Ansible - pełny provisioning serwera jedną komendą",
+          "Automatyczne wdrożenia (CI/CD): GitHub Actions - lint, testy, build obrazu Docker i deploy przez SSH przy każdym pushu na main"
         ],
         "tech": ["Python", "Flask", "Docker", "Ansible", "APScheduler", "GitHub Actions", "Oracle Cloud", "Gunicorn"]
       },
       "postlio": {
         "title": "Postlio (w trakcie tworzenia)",
         "subtitle": "- AI Social Media Autopilot -",
+        "goal": "Prowadzenie firmowych social mediów z pomocą AI: tworzy posty i publikuje je na Facebooku, Instagramie i LinkedInie.",
         "description": "Nowoczesna aplikacja PWA do kompleksowego zarządzania obecnością w Social Media przy wsparciu AI. Umożliwia tworzenie, planowanie i w pełni autonomiczną publikację treści na Facebook, Instagram i LinkedIn.",
         "highlightsTitle": "CO WARTO WIEDZIEĆ:",
         "highlights": [
           "Tryb Autopilot: System autonomicznego generowania i kolejkowania postów w oparciu o unikalne \"Voice DNA\" marki, działający w tle dzięki APScheduler",
           "Kreator AI: Hybrydowy silnik tekstu (Gemini/Groq), obrazu (Flux/SDXL) i wideo z inteligentnym mechanizmem automatycznego przełączania dostawców (fallback)",
           "Ochrona danych: Bezpieczne przechowywanie tokenów OAuth szyfrowanych symetrycznie (Fernet AES) oraz asynchroniczna architektura backendu w FastAPI 0.110",
-          "PWA & Liquid Design: Responsywny interfejs Next.js 14 z efektem glass-morphismu, w pełni przystosowany do instalacji na smartfonie i pracy w trybie offline"
+          "PWA i szklany interfejs: Responsywny interfejs Next.js 14 z efektem glass-morphismu, w pełni przystosowany do instalacji na smartfonie i pracy w trybie offline"
         ],
         "tech": ["Python 3.11", "FastAPI", "Next.js 14", "PWA", "Gemini AI", "PostgreSQL", "Tailwind CSS", "Framer Motion"]
       },
       "smartQuoteAI": {
         "title": "SmartQuote",
         "subtitle": "- CRM & Sales Automation -",
-        "description": "Kompletny CRM sprzedażowy do przygotowywania ofert: łączy zarządzanie klientami, edytor bloków PDF, automatyzację procesu ofertowego oraz integrację z e-fakturami. Aplikacja wykorzystuje profesjonalne, gotowe szablony dokumentów, które AI automatycznie wypełnia dopasowaną do klienta i zakresu usługi treścią.",
+        "goal": "CRM do obsługi klientów i ofert: AI przygotowuje treść oferty, a klient podpisuje ją online.",
+        "description": "CRM sprzedażowy do przygotowywania ofert. Łączy zarządzanie klientami, edytor bloków PDF i podpis online. AI uzupełnia gotowe szablony treścią dopasowaną do klienta i zakresu usługi.",
         "highlightsTitle": "CZYM SIĘ WYRÓŻNIA:",
         "highlights": [
           " Profesjonalne szablony ofert\nAI automatycznie uzupełnia gotową strukturę dokumentu treścią dopasowaną do klienta i zakresu usługi",
           " AI (Gemini 2.5 Flash)\nGenerowanie treści ofert, analiza rentowności, post-mortem",
-          " Dual PDF Engine\nPDFKit (klasyczny) + Puppeteer/Vercel (propozycja)",
+          " Dwa silniki PDF\nPDFKit (klasyczny) + Puppeteer/Vercel (propozycja)",
           " E-podpis z audytem\nCanvas + SHA-256 hash, publiczne strony token-based",
-          " KSeF Integration\nHMAC-SHA256 webhook, idempotentny send, cache NIP"
+          " KSeF Master\nOpcjonalne przekazanie danych do KSeF Mastera po zaakceptowaniu oferty."
         ],
         "tech": [
           "Next.js 16",
@@ -405,19 +430,21 @@
       "ksefMaster": {
         "title": "KSeF Master",
         "subtitle": "- National E-Invoicing Ecosystem -",
+        "goal": "Wystawianie e-faktur i wysyłanie ich do rządowego systemu KSeF, z podglądem dokumentu w PDF.",
         "description": "Profesjonalna platforma do integracji z rządowym systemem e-faktur (KSeF). Architektura .NET 8 i React 19 zapewniająca pełną obsługę dokumentów FA(2), walidację schematów XML oraz wizualizacje PDF.",
         "highlightsTitle": "KLUCZOWE ROZWIĄZANIA:",
         "highlights": [
           "Integracja API v2: Pełna komunikacja z bramką Ministerstwa Finansów, obsługa sesji online/offline oraz autoryzacja tokenami i certyfikatami",
           "Zgodność FA(2): Generowanie walidowalnych dokumentów XML oraz natychmiastowe wizualizacje PDF z kodami QR przy użyciu silnika QuestPDF",
-          "Monorepo Workflow: Spójny cykl życia frontendu React 19 i backendu ASP.NET Core 8 w jednym repozytorium z automatycznym CI/CD",
-          "Architektura Enterprise: Wykorzystanie EF Core 8, FluentValidation i JWT dla zapewnienia najwyższej jakości danych oraz bezpieczeństwa transakcji"
+          "Wspólne repozytorium: Spójny cykl życia frontendu React 19 i backendu ASP.NET Core 8 w jednym repozytorium z automatycznym CI/CD",
+          "Architektura klasy enterprise: Wykorzystanie EF Core 8, FluentValidation i JWT dla zapewnienia najwyższej jakości danych oraz bezpieczeństwa transakcji"
         ],
         "tech": ["React 19", ".NET 8", "PostgreSQL", "TypeScript", "Vite 7", "QuestPDF", "Docker", "CI/CD"]
       },
       "shelltyKanban": {
         "title": "Shellty.Kanban",
         "subtitle": "- Real-time Project Management -",
+        "goal": "Tablica zadań dla zespołu: zmiany widać u wszystkich od razu, a powiadomienia docierają nawet przy zamkniętej aplikacji.",
         "year": "2026",
         "description": "Fullstack aplikacja Kanban do zarządzania zadaniami i współpracy zespołowej, zbudowana od podstaw w .NET 10 i React 18. Zarządzanie tablicami i kartami z drag & drop, współpracą w czasie rzeczywistym przez SignalR oraz pełnym systemem Web Push działającym nawet gdy aplikacja jest zamknięta.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
@@ -432,13 +459,14 @@
       "shelltyBlog": {
         "title": "Shellty Blog",
         "subtitle": "- Modern MVC Blog Platform -",
+        "goal": "Platforma blogowa z panelem administracji, w której uprawnienia administratorów nadaje się wspólnym głosowaniem.",
         "description": "Nowoczesny system CMS zbudowany w architekturze ASP.NET Core MVC z naciskiem na wzorce projektowe i Clean Code. W pełni skonteneryzowana aplikacja zintegrowana z chmurową bazą PostgreSQL (Neon).",
         "highlightsTitle": "CECHY TECHNICZNE:",
         "highlights": [
-          "Democratic Roles: Unikalny system nadawania uprawnień wymagający jednomyślnego głosowania wszystkich obecnych administratorów",
-          "MVC Architecture: Czysta struktura kodu oparta na file-scoped namespaces, nullable reference types i zerowej liczbie ostrzeżeń kompilatora",
-          "Image Handling: Zaawansowany moduł wgrywania grafik z walidacją rozmiaru i formatu po stronie serwera oraz podglądem u klienta",
-          "Dockerized: Pełna konteneryzacja zapewniająca stabilne wdrożenie na platformie Render przy użyciu lekkich obrazów Linux x64"
+          "Demokratyczne role: Unikalny system nadawania uprawnień wymagający jednomyślnego głosowania wszystkich obecnych administratorów",
+          "Architektura MVC: Czysta struktura kodu oparta na file-scoped namespaces, nullable reference types i zerowej liczbie ostrzeżeń kompilatora",
+          "Obsługa grafik: Zaawansowany moduł wgrywania grafik z walidacją rozmiaru i formatu po stronie serwera oraz podglądem u klienta",
+          "Konteneryzacja w Dockerze: Pełna konteneryzacja zapewniająca stabilne wdrożenie na platformie Render przy użyciu lekkich obrazów Linux x64"
         ],
         "tech": ["C# 12", ".NET 8", "ASP.NET MVC", "PostgreSQL", "EF Core 8", "Docker", "Identity", "Bootstrap 5"],
         "role": "Developer"
@@ -446,6 +474,7 @@
       "mobiSalon": {
         "title": "Wizytówka groomerska z CMS",
         "subtitle": "Witryna dla salonu groomerskiego.",
+        "goal": "Wizytówka salonu groomerskiego: salon sam publikuje komunikaty i zaznacza wolne terminy.",
         "description": "To lekka i przejrzysta witryna typu one-page zaprojektowana w Next.js/React. Projekt łączy w sobie estetyczną prezentację salonu groomerskiego z funkcjonalnością ułatwiającą codzienną komunikację z klientami. Strona jest w pełni responsywna, co gwarantuje jej nienaganne działanie i czytelność na smartfonach oraz tabletach.",
         "highlightsTitle": "Sercem zarządzania stroną jest sekcja Aktualności, nad którą właściciel ma pełną kontrolę z poziomu panelu CMS (Decap CMS). Może tam błyskawicznie publikować:",
         "highlights": [
@@ -457,43 +486,47 @@
       "pwaCookbook": {
         "title": "Mobilna Książka Kucharska (PWA)",
         "subtitle": "Progresywna Aplikacja Webowa - projekt dyplomowy.",
+        "goal": "Podpowiada, co ugotować ze składników, które są w kuchni, i odmierza czas gotowania.",
         "description": "Opracowałem progresywną aplikację webową (PWA), która pomaga w planowaniu posiłków na podstawie składników dostępnych w kuchni. Integruje bazę przepisów, instrukcje przygotowania i czasy gotowania dodatków, a wbudowany timer z powiadomieniem dźwiękowym ułatwia kontrolę procesu. Aplikacja została zaprojektowana w podejściu mobile-first i działa również w trybie offline, pozostając dostępna na każdym urządzeniu z przeglądarką. Dzięki temu realnie skraca czas spędzany na gotowaniu i ułatwia podejmowanie decyzji \"co ugotować\". Projekt zrealizowany w oparciu o React z naciskiem na wydajność i wygodę użytkownika. Powstał jako element pracy dyplomowej.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
-          "Dobór przepisów na podstawie dostępnych składników.",
-          "Minutnik z powiadomieniem dźwiękowym.",
-          "Układ dostosowany do telefonu i działanie offline."
+          "Przepisy ze składników: dobór przepisów na podstawie dostępnych składników.",
+          "Minutnik: odliczanie czasu z powiadomieniem dźwiękowym.",
+          "Telefon i offline: układ dostosowany do telefonu i działanie bez internetu."
         ],
         "tech": ["React", "Firebase", "PWA"]
       },
       "animalsOnePage": {
         "title": "Interesujące Zwierzęta - One Page",
         "subtitle": "Prosta strona typu One Page (projekt studencki).",
+        "goal": "Prosta strona one-page o ciekawych gatunkach zwierząt, przygotowana na studiach jako jedno z zadań.",
         "description": "Bardzo prosta, statyczna strona one-page przygotowana w trakcie studiów jako realizacja jednego z zadań. Prezentuje wybrane, interesujące gatunki zwierząt w krótkich sekcjach z podstawowymi informacjami i ciekawostkami. Traktuję ją jako skromny materiał uzupełniający, pokazujący konsekwencję w dokumentowaniu postępów. Mam świadomość, że nie jest to projekt reprezentatywny dla obecnych umiejętności i wkrótce zastąpię go nowszymi, autorskimi realizacjami.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",
         "highlights": [
-          "Przegląd wybranych gatunków zwierząt.",
-          "Krótkie opisy i ciekawostki na jednej stronie."
+          "Gatunki zwierząt: przegląd wybranych gatunków.",
+          "Ciekawostki: krótkie opisy zebrane na jednej stronie."
         ],
         "tech": ["HTML", "CSS", "JavaScript"]
       },
       "budmaxTheme": {
         "title": "BudMax Theme",
         "subtitle": "- Premium WordPress Construction Theme -",
+        "goal": "Motyw WordPress dla firmy budowlanej: całą treść strony edytuje się w panelu, bez ciężkich kreatorów stron.",
         "year": "2026",
         "description": "Autorski motyw WordPress dla branży budowlanej, stawiający na czysty kod i wysoką wydajność. Pełna edycja treści przez ACF bez użycia ciężkich i nieprzewidywalnych page builderów.",
         "highlightsTitle": "KLUCZOWE OSIĄGNIĘCIA:",
         "highlights": [
-          "Custom PHP Theme: Zoptymalizowany motyw bez block editora, zapewniający pełną kontrolę nad strukturą i szybkością ładowania strony",
-          "Native i18n: System wielojęzyczności (PL/EN) działający bez narzutu ciężkich wtyczek typu WPML czy WooCommerce Multilingual",
-          "Advanced ACF: Zaawansowana konfiguracja pól (Focal point, SEO, Open Graph) umożliwiająca kompletną edycję wizualną z poziomu panelu admina",
-          "Pantheon DevOps: Profesjonalny workflow wdrożeniowy oparty na Git z lokalnym środowiskiem DDEV i automatycznym cache bustingiem przez filetime()"
+          "Autorski motyw PHP: Zoptymalizowany motyw bez block editora, zapewniający pełną kontrolę nad strukturą i szybkością ładowania strony",
+          "Dwujęzyczność bez wtyczek: System wielojęzyczności (PL/EN) działający bez narzutu ciężkich wtyczek typu WPML czy WooCommerce Multilingual",
+          "Edycja w panelu ACF: Zaawansowana konfiguracja pól (Focal point, SEO, Open Graph) umożliwiająca kompletną edycję wizualną z poziomu panelu admina",
+          "Wdrożenia na Pantheon: Profesjonalny workflow wdrożeniowy oparty na Git z lokalnym środowiskiem DDEV i automatycznym cache bustingiem przez filetime()"
         ],
         "tech": ["WordPress", "PHP 8.2", "ACF", "Pantheon", "DDEV", "AJAX", "JavaScript", "SEO"]
       },
       "tomiForno": {
         "title": "Tomi Forno",
         "subtitle": "- Pizzeria Neapolitańska · Full-Stack -",
+        "goal": "Wizytówka pizzerii, która ma przyciągać gości: pokazuje menu, przyjmuje rezerwacje i pozwala skomponować własną pizzę.",
         "year": "2026",
         "description": "Autorska strona pizzerii neapolitańskiej z rezerwacjami i kreatorem pizzy 3D. Oprawę menu i bestsellerów budują duże fotografie pizz, interaktywna karuzela dań i osobna galeria najpopularniejszych pozycji. W kreatorze można skomponować własną pizzę, obejrzeć ją z różnych stron i skorzystać z podpowiedzi AI przy dobieraniu składników.",
         "highlightsTitle": "CO WYRÓŻNIA PROJEKT:",

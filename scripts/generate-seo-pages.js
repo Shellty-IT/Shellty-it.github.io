@@ -63,29 +63,30 @@ const renderFallbackContent = (routePath, route) => {
     ].join("");
 };
 
-const renderBreadcrumb = (routePath, canonical, route) => {
+const renderBreadcrumb = (routePath) => {
     if (routePath === "/") {
         return "";
     }
 
-    const name = stripBrand(route.pl.socialTitle || route.pl.title);
+    const segments = routePath.split("/").filter(Boolean);
+    const trail = segments
+        .map((_, index) => `/${segments.slice(0, index + 1).join("/")}/`)
+        .filter((pathName) => metadata.routes[pathName]);
+    const items = [
+        { name: "Strona główna", item: `${metadata.siteUrl}/` },
+        ...trail.map((pathName) => ({
+            name: stripBrand(metadata.routes[pathName].pl.socialTitle || metadata.routes[pathName].pl.title),
+            item: `${metadata.siteUrl}${pathName}`
+        }))
+    ];
     const data = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Strona główna",
-                "item": `${metadata.siteUrl}/`
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
-                "name": name,
-                "item": canonical
-            }
-        ]
+        "itemListElement": items.map((entry, index) => ({
+            "@type": "ListItem",
+            "position": index + 1,
+            ...entry
+        }))
     };
 
     return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
@@ -146,7 +147,7 @@ const renderPage = (template, routePath, route) => {
         "fallback visibility styles"
     );
 
-    const breadcrumb = renderBreadcrumb(routePath, canonical, route);
+    const breadcrumb = renderBreadcrumb(routePath);
     if (breadcrumb) {
         html = replaceRequired(
             html,
