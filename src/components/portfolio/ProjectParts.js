@@ -3,7 +3,7 @@ import { FaExternalLinkAlt, FaKey, FaCopy, FaCheck, FaPlay, FaDownload, FaGithub
 
 export const projectPath = (project) => `/portfolio/${project.slug}/`;
 
-const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => {
+const ProjectReveal = ({ children }) => {
     const [phase, setPhase] = useState('loading');
 
     useEffect(() => {
@@ -12,7 +12,7 @@ const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => {
         return () => clearTimeout(timer);
     }, [phase]);
 
-    const handleLoad = useCallback(() => setPhase('decoding'), []);
+    const reveal = useCallback(() => setPhase('decoding'), []);
 
     return (
         <div className="project-img-reveal" data-phase={phase}>
@@ -22,6 +22,16 @@ const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => {
                 <span className="project-img-placeholder__label">LOADING...</span>
             </div>
 
+            {children(reveal)}
+
+            <div className="project-img-glitch" aria-hidden="true" />
+        </div>
+    );
+};
+
+const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => (
+    <ProjectReveal>
+        {(reveal) => (
             <img
                 src={src}
                 alt={alt}
@@ -30,13 +40,34 @@ const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => {
                 decoding="async"
                 width="1280"
                 height="720"
-                onLoad={handleLoad}
+                onLoad={reveal}
             />
+        )}
+    </ProjectReveal>
+));
 
-            <div className="project-img-glitch" aria-hidden="true" />
-        </div>
+const VideoWithPoster = ({ src, poster, onReady, onError }) => {
+    useEffect(() => {
+        const image = new Image();
+        image.onload = onReady;
+        image.src = poster;
+        return () => { image.onload = null; };
+    }, [poster, onReady]);
+
+    return (
+        <video
+            className="project-image"
+            src={src}
+            poster={poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            onError={onError}
+        />
     );
-});
+};
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
@@ -56,19 +87,9 @@ const ProjectVideoCover = ({ src, poster, alt, loading }) => {
     if (reducedMotion || failed) return <ProjectImage src={poster} alt={alt} loading={loading} />;
 
     return (
-        <div className="project-img-reveal" data-phase="done">
-            <video
-                className="project-image"
-                src={src}
-                poster={poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-hidden="true"
-                onError={() => setFailed(true)}
-            />
-        </div>
+        <ProjectReveal>
+            {(reveal) => <VideoWithPoster src={src} poster={poster} onReady={reveal} onError={() => setFailed(true)} />}
+        </ProjectReveal>
     );
 };
 
