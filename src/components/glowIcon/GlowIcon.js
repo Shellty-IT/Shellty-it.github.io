@@ -31,10 +31,8 @@ function getSharedObserver() {
 }
 
 const GlowIcon = ({
-    as: Element = 'div', src, srcGlow, alt = '', size, floating = false, priority = false,
-    className = '', ...containerProps
+    as: Element = 'div', src, srcGlow, alt = '', priority = false, className = '', ...containerProps
 }) => {
-    const style = size ? { width: size, height: size } : undefined;
     const [glowReady, setGlowReady] = useState(false);
     const containerRef = useRef(null);
 
@@ -63,8 +61,7 @@ const GlowIcon = ({
         <Element
             {...containerProps}
             ref={containerRef}
-            className={`glow-icon${floating ? ' glow-icon-float' : ''}${glowReady ? ' glow-icon-ready' : ''}${className ? ` ${className}` : ''}`}
-            style={style}
+            className={`glow-icon${glowReady ? ' glow-icon-ready' : ''}${className ? ` ${className}` : ''}`}
         >
             <img
                 src={src}
@@ -74,8 +71,6 @@ const GlowIcon = ({
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
                 decoding="async"
-                width={size}
-                height={size}
             />
             {glowReady && (
                 <img
@@ -84,8 +79,6 @@ const GlowIcon = ({
                     className="glow-icon-lit"
                     draggable="false"
                     aria-hidden="true"
-                    width={size}
-                    height={size}
                 />
             )}
         </Element>

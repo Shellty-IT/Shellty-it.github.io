@@ -1,4 +1,3 @@
-// src/components/home/Home.js
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";

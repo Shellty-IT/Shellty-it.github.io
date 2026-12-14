@@ -35,22 +35,3 @@
     opacity: 1;
 }
 
-.glow-icon-float {
-    animation: iconFloat 3.5s ease-in-out infinite;
-    will-change: transform;
-}
-
-@keyframes iconFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .glow-icon-float {
-        animation: none;
-    }
-}

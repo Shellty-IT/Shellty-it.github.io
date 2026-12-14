@@ -1,4 +1,3 @@
-// src/components/about/About.js
 import React, { useState, useEffect, useCallback } from "react";
 import "./About.css";
 import {
@@ -12,8 +11,8 @@ import {
 } from "react-icons/fa";
 import { useTranslation, Trans } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
+import SectionIcon from "../sectionIcon/SectionIcon";
 import SectionTitle from "../sectionTitle/SectionTitle";
-import { useIconPhase } from "../../hooks/useIconPhase";
 import { setBackgroundPaused } from "../../background/backgroundPause";
 
 import aboutIcon from "../../assets/icons/about/about.webp";
@@ -187,7 +186,6 @@ const About = () => {
         : null;
 
     const [titleHovered, setTitleHovered] = useState(false);
-    const { iconRef, iconPhase } = useIconPhase("dna--pulse");
 
     return (
         <section id="about" className="about">
@@ -197,40 +195,13 @@ const About = () => {
                 {/* ── Header sekcji ── */}
                 <header className="about__header">
 
-                    {/* Ikona sekcji - floating DNA (bez zmian) */}
-                    <div
-                        ref={iconRef}
-                        className={`dna dna--${iconPhase}`}
-                        aria-hidden="true"
-                    >
-                        <div className="dna__stars" aria-hidden="true">
-                            {DNA_STARS.map((s) => (
-                                <span
-                                    key={s.id}
-                                    className="dna__star"
-                                    style={{ left: s.x, top: s.y }}
-                                />
-                            ))}
-                        </div>
-                        <img
-                            src={aboutIcon}
-                            alt=""
-                            aria-hidden="true"
-                            className="dna__img dna__img--base"
-                            draggable="false"
-                            width="200"
-                            height="200"
-                        />
-                        <img
-                            src={aboutGlow}
-                            alt=""
-                            aria-hidden="true"
-                            className="dna__img dna__img--lit"
-                            draggable="false"
-                            width="200"
-                            height="200"
-                        />
-                    </div>
+                    <SectionIcon
+                        className="dna"
+                        nodes={DNA_STARS}
+                        icon={aboutIcon}
+                        glow={aboutGlow}
+                        size="200"
+                    />
 
                     {/* Tytuł sekcji */}
                     <div

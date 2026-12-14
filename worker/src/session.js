@@ -17,7 +17,7 @@ export async function createSessionToken(env, nowMs = Date.now(), purpose) {
   };
 }
 
-export async function verifySessionToken(env, token, nowMs = Date.now(), purpose) {
+async function verifySessionToken(env, token, nowMs = Date.now(), purpose) {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [payload, signature] = parts;

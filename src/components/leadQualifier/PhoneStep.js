@@ -8,7 +8,7 @@ const MAX_EMAIL = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^[1-9]\d{8}$/;
 
-export function formatPhone(input) {
+function formatPhone(input) {
     const digits = input.replace(/\D/g, '').replace(/^(?:48|0048)(?=\d{9})/, '').slice(0, 9);
     return digits.replace(/(\d{3})(?=\d)/g, '$1 ');
 }

@@ -1,7 +1,3 @@
-/* src/components/experience/Experience.css */
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /* ─── Layout sekcji ─── */
 .exp {
     --section-padding-top: 110px;
@@ -43,148 +39,14 @@
 
 /* ─── Ikona ─── */
 .exp-icon {
-    position: relative;
     width: 260px;
     height: 260px;
     margin-bottom: -5px;
-    cursor: pointer;
-    will-change: transform;
-    animation: iconFloat 4.5s ease-in-out infinite;
 }
 
-.exp-icon__nodes {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.exp-icon__node {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    opacity: 0;
-    will-change: opacity, transform;
-}
-
-.exp-icon__img {
-    position: absolute;
-    inset: 0;
+.exp-icon .section-icon__img {
     width: 105%;
     height: 105%;
-    object-fit: contain;
-    will-change: opacity;
-    filter: drop-shadow(0 0 20px rgba(12, 192, 255, 0.4));
-}
-
-.exp-icon__img--base {
-    opacity: 0;
-    transition: opacity 1s ease;
-    z-index: 2;
-}
-
-.exp-icon__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    z-index: 3;
-}
-
-/* Fazy ikony */
-.exp-icon--hidden .exp-icon__node,
-.exp-icon--hidden .exp-icon__img--base,
-.exp-icon--hidden .exp-icon__img--lit {
-    opacity: 0;
-}
-
-.exp-icon--nodes .exp-icon__node {
-    animation: expNodeActivate 0.6s ease-out forwards;
-}
-
-.exp-icon--nodes .exp-icon__node:nth-child(1) { animation-delay: 0s; }
-.exp-icon--nodes .exp-icon__node:nth-child(2) { animation-delay: 0.07s; }
-.exp-icon--nodes .exp-icon__node:nth-child(3) { animation-delay: 0.14s; }
-.exp-icon--nodes .exp-icon__node:nth-child(4) { animation-delay: 0.21s; }
-.exp-icon--nodes .exp-icon__node:nth-child(5) { animation-delay: 0.28s; }
-.exp-icon--nodes .exp-icon__node:nth-child(6) { animation-delay: 0.35s; }
-.exp-icon--nodes .exp-icon__node:nth-child(7) { animation-delay: 0.42s; }
-.exp-icon--nodes .exp-icon__node:nth-child(8) { animation-delay: 0.49s; }
-.exp-icon--nodes .exp-icon__node:nth-child(9) { animation-delay: 0.56s; }
-
-@keyframes expNodeActivate {
-    0%   { opacity: 0; transform: scale(0.2); }
-    40%  { opacity: 1; transform: scale(1.4); }
-    70%  { opacity: 0.7; transform: scale(0.9); }
-    100% { opacity: 0.85; transform: scale(1); }
-}
-
-.exp-icon--forming .exp-icon__node {
-    animation: expNodeActivate 0.6s ease-out forwards;
-}
-
-.exp-icon--forming .exp-icon__img--base {
-    opacity: 0.5;
-    transition: opacity 1.2s ease;
-}
-
-.exp-icon--visible .exp-icon__node {
-    animation: expNodeFade 0.8s ease-out forwards;
-}
-
-@keyframes expNodeFade {
-    0%   { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.2); }
-}
-
-.exp-icon--visible .exp-icon__img--base {
-    opacity: 1;
-    transition: opacity 0.8s ease;
-}
-
-.exp-icon--visible .exp-icon__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-}
-
-.exp-icon--pulse .exp-icon__img--lit {
-    animation: expBreathe 1.6s ease-in-out forwards;
-}
-
-.exp-icon--pulse .exp-icon__img--base {
-    animation: expBaseDim 1.6s ease-in-out forwards;
-}
-
-@keyframes expBreathe {
-    0%   { opacity: 0; }
-    20%  { opacity: 0.3; }
-    45%  { opacity: 0.75; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 0; }
-}
-
-@keyframes expBaseDim {
-    0%   { opacity: 1; }
-    45%  { opacity: 0.4; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 1; }
-}
-
-.exp-icon--visible:hover .exp-icon__img--lit {
-    opacity: 0.85;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-.exp-icon--visible:hover .exp-icon__img--base {
-    opacity: 0.25;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-@keyframes iconFloat {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
 }
 
 /* ─── Timeline ─── */
@@ -477,21 +339,4 @@
     .exp__meta-item {
         font-size: 11px;
     }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .exp-icon {
-        animation: none !important;
-    }
-
-    .exp-icon__node,
-    .exp-icon__img--base,
-    .exp-icon__img--lit {
-        animation: none !important;
-        transition: opacity 0.01s !important;
-    }
-
-    .exp-icon--visible .exp-icon__img--base { opacity: 1; }
-    .exp-icon--visible:hover .exp-icon__img--lit { opacity: 0.85; }
-    .exp-icon--visible:hover .exp-icon__img--base { opacity: 0.25; }
 }

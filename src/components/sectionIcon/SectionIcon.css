@@ -1,0 +1,138 @@
+.section-icon {
+    position: relative;
+    cursor: pointer;
+    will-change: transform;
+    animation: sectionIconFloat 4.5s ease-in-out infinite;
+}
+
+@keyframes sectionIconFloat {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+}
+
+.section-icon__nodes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.section-icon__node {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #0cc0ff;
+    opacity: 0;
+    will-change: opacity, transform;
+}
+
+.section-icon__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    will-change: opacity;
+    filter: drop-shadow(0 0 20px rgba(12, 192, 255, 0.4));
+}
+
+.section-icon__img--base {
+    opacity: 0;
+    transition: opacity 1s ease;
+    z-index: 2;
+}
+
+.section-icon__img--lit {
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    z-index: 3;
+}
+
+.section-icon--nodes .section-icon__node,
+.section-icon--forming .section-icon__node {
+    animation: sectionIconNodeActivate 0.6s ease-out forwards;
+}
+
+.section-icon--nodes .section-icon__node:nth-child(2) { animation-delay: 0.07s; }
+.section-icon--nodes .section-icon__node:nth-child(3) { animation-delay: 0.14s; }
+.section-icon--nodes .section-icon__node:nth-child(4) { animation-delay: 0.21s; }
+.section-icon--nodes .section-icon__node:nth-child(5) { animation-delay: 0.28s; }
+.section-icon--nodes .section-icon__node:nth-child(6) { animation-delay: 0.35s; }
+.section-icon--nodes .section-icon__node:nth-child(7) { animation-delay: 0.42s; }
+.section-icon--nodes .section-icon__node:nth-child(8) { animation-delay: 0.49s; }
+.section-icon--nodes .section-icon__node:nth-child(9) { animation-delay: 0.56s; }
+
+@keyframes sectionIconNodeActivate {
+    0%   { opacity: 0; transform: scale(0.2); }
+    40%  { opacity: 1; transform: scale(1.4); }
+    70%  { opacity: 0.7; transform: scale(0.9); }
+    100% { opacity: 0.85; transform: scale(1); }
+}
+
+.section-icon--forming .section-icon__img--base {
+    opacity: 0.5;
+    transition: opacity 1.2s ease;
+}
+
+.section-icon--visible .section-icon__node {
+    animation: sectionIconNodeFade 0.8s ease-out forwards;
+}
+
+@keyframes sectionIconNodeFade {
+    0%   { opacity: 0.85; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.2); }
+}
+
+.section-icon--visible .section-icon__img--base {
+    opacity: 1;
+    transition: opacity 0.8s ease;
+}
+
+.section-icon--pulse .section-icon__img--lit {
+    animation: sectionIconBreathe 1.6s ease-in-out forwards;
+}
+
+.section-icon--pulse .section-icon__img--base {
+    animation: sectionIconBaseDim 1.6s ease-in-out forwards;
+}
+
+@keyframes sectionIconBreathe {
+    0%   { opacity: 0; }
+    20%  { opacity: 0.3; }
+    45%  { opacity: 0.75; }
+    65%  { opacity: 0.55; }
+    100% { opacity: 0; }
+}
+
+@keyframes sectionIconBaseDim {
+    0%   { opacity: 1; }
+    45%  { opacity: 0.4; }
+    65%  { opacity: 0.55; }
+    100% { opacity: 1; }
+}
+
+.section-icon--visible:hover .section-icon__img--lit {
+    opacity: 0.85;
+    animation: none;
+    transition: opacity 0.5s ease;
+}
+
+.section-icon--visible:hover .section-icon__img--base {
+    opacity: 0.25;
+    animation: none;
+    transition: opacity 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .section-icon {
+        animation: none !important;
+    }
+
+    .section-icon__node,
+    .section-icon__img--base,
+    .section-icon__img--lit {
+        animation: none !important;
+        transition: opacity 0.01s !important;
+    }
+}

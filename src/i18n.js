@@ -1,45 +1,46 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 
-/**
- * Synchronicznie wykrywa język przed inicjalizacją i18n.
- * Kolejność: localStorage → navigator.language → 'pl' (fallback).
- */
+const STORAGE_KEY = 'i18nextLng';
+const SUPPORTED_LANGUAGES = ['pl', 'en'];
+
 function detectLang() {
     try {
-        const stored = localStorage.getItem('i18nextLng');
-        if (stored === 'pl' || stored === 'en') return stored;
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (SUPPORTED_LANGUAGES.includes(stored)) return stored;
     } catch {}
     return (navigator.language || 'pl').startsWith('en') ? 'en' : 'pl';
 }
 
+const loadTranslation = (lang) =>
+    import(/* webpackChunkName: "locale-[request]" */ `./locales/${lang}/translation.json`)
+        .then((mod) => mod.default ?? mod);
+
 const initialLang = detectLang();
 
 /**
- * Ładuje dynamicznie (webpack code-split) tylko wykryty język.
- * Drugi język pobierany jest na żądanie przy zmianie w Navbar.
- * Eksportowany Promise pozwala index.js zaczekać przed pierwszym renderem,
- * eliminując migotanie kluczy tłumaczeń.
+ * Ładuje tylko tłumaczenia wykrytego języka; index.js czeka na ten Promise
+ * przed pierwszym renderem, by nie pokazywać kluczy i18n.
  */
-const i18nReady = import(/* webpackChunkName: "locale-[request]" */ `./locales/${initialLang}/translation.json`).then(
-    (mod) =>
-        i18n
-            .use(LanguageDetector)
-            .use(initReactI18next)
-            .init({
-                resources: { [initialLang]: { translation: mod.default ?? mod } },
-                fallbackLng: 'pl',
-                lng: initialLang,
-                supportedLngs: ['pl', 'en'],
-                interpolation: { escapeValue: false },
-                detection: {
-                    order: ['localStorage', 'navigator', 'htmlTag'],
-                    caches: ['localStorage'],
-                },
-                react: { useSuspense: false },
-            })
+export const i18nReady = loadTranslation(initialLang).then((translation) =>
+    i18n
+        .use(initReactI18next)
+        .init({
+            resources: { [initialLang]: { translation } },
+            lng: initialLang,
+            fallbackLng: 'pl',
+            supportedLngs: SUPPORTED_LANGUAGES,
+            interpolation: { escapeValue: false },
+            react: { useSuspense: false },
+        })
 );
 
-export { i18nReady };
-export default i18n;
+export async function changeLanguage(lang) {
+    if (!i18n.hasResourceBundle(lang, 'translation')) {
+        i18n.addResourceBundle(lang, 'translation', await loadTranslation(lang), true, true);
+    }
+    await i18n.changeLanguage(lang);
+    try {
+        localStorage.setItem(STORAGE_KEY, lang);
+    } catch {}
+}

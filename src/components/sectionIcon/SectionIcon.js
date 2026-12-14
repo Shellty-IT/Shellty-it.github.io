@@ -1,15 +1,15 @@
 import React, { memo } from 'react';
 import { useIconPhase } from '../../hooks/useIconPhase';
+import './SectionIcon.css';
 
-// Wspólna animacja zachowuje klasy CSS sekcji i nie renderuje ponownie jej treści.
 const SectionIcon = memo(function SectionIcon({ className, nodes, icon, glow, size = '160' }) {
-    const { iconRef, iconPhase } = useIconPhase(`${className}--pulse`);
+    const { iconRef, iconPhase } = useIconPhase('section-icon--pulse');
 
     return (
-        <div ref={iconRef} className={`${className} ${className}--${iconPhase}`}>
-            <div className={`${className}__nodes`} aria-hidden="true">
+        <div ref={iconRef} className={`section-icon section-icon--${iconPhase} ${className}`}>
+            <div className="section-icon__nodes" aria-hidden="true">
                 {nodes.map(({ id, x, y }) => (
-                    <span key={id} className={`${className}__node`} style={{ left: x, top: y }} />
+                    <span key={id} className="section-icon__node" style={{ left: x, top: y }} />
                 ))}
             </div>
             {[[icon, 'base'], [glow, 'lit']].map(([src, variant]) => (
@@ -18,7 +18,7 @@ const SectionIcon = memo(function SectionIcon({ className, nodes, icon, glow, si
                     src={src}
                     alt=""
                     aria-hidden="true"
-                    className={`${className}__img ${className}__img--${variant}`}
+                    className={`section-icon__img section-icon__img--${variant}`}
                     draggable="false"
                     width={size}
                     height={size}

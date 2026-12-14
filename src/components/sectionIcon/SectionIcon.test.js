@@ -34,31 +34,31 @@ afterEach(() => {
 test('preserves the reveal sequence, first pulse and recurring pulse timing', () => {
     const { container } = render(<SectionIcon {...props} />);
     const icon = container.firstChild;
-    expect(icon).toHaveClass('exp-icon--hidden');
+    expect(icon).toHaveClass('section-icon--hidden');
     enterViewport();
-    expect(icon).toHaveClass('exp-icon--nodes');
+    expect(icon).toHaveClass('section-icon--nodes');
     advance(999);
-    expect(icon).toHaveClass('exp-icon--nodes');
+    expect(icon).toHaveClass('section-icon--nodes');
     advance(1);
-    expect(icon).toHaveClass('exp-icon--forming');
+    expect(icon).toHaveClass('section-icon--forming');
     advance(1199);
-    expect(icon).toHaveClass('exp-icon--forming');
+    expect(icon).toHaveClass('section-icon--forming');
     advance(1);
-    expect(icon).toHaveClass('exp-icon--visible');
+    expect(icon).toHaveClass('section-icon--visible');
     advance(599);
-    expect(icon).not.toHaveClass('exp-icon--pulse');
+    expect(icon).not.toHaveClass('section-icon--pulse');
     advance(1);
-    expect(icon).toHaveClass('exp-icon--pulse');
+    expect(icon).toHaveClass('section-icon--pulse');
     advance(1600);
-    expect(icon).not.toHaveClass('exp-icon--pulse');
+    expect(icon).not.toHaveClass('section-icon--pulse');
     advance(7799);
-    expect(icon).not.toHaveClass('exp-icon--pulse');
+    expect(icon).not.toHaveClass('section-icon--pulse');
     advance(1);
-    expect(icon).toHaveClass('exp-icon--pulse');
+    expect(icon).toHaveClass('section-icon--pulse');
     advance(1600);
-    expect(icon).not.toHaveClass('exp-icon--pulse');
+    expect(icon).not.toHaveClass('section-icon--pulse');
     advance(5400);
-    expect(icon).toHaveClass('exp-icon--pulse');
+    expect(icon).toHaveClass('section-icon--pulse');
 });
 
 test('keeps animation updates inside the icon and preserves its images and node positions', () => {
@@ -79,11 +79,11 @@ test('keeps animation updates inside the icon and preserves its images and node 
         expect(img).toHaveAttribute('aria-hidden', 'true');
         expect(img).toHaveAttribute('draggable', 'false');
     }
-    expect(container.querySelector('.exp-icon__node')).toHaveStyle({ left: '20%', top: '10%' });
+    expect(container.querySelector('.section-icon__node')).toHaveStyle({ left: '20%', top: '10%' });
     const count = observers.length;
     rerender(<Section />);
     expect(observers).toHaveLength(count);
-    expect(container.firstChild).toHaveClass('exp-icon--visible');
+    expect(container.firstChild).toHaveClass('section-icon--visible');
 });
 
 test.each([0, 1000, 2200, 2800, 12200])('unmount at %i ms clears animation work', elapsed => {

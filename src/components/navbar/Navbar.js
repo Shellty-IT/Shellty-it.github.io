@@ -1,9 +1,9 @@
-// src/components/navbar/Navbar.js
-import React, { useEffect, useCallback, useMemo, useState } from 'react';
+import React, { useEffect, useCallback, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './Navbar.css';
 import GlowIcon from '../glowIcon/GlowIcon';
+import { changeLanguage } from '../../i18n';
 
 import homeIcon from '../../assets/icons/home/home.webp';
 import homeGlow from '../../assets/icons/home/home_glow.webp';
@@ -26,6 +26,16 @@ const LanguageSwitcher = ({ className, language, onChange }) => (
 
 const SHIMMER_TONES = ['accent', 'peak'];
 
+const NAV_ITEMS = [
+    { to: '/',            labelKey: 'nav.home',       num: '01', end: true  },
+    { to: '/about/',      labelKey: 'nav.about',      num: '02', end: false },
+    { to: '/services/',   labelKey: 'nav.services',   num: '03', end: false },
+    { to: '/experience/', labelKey: 'nav.experience', num: '04', end: false },
+    { to: '/skills/',     labelKey: 'nav.skills',     num: '05', end: false },
+    { to: '/portfolio/',  labelKey: 'nav.portfolio',  num: '06', end: false },
+    { to: '/contact/',    labelKey: 'nav.contact',    num: '07', end: false, accent: true },
+];
+
 const ShimmerLabel = ({ text }) => (
     <span className="nav__label nav__shimmer">
         {text}
@@ -44,38 +54,11 @@ const Navbar = () => {
     const location = useLocation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    const navItems = useMemo(() => ([
-        { to: '/',           labelKey: 'nav.home',       num: '01', end: true  },
-        { to: '/about/',      labelKey: 'nav.about',      num: '02', end: false },
-        { to: '/services/',   labelKey: 'nav.services',   num: '03', end: false },
-        { to: '/experience/', labelKey: 'nav.experience', num: '04', end: false },
-        { to: '/skills/',     labelKey: 'nav.skills',     num: '05', end: false },
-        { to: '/portfolio/',  labelKey: 'nav.portfolio',  num: '06', end: false },
-        { to: '/contact/',    labelKey: 'nav.contact',    num: '07', end: false, accent: true },
-    ]), []);
-
     const handleLangChange = (newLang) => {
         if (i18n.language === newLang) return;
-
-        if (i18n.hasResourceBundle(newLang, 'translation')) {
-            void i18n.changeLanguage(newLang);
-            return;
-        }
-
-        import(/* webpackChunkName: "locale-[request]" */ `../../locales/${newLang}/translation.json`)
-            .then((mod) => {
-                i18n.addResourceBundle(
-                    newLang,
-                    'translation',
-                    mod.default ?? mod,
-                    true,
-                    true
-                );
-                void i18n.changeLanguage(newLang);
-            })
-            .catch((error) => {
-                console.error('Nie udało się załadować tłumaczeń:', error);
-            });
+        changeLanguage(newLang).catch((error) => {
+            console.error('Nie udało się załadować tłumaczeń:', error);
+        });
     };
 
     const toggleMenu = () => setIsMenuOpen((prev) => !prev);
@@ -123,7 +106,7 @@ const Navbar = () => {
                     role="navigation"
                     aria-label="Nawigacja główna"
                 >
-                    {navItems.map((item) => (
+                    {NAV_ITEMS.map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}

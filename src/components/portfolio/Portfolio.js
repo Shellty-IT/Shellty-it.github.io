@@ -4,7 +4,6 @@ import './styles/Portfolio.css';
 import './styles/PortfolioIcon.css';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
-import './styles/Skeleton.css';
 import './styles/TestAccount.css';
 import { useTranslation, Trans } from 'react-i18next';
 import { getProjects } from './projects';

@@ -1,7 +1,3 @@
-/* src/components/skills/Skills.css */
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /* ─── Layout sekcji ─── */
 .skills {
     position: relative;
@@ -41,148 +37,13 @@
 
 /* ─── Ikona sekcji ─── */
 .sk-icon-wrap {
-    position: relative;
     width: 250px;
     height: 250px;
     margin-bottom: -10px;
-    cursor: pointer;
-    will-change: transform;
-    animation: iconFloat 4.5s ease-in-out infinite;
 }
 
-.sk-icon-wrap__nodes {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.sk-icon-wrap__node {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    opacity: 0;
-    will-change: opacity, transform;
-}
-
-.sk-icon-wrap__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    will-change: opacity;
+.sk-icon-wrap .section-icon__img {
     filter: drop-shadow(0 0 22px rgba(12, 192, 255, 0.35));
-}
-
-.sk-icon-wrap__img--base {
-    opacity: 0;
-    transition: opacity 1s ease;
-    z-index: 2;
-}
-
-.sk-icon-wrap__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    z-index: 3;
-}
-
-/* Fazy ikony */
-.sk-icon-wrap--hidden .sk-icon-wrap__node,
-.sk-icon-wrap--hidden .sk-icon-wrap__img--base,
-.sk-icon-wrap--hidden .sk-icon-wrap__img--lit {
-    opacity: 0;
-}
-
-.sk-icon-wrap--nodes .sk-icon-wrap__node {
-    animation: skNodeActivate 0.6s ease-out forwards;
-}
-
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(1) { animation-delay: 0s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(2) { animation-delay: 0.07s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(3) { animation-delay: 0.14s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(4) { animation-delay: 0.21s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(5) { animation-delay: 0.28s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(6) { animation-delay: 0.35s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(7) { animation-delay: 0.42s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(8) { animation-delay: 0.49s; }
-.sk-icon-wrap--nodes .sk-icon-wrap__node:nth-child(9) { animation-delay: 0.56s; }
-
-@keyframes skNodeActivate {
-    0%   { opacity: 0; transform: scale(0.2); }
-    40%  { opacity: 1; transform: scale(1.4); }
-    70%  { opacity: 0.7; transform: scale(0.9); }
-    100% { opacity: 0.85; transform: scale(1); }
-}
-
-.sk-icon-wrap--forming .sk-icon-wrap__node {
-    animation: skNodeActivate 0.6s ease-out forwards;
-}
-
-.sk-icon-wrap--forming .sk-icon-wrap__img--base {
-    opacity: 0.5;
-    transition: opacity 1.2s ease;
-}
-
-.sk-icon-wrap--visible .sk-icon-wrap__node {
-    animation: skNodeFade 0.8s ease-out forwards;
-}
-
-@keyframes skNodeFade {
-    0%   { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.2); }
-}
-
-.sk-icon-wrap--visible .sk-icon-wrap__img--base {
-    opacity: 1;
-    transition: opacity 0.8s ease;
-}
-
-.sk-icon-wrap--visible .sk-icon-wrap__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-}
-
-.sk-icon-wrap--pulse .sk-icon-wrap__img--lit {
-    animation: skBreathe 1.6s ease-in-out forwards;
-}
-
-.sk-icon-wrap--pulse .sk-icon-wrap__img--base {
-    animation: skBaseDim 1.6s ease-in-out forwards;
-}
-
-@keyframes skBreathe {
-    0%   { opacity: 0; }
-    20%  { opacity: 0.3; }
-    45%  { opacity: 0.75; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 0; }
-}
-
-@keyframes skBaseDim {
-    0%   { opacity: 1; }
-    45%  { opacity: 0.4; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 1; }
-}
-
-.sk-icon-wrap--visible:hover .sk-icon-wrap__img--lit {
-    opacity: 0.85;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-.sk-icon-wrap--visible:hover .sk-icon-wrap__img--base {
-    opacity: 0.25;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-@keyframes iconFloat {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
 }
 
 /* ─── Grupy ─── */
@@ -498,21 +359,6 @@
 
 /* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
-    .sk-icon-wrap {
-        animation: none !important;
-    }
-
-    .sk-icon-wrap__node,
-    .sk-icon-wrap__img--base,
-    .sk-icon-wrap__img--lit {
-        animation: none !important;
-        transition: opacity 0.01s !important;
-    }
-
-    .sk-icon-wrap--visible .sk-icon-wrap__img--base { opacity: 1; }
-    .sk-icon-wrap--visible:hover .sk-icon-wrap__img--lit { opacity: 0.85; }
-    .sk-icon-wrap--visible:hover .sk-icon-wrap__img--base { opacity: 0.25; }
-
     .sk-tag::after {
         animation: none !important;
     }

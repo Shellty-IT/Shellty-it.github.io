@@ -1,4 +1,3 @@
-// src/components/contact/PrivacyPolicyModal.js
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";

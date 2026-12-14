@@ -1,4 +1,3 @@
-// src/components/sectionTitle/SectionTitle.js
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./SectionTitle.css";
 

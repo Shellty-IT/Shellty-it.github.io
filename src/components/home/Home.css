@@ -449,36 +449,6 @@
     letter-spacing: .06em;
 }
 
-.scroll-hint {
-    position: absolute;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    padding: 10px 16px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: background-color 0.2s ease;
-}
-
-.scroll-hint:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.scroll-hint svg {
-    transition: transform 0.3s ease;
-}
-
-.scroll-hint:hover svg {
-    transform: translateY(3px);
-}
-
 @media (max-width: 980px) {
     .home {
         padding: 16px 24px 0;
@@ -644,7 +614,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .visual-card,
-    .scroll-hint svg,
     .hero-logo img,
     .visual-logo-text,
     .hero__services-link,

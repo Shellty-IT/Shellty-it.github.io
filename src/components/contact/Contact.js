@@ -1,4 +1,3 @@
-// src/components/contact/Contact.js
 import React, { useState, useRef } from "react";
 import PrivacyPolicyModal from "./PrivacyPolicyModal";
 import "./Contact.css";

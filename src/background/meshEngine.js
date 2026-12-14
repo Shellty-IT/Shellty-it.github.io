@@ -603,14 +603,6 @@ class MeshEngine {
             n.vx *= k; n.vy *= k;
         }
     }
-
-    dispose() {
-        this.pause();
-        this.nodes = []; this.pulses = []; this.comets = [];
-        this.faller = null; this.respawns = [];
-        this.tiers = [[], [], []];
-        this.cells = []; this.candidates = []; this._spawn = [];
-    }
 }
 
 export function createMeshHost(reply) {
@@ -662,7 +654,7 @@ export function createMeshHost(reply) {
                 break;
             case 'dispose':
                 clearInterval(settleTimer);
-                engine.dispose();
+                engine.pause();
                 break;
             default:
         }

@@ -1,4 +1,3 @@
-// src/components/video/VideoModal.js
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';

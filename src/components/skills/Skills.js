@@ -1,4 +1,3 @@
-// src/components/skills/Skills.js
 import React, { useState, memo } from "react";
 import "./Skills.css";
 import {

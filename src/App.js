@@ -17,7 +17,7 @@ const Portfolio   = lazy(() => import(/* webpackPrefetch: true */ "./components/
 const ProjectPage = lazy(() => import("./components/portfolio/ProjectPage"));
 const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
-const CustomCursor = lazy(() => import("./components/customCursor"));
+const CustomCursor = lazy(() => import("./components/customCursor/CustomCursor"));
 
 const LEAD_FUNNEL_ENABLED = Boolean(process.env.REACT_APP_LEAD_API_URL);
 

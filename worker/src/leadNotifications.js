@@ -12,7 +12,7 @@ const priorities = { hot: "pilne", warm: "standardowe", cold: "na później" };
 const contactFields = pl.qualifier.contact.fields;
 const extraLabels = { siteUrl: "Adres strony", callTime: contactFields.callTime, description: contactFields.description, message: contactFields.message };
 
-export function formatLeadNotification(lead) {
+function formatLeadNotification(lead) {
   const source = sources[lead.source];
   const answers = Object.entries(JSON.parse(lead.answers)).map(([key, value]) => {
     const step = Object.hasOwn(pl.qualifier.steps, key) ? pl.qualifier.steps[key] : undefined;

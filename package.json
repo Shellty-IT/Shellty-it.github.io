@@ -3,20 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^13.5.0",
     "i18next": "^25.5.2",
-    "i18next-browser-languagedetector": "^8.2.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-i18next": "^15.7.3",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.7.1",
     "react-router-hash-link": "^2.4.3",
-    "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.4"
+    "react-scripts": "5.0.1"
   },
   "scripts": {
     "start": "cross-env NODE_NO_WARNINGS=1 react-scripts start",
@@ -26,8 +20,7 @@
     "build:gh": "npm run build",
     "predeploy": "npm run build:gh",
     "deploy": "gh-pages -d build --no-history",
-    "build:netlify": "npm run build",
-    "analyze": "source-map-explorer \"build/static/js/*.js\""
+    "build:netlify": "npm run build"
   },
   "eslintConfig": {
     "extends": [
@@ -48,10 +41,13 @@
     ]
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^13.5.0",
     "cross-env": "^7.0.3",
     "gh-pages": "^6.3.0",
-    "sharp": "^0.34.5",
-    "source-map-explorer": "^2.5.3"
+    "sharp": "^0.34.5"
   },
   "overrides": {
     "typescript": "~4.9.5"

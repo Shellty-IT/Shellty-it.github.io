@@ -1,7 +1,3 @@
-/* src/components/about/About.css */
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /* ─── Layout sekcji ─── */
 .about {
     position: relative;
@@ -39,146 +35,9 @@
 
 /* Ikona sekcji – floating */
 .dna {
-    position: relative;
     width: 240px;
     height: 240px;
     margin-bottom: -10px;
-    cursor: pointer;
-    will-change: transform;
-    animation: iconFloat 4.5s ease-in-out infinite;
-}
-
-@keyframes iconFloat {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
-}
-
-.dna__stars {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.dna__star {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    opacity: 0;
-    will-change: opacity, transform;
-}
-
-.dna__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    will-change: opacity;
-    filter: drop-shadow(0 0 20px rgba(12, 192, 255, 0.4));
-}
-
-.dna__img--base {
-    opacity: 0;
-    transition: opacity 1s ease;
-    z-index: 2;
-}
-
-.dna__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    z-index: 3;
-}
-
-/* Stany animacji DNA */
-.dna--hidden .dna__star,
-.dna--hidden .dna__img--base,
-.dna--hidden .dna__img--lit {
-    opacity: 0;
-}
-
-.dna--stars .dna__star {
-    animation: starAppear 0.7s ease-out forwards;
-}
-
-.dna--stars .dna__star:nth-child(1) { animation-delay: 0s; }
-.dna--stars .dna__star:nth-child(2) { animation-delay: 0.08s; }
-.dna--stars .dna__star:nth-child(3) { animation-delay: 0.16s; }
-.dna--stars .dna__star:nth-child(4) { animation-delay: 0.24s; }
-.dna--stars .dna__star:nth-child(5) { animation-delay: 0.32s; }
-.dna--stars .dna__star:nth-child(6) { animation-delay: 0.40s; }
-.dna--stars .dna__star:nth-child(7) { animation-delay: 0.48s; }
-.dna--stars .dna__star:nth-child(8) { animation-delay: 0.56s; }
-
-@keyframes starAppear {
-    0%   { opacity: 0; transform: scale(0.4); }
-    50%  { opacity: 1; transform: scale(1.3); }
-    100% { opacity: 0.8; transform: scale(1); }
-}
-
-.dna--forming .dna__star {
-    animation: starAppear 0.7s ease-out forwards;
-}
-
-.dna--forming .dna__img--base {
-    opacity: 0.5;
-    transition: opacity 1.2s ease;
-}
-
-.dna--visible .dna__star {
-    animation: starFade 0.8s ease-out forwards;
-}
-
-@keyframes starFade {
-    0%   { opacity: 0.8; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.3); }
-}
-
-.dna--visible .dna__img--base {
-    opacity: 1;
-    transition: opacity 0.8s ease;
-}
-
-.dna--visible .dna__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-}
-
-.dna--pulse .dna__img--lit {
-    animation: dnaBreathe 1.6s ease-in-out forwards;
-}
-
-.dna--pulse .dna__img--base {
-    animation: dnaBaseDim 1.6s ease-in-out forwards;
-}
-
-@keyframes dnaBreathe {
-    0%   { opacity: 0; }
-    20%  { opacity: 0.35; }
-    45%  { opacity: 0.8; }
-    65%  { opacity: 0.6; }
-    100% { opacity: 0; }
-}
-
-@keyframes dnaBaseDim {
-    0%   { opacity: 1; }
-    45%  { opacity: 0.35; }
-    65%  { opacity: 0.5; }
-    100% { opacity: 1; }
-}
-
-.dna--visible:hover .dna__img--lit {
-    opacity: 0.85;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-.dna--visible:hover .dna__img--base {
-    opacity: 0.25;
-    animation: none;
-    transition: opacity 0.5s ease;
 }
 
 /* Tytuł sekcji: patrz components/sectionTitle/SectionTitle.css */
@@ -711,7 +570,6 @@ html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-
 }
 
 /* ─── Ukryte elementy ─── */
-.about__blob { display: none; }
 
 #about { scroll-margin-top: 80px; }
 
@@ -756,21 +614,6 @@ html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-
 
 /* ─── Reduced motion ─── */
 @media (prefers-reduced-motion: reduce) {
-    .dna {
-        animation: none !important;
-    }
-
-    .dna__star,
-    .dna__img--base,
-    .dna__img--lit {
-        animation: none !important;
-        transition: opacity 0.01s !important;
-    }
-
-    .dna--visible .dna__img--base  { opacity: 1; }
-    .dna--visible:hover .dna__img--lit  { opacity: 0.85; }
-    .dna--visible:hover .dna__img--base { opacity: 0.25; }
-
     .trait-item { transition: none !important; }
     .trait-item__tooltip { transition: none !important; }
 }

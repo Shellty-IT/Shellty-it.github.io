@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { trackEvent } from '../../leads/funnelEvents';
 import { updateLeadSession } from '../../leads/leadSession';
-import LeadQualifier from '../leadQualifier';
+import LeadQualifier from '../leadQualifier/LeadQualifier';
 import LeadChat from '../leadChat/LeadChat';
 
 export default function LeadFunnel() {

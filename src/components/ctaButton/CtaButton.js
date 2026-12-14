@@ -1,4 +1,3 @@
-// src/components/ctaButton/CtaButton.js
 import React from "react";
 import { HashLink } from "react-router-hash-link";
 import "./CtaButton.css";

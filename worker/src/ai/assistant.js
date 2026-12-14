@@ -43,7 +43,7 @@ export function normalizeReplyText(text) {
     return normalized;
 }
 
-export class ProviderError extends Error {
+class ProviderError extends Error {
     constructor(kind, detail) {
         super(`${kind}${detail ? `: ${detail}` : ''}`);
         this.kind = kind;

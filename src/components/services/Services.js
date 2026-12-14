@@ -1,4 +1,3 @@
-// src/components/services/Services.js
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIconPhase } from '../../hooks/useIconPhase';
 import { HashLink } from 'react-router-hash-link';
@@ -198,7 +197,7 @@ const Services = () => {
                             className={`svc-icon-wrap svc-icon-wrap--${iconPhase}${iconKicked ? ' svc-icon-wrap--kick' : ''}`}
                             role="button"
                             tabIndex={0}
-                            aria-label="Zakreć ikoną usług"
+                            aria-label="Zakręć ikoną usług"
                             onPointerDown={handleIconKick}
                             onKeyDown={handleIconKickKeyDown}
                         >

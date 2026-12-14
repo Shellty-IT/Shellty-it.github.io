@@ -1,14 +1,6 @@
-/* src/components/contact/Contact.css */
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /* ─── Layout sekcji ─── */
 .contact-section {
     --section-padding-top: 60px;
-    --ct-icon-margin-bottom: -40px;
-    --ct-icon-margin-bottom-mobile-800: -40x;
-    --ct-icon-margin-bottom-mobile-640: -30px;
-    --ct-icon-margin-bottom-mobile-380: -25px;
     min-height: 60vh;
     display: flex;
     flex-direction: column;
@@ -42,157 +34,13 @@
 
 /* ─── Ikona ─── */
 .ct-icon {
-    position: relative;
     width: 230px;
     height: 230px;
-    margin-bottom: var(--ct-icon-margin-bottom);
-    cursor: pointer;
-    will-change: transform;
-    animation: iconFloat 4.5s ease-in-out infinite;
+    margin-bottom: -40px;
 }
 
-.ct-icon__nodes {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.ct-icon__node {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    opacity: 0;
-    will-change: opacity, transform;
-}
-
-.ct-icon__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    will-change: opacity;
+.ct-icon .section-icon__img {
     filter: drop-shadow(0 0 22px rgba(12, 192, 255, 0.45));
-}
-
-.ct-icon__img--base {
-    opacity: 0;
-    transition: opacity 1s ease;
-    z-index: 2;
-}
-
-.ct-icon__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    z-index: 3;
-}
-
-/* Fazy ikony */
-.ct-icon--hidden .ct-icon__node,
-.ct-icon--hidden .ct-icon__img--base,
-.ct-icon--hidden .ct-icon__img--lit {
-    opacity: 0;
-}
-
-.ct-icon--nodes .ct-icon__node {
-    animation: ctNodeActivate 0.6s ease-out forwards;
-}
-
-.ct-icon--nodes .ct-icon__node:nth-child(1) { animation-delay: 0s; }
-.ct-icon--nodes .ct-icon__node:nth-child(2) { animation-delay: 0.08s; }
-.ct-icon--nodes .ct-icon__node:nth-child(3) { animation-delay: 0.16s; }
-.ct-icon--nodes .ct-icon__node:nth-child(4) { animation-delay: 0.24s; }
-.ct-icon--nodes .ct-icon__node:nth-child(5) { animation-delay: 0.32s; }
-.ct-icon--nodes .ct-icon__node:nth-child(6) { animation-delay: 0.40s; }
-.ct-icon--nodes .ct-icon__node:nth-child(7) { animation-delay: 0.48s; }
-.ct-icon--nodes .ct-icon__node:nth-child(8) { animation-delay: 0.56s; }
-
-@keyframes ctNodeActivate {
-    0%   { opacity: 0; transform: scale(0.2); }
-    40%  { opacity: 1; transform: scale(1.4); }
-    70%  { opacity: 0.7; transform: scale(0.9); }
-    100% { opacity: 0.85; transform: scale(1); }
-}
-
-.ct-icon--forming .ct-icon__node {
-    animation: ctNodeActivate 0.6s ease-out forwards;
-}
-
-.ct-icon--forming .ct-icon__img--base {
-    opacity: 0.5;
-    transition: opacity 1.2s ease;
-}
-
-.ct-icon--visible .ct-icon__node {
-    animation: ctNodeFade 0.8s ease-out forwards;
-}
-
-@keyframes ctNodeFade {
-    0%   { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.2); }
-}
-
-.ct-icon--visible .ct-icon__img--base {
-    opacity: 1;
-    transition: opacity 0.8s ease;
-}
-
-.ct-icon--visible .ct-icon__img--lit {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-}
-
-.ct-icon--pulse .ct-icon__img--lit {
-    animation: ctBreathe 1.6s ease-in-out forwards;
-}
-
-.ct-icon--pulse .ct-icon__img--base {
-    animation: ctBaseDim 1.6s ease-in-out forwards;
-}
-
-@keyframes ctBreathe {
-    0%   { opacity: 0; }
-    20%  { opacity: 0.3; }
-    45%  { opacity: 0.75; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 0; }
-}
-
-@keyframes ctBaseDim {
-    0%   { opacity: 1; }
-    45%  { opacity: 0.4; }
-    65%  { opacity: 0.55; }
-    100% { opacity: 1; }
-}
-
-.ct-icon--visible:hover .ct-icon__img--lit {
-    opacity: 0.85;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-.ct-icon--visible:hover .ct-icon__img--base {
-    opacity: 0.25;
-    animation: none;
-    transition: opacity 0.5s ease;
-}
-
-@keyframes iconFloat {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-8px); }
-}
-
-/* ─── Intro ─── */
-.contact-intro {
-    max-width: 620px;
-    margin: 0 auto 28px;
-    text-align: center;
-    font-size: 15px;
-    color: #94a3b8;
-    line-height: 1.7;
 }
 
 /* ─── Grid: formularz + sidebar ─── */
@@ -583,10 +431,6 @@
 }
 
 /* ─── Divider ─── */
-.or-divider {
-    display: none;
-}
-
 #contact {
     scroll-margin-top: 80px;
 }
@@ -601,25 +445,23 @@
 @media (max-width: 800px) {
     .contact-section {
         --section-padding-top: 40px;
-        --ct-icon-margin-bottom: var(--ct-icon-margin-bottom-mobile-800);
     }
 
     .ct-icon {
         width: 180px;
         height: 180px;
     }
-
 }
 
 @media (max-width: 640px) {
     .contact-section {
         --section-padding-top: 20px;
-        --ct-icon-margin-bottom: var(--ct-icon-margin-bottom-mobile-640);
     }
 
     .ct-icon {
         width: 150px;
         height: 150px;
+        margin-bottom: -30px;
     }
 
     .contact-card {
@@ -640,28 +482,11 @@
 @media (max-width: 380px) {
     .contact-section {
         --section-padding-top: 10px;
-        --ct-icon-margin-bottom: var(--ct-icon-margin-bottom-mobile-380);
     }
 
     .ct-icon {
         width: 90px;
         height: 90px;
+        margin-bottom: -25px;
     }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ct-icon {
-        animation: none !important;
-    }
-
-    .ct-icon__node,
-    .ct-icon__img--base,
-    .ct-icon__img--lit {
-        animation: none !important;
-        transition: opacity 0.01s !important;
-    }
-
-    .ct-icon--visible .ct-icon__img--base { opacity: 1; }
-    .ct-icon--visible:hover .ct-icon__img--lit { opacity: 0.85; }
-    .ct-icon--visible:hover .ct-icon__img--base { opacity: 0.25; }
 }

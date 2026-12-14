@@ -1,103 +1,64 @@
 import { useState, useEffect, useRef } from 'react';
 
+const NEXT_PHASE = {
+    nodes: { phase: 'forming', delay: 1000 },
+    forming: { phase: 'visible', delay: 1200 },
+};
+const FIRST_PULSE_DELAY = 600;
+const RECURRING_PULSE_START = 3000;
+const PULSE_DURATION = 1600;
+const pulseInterval = () => 6000 + Math.random() * 2000;
+
 /**
- * Custom hook zarządzający animacją faz ikony nagłówka.
- *
- * Sekwencja faz:
- *   hidden → (IntersectionObserver) → nodes → (1000 ms) → forming → (1200 ms) → visible
- *
- * Po przejściu do "visible" ikona automatycznie pulsuje co ~7–9 s.
- *
- * Zastępuje ~80 linii identycznego kodu copy-paste obecnego w:
- *   About, Experience, Skills, Portfolio, Contact.
- *
- * @param {string} pulseClass  - klasa CSS dodawana podczas pulsu (np. "exp-icon--pulse")
- * @returns {{ iconRef: React.RefObject, iconPhase: string }}
+ * Fazy ikony nagłówka: hidden → (wejście w viewport) → nodes → forming → visible.
+ * Po pojawieniu się ikona pulsuje klasą `pulseClass` co ~6–8 s.
  */
 export function useIconPhase(pulseClass) {
     const [iconPhase, setIconPhase] = useState('hidden');
     const iconRef = useRef(null);
-    const pulseTimer = useRef(null);
-    const pulseCleanupTimer = useRef(null);
 
-    // Krok 1: obserwuj widoczność → uruchom sekwencję
     useEffect(() => {
-        const el = iconRef.current;
-        if (!el) return;
-
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting && iconPhase === 'hidden') {
-                    setIconPhase('nodes');
-                }
-            },
-            { threshold: 0.25 }
-        );
-
-        observer.observe(el);
+        if (iconPhase !== 'hidden') return;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) setIconPhase('nodes');
+        }, { threshold: 0.25 });
+        observer.observe(iconRef.current);
         return () => observer.disconnect();
     }, [iconPhase]);
 
-    // Krok 2: nodes → forming
     useEffect(() => {
-        if (iconPhase !== 'nodes') return;
-        const id = setTimeout(() => setIconPhase('forming'), 1000);
+        const next = NEXT_PHASE[iconPhase];
+        if (!next) return;
+        const id = setTimeout(() => setIconPhase(next.phase), next.delay);
         return () => clearTimeout(id);
     }, [iconPhase]);
 
-    // Krok 3: forming → visible
-    useEffect(() => {
-        if (iconPhase !== 'forming') return;
-        const id = setTimeout(() => setIconPhase('visible'), 1200);
-        return () => clearTimeout(id);
-    }, [iconPhase]);
-
-    // Krok 4: pierwszy puls po pojawieniu się
     useEffect(() => {
         if (iconPhase !== 'visible') return;
-
-        const id = setTimeout(() => {
-            iconRef.current?.classList.add(pulseClass);
-            pulseCleanupTimer.current = setTimeout(() => {
-                iconRef.current?.classList.remove(pulseClass);
-                pulseCleanupTimer.current = null;
-            }, 1600);
-        }, 600);
-
-        return () => {
-            clearTimeout(id);
-            if (pulseCleanupTimer.current) {
-                clearTimeout(pulseCleanupTimer.current);
-                pulseCleanupTimer.current = null;
-            }
-        };
-    }, [iconPhase, pulseClass]);
-
-    // Krok 5: cykliczny puls co ~7–9 s
-    useEffect(() => {
-        if (iconPhase !== 'visible') return;
-
-        const schedule = () => {
-            const delay = 6000 + Math.random() * 2000;
-            pulseTimer.current = setTimeout(() => {
-                iconRef.current?.classList.add(pulseClass);
-                pulseCleanupTimer.current = setTimeout(() => {
-                    iconRef.current?.classList.remove(pulseClass);
-                    pulseCleanupTimer.current = null;
-                }, 1600);
-                schedule();
+        const el = iconRef.current;
+        const timers = new Set();
+        const later = (callback, delay) => {
+            const id = setTimeout(() => {
+                timers.delete(id);
+                callback();
             }, delay);
+            timers.add(id);
         };
+        const pulse = () => {
+            el.classList.add(pulseClass);
+            later(() => el.classList.remove(pulseClass), PULSE_DURATION);
+        };
+        const schedule = (delay) => later(() => {
+            pulse();
+            schedule(pulseInterval());
+        }, delay);
 
-        const initial = setTimeout(schedule, 3000);
+        later(pulse, FIRST_PULSE_DELAY);
+        schedule(RECURRING_PULSE_START + pulseInterval());
 
         return () => {
-            clearTimeout(initial);
-            clearTimeout(pulseTimer.current);
-            if (pulseCleanupTimer.current) {
-                clearTimeout(pulseCleanupTimer.current);
-                pulseCleanupTimer.current = null;
-            }
+            timers.forEach(clearTimeout);
+            el.classList.remove(pulseClass);
         };
     }, [iconPhase, pulseClass]);
 
