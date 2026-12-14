@@ -90,6 +90,20 @@
     will-change: filter, transform, opacity;
 }
 
+.project-image > img,
+.project-light-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.project-light-overlay {
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
 [data-phase="loading"] .project-img-placeholder {
     opacity: 1;
     pointer-events: auto;

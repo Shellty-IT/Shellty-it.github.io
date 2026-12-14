@@ -46,7 +46,7 @@ const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => (
     </ProjectReveal>
 ));
 
-const VideoWithPoster = ({ src, poster, onReady, onError }) => {
+const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
     const videoRef = React.useRef(null);
 
     useEffect(() => {
@@ -75,17 +75,18 @@ const VideoWithPoster = ({ src, poster, onReady, onError }) => {
     }, [src, onError]);
 
     useEffect(() => {
+        if (overlay) return undefined;
         const image = new Image();
         image.onload = onReady;
         image.src = poster;
         return () => { image.onload = null; };
-    }, [poster, onReady]);
+    }, [poster, overlay, onReady]);
 
-    return (
+    const video = (
         <video
             ref={videoRef}
-            className="project-image"
-            poster={poster}
+            className={overlay ? 'project-light-overlay' : 'project-image'}
+            poster={overlay ? undefined : poster}
             preload="none"
             muted
             loop
@@ -94,11 +95,20 @@ const VideoWithPoster = ({ src, poster, onReady, onError }) => {
             onError={onError}
         />
     );
+
+    if (!overlay) return video;
+
+    return (
+        <div className="project-image">
+            <img src={poster} alt={alt} onLoad={onReady} />
+            {video}
+        </div>
+    );
 };
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
-const ProjectVideoCover = ({ src, poster, alt, loading }) => {
+const ProjectVideoCover = ({ src, poster, overlay, alt, loading }) => {
     const [reducedMotion, setReducedMotion] = useState(
         () => window.matchMedia?.(reducedMotionQuery).matches ?? false
     );
@@ -116,16 +126,35 @@ const ProjectVideoCover = ({ src, poster, alt, loading }) => {
 
     return (
         <ProjectReveal>
-            {(reveal) => <VideoWithPoster src={src} poster={poster} onReady={reveal} onError={handleError} />}
+            {(reveal) => (
+                <VideoWithPoster
+                    src={src}
+                    poster={poster}
+                    overlay={overlay}
+                    alt={alt}
+                    onReady={reveal}
+                    onError={handleError}
+                />
+            )}
         </ProjectReveal>
     );
 };
 
-export const ProjectCover = ({ project, alt, loading }) => (
-    project.coverVideo
-        ? <ProjectVideoCover key={project.coverVideo} src={project.coverVideo} poster={project.image} alt={alt} loading={loading} />
-        : <ProjectImage src={project.image} alt={alt} loading={loading} />
-);
+export const ProjectCover = ({ project, alt, loading }) => {
+    const src = project.lightOverlay || project.coverVideo;
+    if (!src) return <ProjectImage src={project.image} alt={alt} loading={loading} />;
+
+    return (
+        <ProjectVideoCover
+            key={src}
+            src={src}
+            poster={project.image}
+            overlay={Boolean(project.lightOverlay)}
+            alt={alt}
+            loading={loading}
+        />
+    );
+};
 
 const CopyButton = memo(({ text, label }) => {
     const [copied, setCopied] = useState(false);

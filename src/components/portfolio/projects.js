@@ -27,6 +27,7 @@ import tomiFornoPosterEn from '../../assets/thumbnails/tomi-forno-cover-en.webp'
 import tomiFornoCoverVideoEn from '../../assets/thumbnails/tomi-forno-cover-en.mp4';
 import promptCoachThumbnail from '../../assets/thumbnails/coach.webp';
 import promptCoachThumbnailAng from '../../assets/thumbnails/coach_ang.webp';
+import promptCoachLight from '../../assets/thumbnails/prompt-coach-light.mp4';
 import lingoThumbnail from '../../assets/thumbnails/lingo.webp';
 import lingoThumbnailAng from '../../assets/thumbnails/lingo_ang.webp';
 import meenotlyThumbnail from '../../assets/thumbnails/meenotly.webp';
@@ -65,6 +66,7 @@ const PROJECTS = [
         categories: ['web', 'ai'],
         image: promptCoachThumbnail,
         imageEn: promptCoachThumbnailAng,
+        lightOverlay: promptCoachLight,
         demoLink: 'https://prompt-coach.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
