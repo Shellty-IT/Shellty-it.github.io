@@ -47,6 +47,33 @@ const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => (
 ));
 
 const VideoWithPoster = ({ src, poster, onReady, onError }) => {
+    const videoRef = React.useRef(null);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        const play = () => {
+            if (!video.hasAttribute('src')) video.src = src;
+            video.play().catch((error) => {
+                if (error.name !== 'AbortError') onError();
+            });
+        };
+
+        if (typeof IntersectionObserver === 'undefined') {
+            play();
+            return () => video.pause();
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) play();
+            else video.pause();
+        });
+        observer.observe(video);
+        return () => {
+            observer.disconnect();
+            video.pause();
+        };
+    }, [src, onError]);
+
     useEffect(() => {
         const image = new Image();
         image.onload = onReady;
@@ -56,10 +83,10 @@ const VideoWithPoster = ({ src, poster, onReady, onError }) => {
 
     return (
         <video
+            ref={videoRef}
             className="project-image"
-            src={src}
             poster={poster}
-            autoPlay
+            preload="none"
             muted
             loop
             playsInline
@@ -76,6 +103,7 @@ const ProjectVideoCover = ({ src, poster, alt, loading }) => {
         () => window.matchMedia?.(reducedMotionQuery).matches ?? false
     );
     const [failed, setFailed] = useState(false);
+    const handleError = useCallback(() => setFailed(true), []);
 
     useEffect(() => {
         const preference = window.matchMedia?.(reducedMotionQuery);
@@ -84,11 +112,11 @@ const ProjectVideoCover = ({ src, poster, alt, loading }) => {
         return () => preference?.removeEventListener('change', handleChange);
     }, []);
 
-    if (reducedMotion || failed) return <ProjectImage src={poster} alt={alt} loading={loading} />;
+    if (reducedMotion || navigator.connection?.saveData || failed) return <ProjectImage src={poster} alt={alt} loading={loading} />;
 
     return (
         <ProjectReveal>
-            {(reveal) => <VideoWithPoster src={src} poster={poster} onReady={reveal} onError={() => setFailed(true)} />}
+            {(reveal) => <VideoWithPoster src={src} poster={poster} onReady={reveal} onError={handleError} />}
         </ProjectReveal>
     );
 };
