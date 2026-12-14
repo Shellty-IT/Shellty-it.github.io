@@ -10,6 +10,7 @@ import ksefThumbnail from '../../assets/thumbnails/ksef_master.webp';
 import ksefThumbnailAng from '../../assets/thumbnails/ksef_master_ang.webp';
 import smartquoteThumbnailPl from '../../assets/thumbnails/smartquote-cover-pl.webp';
 import smartquoteThumbnailEn from '../../assets/thumbnails/smartquote-cover-en.webp';
+import smartquoteRotation from '../../assets/thumbnails/smartquote-rotation.mp4';
 import postlioThumbnail from '../../assets/thumbnails/postlio.webp';
 import postlioThumbnailAng from '../../assets/thumbnails/postlio_ang.webp';
 import cookbookThumbnail from '../../assets/thumbnails/mobile_cook.webp';
@@ -66,7 +67,7 @@ const PROJECTS = [
         categories: ['web', 'ai'],
         image: promptCoachThumbnail,
         imageEn: promptCoachThumbnailAng,
-        lightOverlay: promptCoachLight,
+        videoOverlay: { src: promptCoachLight, className: 'project-light-overlay' },
         demoLink: 'https://prompt-coach.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
@@ -80,6 +81,7 @@ const PROJECTS = [
         categories: ['web', 'ai', 'mobile'],
         image: smartquoteThumbnailPl,
         imageEn: smartquoteThumbnailEn,
+        videoOverlay: { src: smartquoteRotation, className: 'smartquote-rotation' },
         demoLink: 'https://smart-quote.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/SmartQuote',
         videoLink: 'https://vimeo.com/1211656250',

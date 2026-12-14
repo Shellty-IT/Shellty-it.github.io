@@ -99,9 +99,20 @@
     object-fit: cover;
 }
 
+.project-image > video {
+    pointer-events: none;
+}
+
 .project-light-overlay {
     mix-blend-mode: screen;
-    pointer-events: none;
+}
+
+.smartquote-rotation {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 55%;
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent, black 5%);
 }
 
 [data-phase="loading"] .project-img-placeholder {

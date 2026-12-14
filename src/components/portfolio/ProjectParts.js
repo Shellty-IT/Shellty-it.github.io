@@ -85,7 +85,7 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
     const video = (
         <video
             ref={videoRef}
-            className={overlay ? 'project-light-overlay' : 'project-image'}
+            className={overlay?.className ?? 'project-image'}
             poster={overlay ? undefined : poster}
             preload="none"
             muted
@@ -141,7 +141,7 @@ const ProjectVideoCover = ({ src, poster, overlay, alt, loading }) => {
 };
 
 export const ProjectCover = ({ project, alt, loading }) => {
-    const src = project.lightOverlay || project.coverVideo;
+    const src = project.videoOverlay?.src ?? project.coverVideo;
     if (!src) return <ProjectImage src={project.image} alt={alt} loading={loading} />;
 
     return (
@@ -149,7 +149,7 @@ export const ProjectCover = ({ project, alt, loading }) => {
             key={src}
             src={src}
             poster={project.image}
-            overlay={Boolean(project.lightOverlay)}
+            overlay={project.videoOverlay}
             alt={alt}
             loading={loading}
         />
