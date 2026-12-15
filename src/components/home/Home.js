@@ -11,9 +11,9 @@ import portfolioIcon from '../../assets/icons/portfolio/portfolio_cta.webp';
 import portfolioGlowIcon from '../../assets/icons/portfolio/portfolio_cta_glow.webp';
 import contactIcon from '../../assets/icons/contact/contact_cta.webp';
 import contactGlowIcon from '../../assets/icons/contact/contact_cta_glow.webp';
-import servicesIcon from '../../assets/icons/services/services.webp';
-import servicesRotating from '../../assets/icons/services/services_rotating.webp';
-import servicesCenter from '../../assets/icons/services/services_center.webp';
+import servicesIcon from '../../assets/icons/services/cta_services.webp';
+import servicesRotating from '../../assets/icons/services/cta_services_rotating.webp';
+import servicesCenter from '../../assets/icons/services/cta_services_center.webp';
 
 const CIRCUIT_SWEEP_PERIOD_MS = 6000;
 

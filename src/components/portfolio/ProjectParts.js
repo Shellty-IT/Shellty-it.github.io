@@ -29,14 +29,13 @@ const ProjectReveal = ({ children }) => {
     );
 };
 
-const ProjectImage = memo(({ src, alt, loading = 'lazy' }) => (
+const ProjectImage = memo(({ src, alt }) => (
     <ProjectReveal>
         {(reveal) => (
             <img
                 src={src}
                 alt={alt}
                 className="project-image"
-                loading={loading}
                 decoding="async"
                 width="1280"
                 height="720"
@@ -63,10 +62,11 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
             return () => video.pause();
         }
 
+        const startRatio = 0.25;
         const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) play();
-            else video.pause();
-        });
+            if (!entry.isIntersecting) video.pause();
+            else if (entry.intersectionRatio >= startRatio && video.paused) play();
+        }, { threshold: [0, startRatio] });
         observer.observe(video);
         return () => {
             observer.disconnect();
@@ -108,7 +108,7 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
-const ProjectVideoCover = ({ src, poster, overlay, alt, loading }) => {
+const ProjectVideoCover = ({ src, poster, overlay, alt }) => {
     const [reducedMotion, setReducedMotion] = useState(
         () => window.matchMedia?.(reducedMotionQuery).matches ?? false
     );
@@ -122,7 +122,7 @@ const ProjectVideoCover = ({ src, poster, overlay, alt, loading }) => {
         return () => preference?.removeEventListener('change', handleChange);
     }, []);
 
-    if (reducedMotion || navigator.connection?.saveData || failed) return <ProjectImage src={poster} alt={alt} loading={loading} />;
+    if (reducedMotion || navigator.connection?.saveData || failed) return <ProjectImage src={poster} alt={alt} />;
 
     return (
         <ProjectReveal>
@@ -140,18 +140,17 @@ const ProjectVideoCover = ({ src, poster, overlay, alt, loading }) => {
     );
 };
 
-export const ProjectCover = ({ project, alt, loading }) => {
+export const ProjectCover = ({ project, alt, image = project.image }) => {
     const src = project.videoOverlay?.src ?? project.coverVideo;
-    if (!src) return <ProjectImage src={project.image} alt={alt} loading={loading} />;
+    if (!src) return <ProjectImage src={image} alt={alt} />;
 
     return (
         <ProjectVideoCover
             key={src}
             src={src}
-            poster={project.image}
+            poster={image}
             overlay={project.videoOverlay}
             alt={alt}
-            loading={loading}
         />
     );
 };

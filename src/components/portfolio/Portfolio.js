@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './styles/Portfolio.css';
 import './styles/PortfolioIcon.css';
@@ -8,6 +8,7 @@ import './styles/TestAccount.css';
 import { useTranslation, Trans } from 'react-i18next';
 import { getProjects } from './projects';
 import { ProjectCover, projectPath } from './ProjectParts';
+import cardImage from './cardImage';
 
 import portfolioIcon from '../../assets/icons/portfolio/portfolio.webp';
 import portfolioGlow from '../../assets/icons/portfolio/portfolio_glow.webp';
@@ -41,11 +42,31 @@ const TechList = ({ technologies, limit }) => {
     );
 };
 
-const ProjectTile = ({ project }) => (
-    <article className="project-tile">
-        <div className="project-tile__thumb">
-            <ProjectCover project={project} alt="" />
+const TileCover = ({ project, first }) => {
+    const ref = useRef(null);
+    const [nearby, setNearby] = useState(first);
+    const visible = first || nearby || typeof IntersectionObserver === 'undefined';
+
+    useEffect(() => {
+        if (visible) return undefined;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) setNearby(true);
+        }, { rootMargin: '240px 0px' });
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+    }, [visible]);
+
+    const image = process.env.NODE_ENV === 'production' ? cardImage(project.image) : project.image;
+    return (
+        <div className="project-tile__thumb" ref={ref}>
+            {visible && <ProjectCover project={project} alt="" image={image} />}
         </div>
+    );
+};
+
+const ProjectTile = ({ project, first }) => (
+    <article className="project-tile">
+        <TileCover project={project} first={first} />
         <div className="project-tile__body">
             <h2 className="project-tile__title">
                 <Link to={projectPath(project)} className="project-tile__link">{project.title}</Link>
@@ -141,8 +162,8 @@ const Portfolio = () => {
                 </header>
 
                 <section className="projects-grid" aria-label={t('portfolio.title')}>
-                    {filteredProjects.map((project) => (
-                        <ProjectTile key={project.id} project={project} />
+                    {filteredProjects.map((project, index) => (
+                        <ProjectTile key={project.id} project={project} first={index === 0} />
                     ))}
                 </section>
             </div>

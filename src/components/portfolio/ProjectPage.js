@@ -146,7 +146,7 @@ const ProjectPage = () => {
                             <ProjectActions project={project} t={t} onVideo={openVideo} showCode />
                         </div>
                         <div className="project-hero__image">
-                            <ProjectCover project={project} alt={project.title} loading="eager" />
+                            <ProjectCover project={project} alt={project.title} />
                         </div>
                     </div>
 

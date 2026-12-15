@@ -9,13 +9,13 @@ import LeadFunnel from "./components/leadFunnel/LeadFunnel";
 
 import './App.css';
 
-const About      = lazy(() => import(/* webpackPrefetch: true */ "./components/about/About"));
-const Services    = lazy(() => import(/* webpackPrefetch: true */ "./components/services/Services"));
-const Experience  = lazy(() => import(/* webpackPrefetch: true */ "./components/experience/Experience"));
-const Skills      = lazy(() => import(/* webpackPrefetch: true */ "./components/skills/Skills"));
-const Portfolio   = lazy(() => import(/* webpackPrefetch: true */ "./components/portfolio/Portfolio"));
+const About       = lazy(() => import("./components/about/About"));
+const Services    = lazy(() => import("./components/services/Services"));
+const Experience  = lazy(() => import("./components/experience/Experience"));
+const Skills      = lazy(() => import("./components/skills/Skills"));
+const Portfolio   = lazy(() => import("./components/portfolio/Portfolio"));
 const ProjectPage = lazy(() => import("./components/portfolio/ProjectPage"));
-const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
+const Contact     = lazy(() => import("./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
 const CustomCursor = lazy(() => import("./components/customCursor/CustomCursor"));
 
