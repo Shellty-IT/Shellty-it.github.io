@@ -252,10 +252,11 @@
       "aria": "Filtruj projekty według kategorii",
       "all": "Wszystkie",
       "web": "Aplikacje webowe",
+      "sites": "Strony WWW",
       "ai": "AI",
       "mobile": "Mobile / PWA",
       "wordpress": "CMS",
-      "tools": "DevOps i narzędzia"
+      "tools": "Narzędzia"
     },
     "videoModal": {
       "closeAria": "Zamknij okno wideo",
@@ -307,7 +308,7 @@
         "highlights": [
           "Autorski motyw WordPress - oprawa nawiązująca do warsztatu, z dużymi zdjęciami produktów i czytelnymi kartami technicznymi.",
           "Interaktywne modele 3D - wybrane gwoździarki można obracać i przybliżać bezpośrednio na stronie.",
-          "Pomoc w doborze - asystent korzysta z katalogu, żeby odpowiadać na pytania o produkty i ich zastosowania."
+          "Pomoc w doborze - asystent AI korzysta z katalogu, żeby odpowiadać na pytania o produkty i ich zastosowania."
         ],
         "tech": ["WordPress", "PHP", "JavaScript", "CSS", "model-viewer"]
       },
@@ -353,7 +354,7 @@
           "Dwujęzyczność PL/EN: Payload localization, [locale] routing i helpery URL out of the box",
           "Integracja z Cloudinary: Automatyczny upload i auto-delete mediów na darmowym tierze",
           "Bezpieczeństwo: Rate limit Upstash, IP hashing SHA-256, CSRF i honeypot",
-          "Asystent AI dla klientów (w budowie): Widget czatu oparty na Gemini 2.5 Flash i Vercel AI SDK"
+          "Asystent AI dla klientów: Widget czatu oparty na Gemini 2.5 Flash i Vercel AI SDK"
         ],
         "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
       },

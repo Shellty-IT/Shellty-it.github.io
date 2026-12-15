@@ -392,10 +392,11 @@
       "aria": "Filter projects by category",
       "all": "All",
       "web": "Web apps",
+      "sites": "Websites",
       "ai": "AI",
       "mobile": "Mobile / PWA",
       "wordpress": "CMS",
-      "tools": "DevOps & tools"
+      "tools": "Tools"
     },
     "videoModal": {
       "closeAria": "Close video window",
@@ -447,7 +448,7 @@
         "highlights": [
           "Custom WordPress theme - a workshop-inspired design with large product photos and clear specification cards.",
           "Interactive 3D models - rotate and zoom in on selected nailers directly on the website.",
-          "Help choosing products - the assistant uses the catalog to answer questions about products and their uses."
+          "Help choosing products - the AI assistant uses the catalog to answer questions about products and their uses."
         ],
         "tech": ["WordPress", "PHP", "JavaScript", "CSS", "model-viewer"]
       },
@@ -493,7 +494,7 @@
           "i18n PL/EN: Payload localization, [locale] routing and URL helpers out of the box",
           "Cloudinary Plugin: Automatic upload and auto-delete of media on free tier",
           "Security: Upstash rate limit, SHA-256 IP hashing, CSRF and honeypot",
-          "AI Lead Agent (WIP): Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
+          "AI Lead Agent: Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
         ],
         "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
       },

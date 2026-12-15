@@ -89,6 +89,7 @@ const Portfolio = () => {
     const filters = [
         { key: 'all', label: t('portfolio.filters.all') },
         { key: 'web', label: t('portfolio.filters.web') },
+        { key: 'sites', label: t('portfolio.filters.sites') },
         { key: 'ai', label: t('portfolio.filters.ai') },
         { key: 'mobile', label: t('portfolio.filters.mobile') },
         { key: 'wordpress', label: t('portfolio.filters.wordpress') },

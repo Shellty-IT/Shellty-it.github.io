@@ -40,7 +40,7 @@ const PROJECTS = [
     {
         id: "tomiForno",
         slug: 'tomi-forno',
-        categories: ['web', 'ai', 'wordpress'],
+        categories: ['sites', 'ai', 'wordpress'],
         image: tomiFornoPoster,
         imageEn: tomiFornoPosterEn,
         coverVideo: tomiFornoCoverVideo,
@@ -54,7 +54,7 @@ const PROJECTS = [
     {
         id: "ppFasteners",
         slug: 'pp-fasteners',
-        categories: ['web', 'wordpress'],
+        categories: ['sites', 'ai', 'wordpress'],
         image: ppFastenersThumbnail,
         imageEn: ppFastenersThumbnailEn,
         demoLink: 'https://ppfasteners.pl/',
@@ -64,7 +64,7 @@ const PROJECTS = [
     {
         id: "shelltyPromptCoach",
         slug: 'prompt-coach',
-        categories: ['web', 'ai'],
+        categories: ['web', 'ai', 'tools'],
         image: promptCoachThumbnail,
         imageEn: promptCoachThumbnailAng,
         videoOverlay: { src: promptCoachLight, className: 'project-light-overlay' },
@@ -124,7 +124,7 @@ const PROJECTS = [
     {
         id: "shelltyCMS",
         slug: 'shellty-cms',
-        categories: ['web', 'wordpress'],
+        categories: ['sites', 'ai', 'wordpress'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
         demoLink: 'https://cms.shellty.pl/',
@@ -136,7 +136,7 @@ const PROJECTS = [
     {
         id: "budmaxTheme",
         slug: 'budmax-theme',
-        categories: ['web', 'wordpress'],
+        categories: ['sites', 'wordpress'],
         image: budmaxThumbnail,
         demoLink: 'https://dev-customer-test.pantheonsite.io/',
         githubLink: null,
@@ -228,7 +228,7 @@ const PROJECTS = [
     {
         id: "mobiSalon",
         slug: 'wizytowka-groomerska',
-        categories: ['web', 'wordpress'],
+        categories: ['sites', 'wordpress'],
         image: mobisalonThumbnail,
         demoLink: 'https://mobisalon.netlify.app/',
         githubLink: 'https://github.com/Shellty-IT/mobi-grooming',
@@ -254,7 +254,7 @@ const PROJECTS = [
     {
         id: "animalsOnePage",
         slug: 'interesujace-zwierzeta',
-        categories: ['web'],
+        categories: ['sites'],
         image: animalsThumbnail,
         demoLink: 'https://zwierzeta.netlify.app/#fourty-page',
         githubLink: 'https://github.com/shellty-it/Strona-typu-One-Page',
