@@ -246,13 +246,13 @@
       "output": "portfolio/ksef-master/index.html",
       "pl": {
         "title": "KSeF Master - e-faktury i integracja z KSeF | Shellty",
-        "description": "Platforma do wystawiania e-faktur i wysyłania ich do KSeF: dokumenty FA(2), walidacja XML i podgląd PDF z kodem QR. .NET 8 i React 19.",
+        "description": "Platforma do wystawiania e-faktur i wysyłania ich do KSeF: dokumenty FA(3), walidacja danych i podgląd PDF z kodem QR. .NET 8 i React 19.",
         "socialTitle": "KSeF Master - e-faktury KSeF | Shellty",
         "socialDescription": "Wystawianie e-faktur i wysyłka do KSeF z podglądem PDF."
       },
       "en": {
         "title": "KSeF Master - e-invoicing and KSeF integration | Shellty",
-        "description": "A platform for issuing e-invoices and sending them to the Polish KSeF system: FA(2) documents, XML validation and PDF previews with QR codes. .NET 8 and React 19.",
+        "description": "A platform for issuing e-invoices and sending them to the Polish KSeF system: FA(3) documents, data validation and PDF previews with QR codes. .NET 8 and React 19.",
         "socialTitle": "KSeF Master - KSeF e-invoicing | Shellty",
         "socialDescription": "Issue e-invoices and send them to KSeF with a PDF preview."
       }

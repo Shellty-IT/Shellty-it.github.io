@@ -636,11 +636,11 @@
         "title": "KSeF Master",
         "subtitle": "- National E-Invoicing Ecosystem -",
         "goal": "Issuing e-invoices and sending them to the Polish government KSeF system, with a PDF preview.",
-        "description": "Professional platform for integration with the government e-invoicing system (KSeF). .NET 8 and React 19 architecture providing full support for FA(2) documents, XML schema validation, and PDF visualizations.",
+        "description": "Professional platform for integration with the government e-invoicing system (KSeF). .NET 8 and React 19 architecture for generating FA(3) documents, validating invoice data, and creating PDF visualizations.",
         "highlightsTitle": "KEY SOLUTIONS:",
         "highlights": [
-          "API v2 Integration: Full communication with the Ministry of Finance gateway, online/offline session handling, and authorization via tokens and certificates",
-          "FA(2) Compliance: Generation of validatable XML documents and instant PDF visualizations with QR codes using the QuestPDF engine",
+          "API v2 Integration: Communication with the Ministry of Finance gateway, sending and retrieving invoices in online sessions, and authorization via tokens and certificates",
+          "FA(3) Documents: XML file generation, invoice data validation, and instant PDF visualizations with QR codes using the QuestPDF engine",
           "Monorepo Workflow: Unified lifecycle of React 19 frontend and ASP.NET Core 8 backend in a single repository with automated CI/CD",
           "Enterprise Architecture: Use of EF Core 8, FluentValidation, and JWT to ensure the highest data quality and transaction security"
         ],

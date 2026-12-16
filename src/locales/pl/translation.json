@@ -431,11 +431,11 @@
         "title": "KSeF Master",
         "subtitle": "- National E-Invoicing Ecosystem -",
         "goal": "Wystawianie e-faktur i wysyłanie ich do rządowego systemu KSeF, z podglądem dokumentu w PDF.",
-        "description": "Profesjonalna platforma do integracji z rządowym systemem e-faktur (KSeF). Architektura .NET 8 i React 19 zapewniająca pełną obsługę dokumentów FA(2), walidację schematów XML oraz wizualizacje PDF.",
+        "description": "Profesjonalna platforma do integracji z rządowym systemem e-faktur (KSeF). Architektura .NET 8 i React 19 do generowania dokumentów FA(3), walidacji danych faktury oraz wizualizacji PDF.",
         "highlightsTitle": "KLUCZOWE ROZWIĄZANIA:",
         "highlights": [
-          "Integracja API v2: Pełna komunikacja z bramką Ministerstwa Finansów, obsługa sesji online/offline oraz autoryzacja tokenami i certyfikatami",
-          "Zgodność FA(2): Generowanie walidowalnych dokumentów XML oraz natychmiastowe wizualizacje PDF z kodami QR przy użyciu silnika QuestPDF",
+          "Integracja API v2: Komunikacja z bramką Ministerstwa Finansów, wysyłka i pobieranie faktur w sesjach online oraz autoryzacja tokenami i certyfikatami",
+          "Dokumenty FA(3): Generowanie plików XML, walidacja danych faktury oraz natychmiastowe wizualizacje PDF z kodami QR przy użyciu silnika QuestPDF",
           "Wspólne repozytorium: Spójny cykl życia frontendu React 19 i backendu ASP.NET Core 8 w jednym repozytorium z automatycznym CI/CD",
           "Architektura klasy enterprise: Wykorzystanie EF Core 8, FluentValidation i JWT dla zapewnienia najwyższej jakości danych oraz bezpieczeństwa transakcji"
         ],
