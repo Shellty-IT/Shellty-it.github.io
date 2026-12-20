@@ -19,6 +19,7 @@ import shelltyBlogThumbnail from '../../assets/thumbnails/shellty_blog.webp';
 import shelltyPulseThumbnail from '../../assets/thumbnails/shellty_pulse.webp';
 import kanbanThumbnail from '../../assets/thumbnails/kanban.webp';
 import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
+import kanbanRotation from '../../assets/thumbnails/kanban-rotation.mp4';
 import shelltyCmsThumbnail from '../../assets/thumbnails/shellty_cms.webp';
 import shelltyCmsThumbnailAng from '../../assets/thumbnails/shellty_cms_en.webp';
 import budmaxThumbnail from '../../assets/thumbnails/wordpress_theme.webp';
@@ -151,6 +152,7 @@ const PROJECTS = [
         categories: ['web', 'mobile'],
         image: kanbanThumbnail,
         imageEn: kanbanThumbnailAng,
+        videoOverlay: { src: kanbanRotation, className: 'kanban-rotation' },
         demoLink: 'https://kanban.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/NerdsApp_KanbanApp',
         highlightIcons: [FaBroadcastTower, FaBell, FaLock, FaCodeBranch],

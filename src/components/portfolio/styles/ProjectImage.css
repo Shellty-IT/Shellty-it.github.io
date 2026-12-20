@@ -115,6 +115,20 @@
     mask-image: linear-gradient(to right, transparent, black 5%);
 }
 
+.kanban-rotation {
+    position: absolute;
+    inset: 1.5% auto auto 1.25%;
+    width: 97.5%;
+    height: 66.5%;
+    clip-path: polygon(60.4% 0, 100% 0, 100% 100%, 0 100%, 0 54%, 60.4% 54%);
+    mask-image:
+        linear-gradient(to right, transparent, black 2%, black 98%, transparent),
+        linear-gradient(to bottom, transparent, black 6%, black 97%, transparent),
+        linear-gradient(to right, transparent 60.4%, black 62%),
+        linear-gradient(to bottom, transparent 54%, black 58%);
+    mask-composite: intersect, intersect, add;
+}
+
 [data-phase="loading"] .project-img-placeholder {
     opacity: 1;
     pointer-events: auto;
