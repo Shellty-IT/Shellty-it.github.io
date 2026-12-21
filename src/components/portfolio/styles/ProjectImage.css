@@ -115,6 +115,21 @@
     mask-image: linear-gradient(to right, transparent, black 5%);
 }
 
+.project-image:has(> .meenotly-motion) {
+    container-type: size;
+}
+
+.meenotly-motion {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, calc(100cqh * 16 / 9));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    clip-path: polygon(0 47.3%, 57.75% 47.3%, 57.75% 12.6%, 94% 12.6%, 94% 57%, 57.75% 57%, 57.75% 61.3%, 0 61.3%);
+}
+
 .kanban-rotation {
     position: absolute;
     inset: 1.5% auto auto 1.25%;

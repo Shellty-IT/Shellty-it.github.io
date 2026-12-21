@@ -34,6 +34,7 @@ import lingoThumbnail from '../../assets/thumbnails/lingo.webp';
 import lingoThumbnailAng from '../../assets/thumbnails/lingo_ang.webp';
 import meenotlyThumbnail from '../../assets/thumbnails/meenotly.webp';
 import meenotlyThumbnailEn from '../../assets/thumbnails/meenotly_en.webp';
+import meenotlyMotion from '../../assets/thumbnails/meenotly-motion.mp4';
 import ppFastenersThumbnail from '../../assets/thumbnails/pp-fasteners.webp';
 import ppFastenersThumbnailEn from '../../assets/thumbnails/pp-fasteners_en.webp';
 
@@ -114,6 +115,7 @@ const PROJECTS = [
         categories: ['ai', 'tools'],
         image: meenotlyThumbnail,
         imageEn: meenotlyThumbnailEn,
+        videoOverlay: { src: meenotlyMotion, className: 'meenotly-motion' },
         highlightIcons: [FaMicrophone, FaFileAlt, FaTasks, FaComments],
         download: {
             href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/meenotly-v0.5.5/Meenotly-Setup-0.5.5.exe',
