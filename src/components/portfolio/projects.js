@@ -17,6 +17,7 @@ import cookbookThumbnail from '../../assets/thumbnails/mobile_cook.webp';
 import animalsThumbnail from '../../assets/thumbnails/one_page_animals.webp';
 import shelltyBlogThumbnail from '../../assets/thumbnails/shellty_blog.webp';
 import shelltyPulseThumbnail from '../../assets/thumbnails/shellty_pulse.webp';
+import shelltyPulseMotion from '../../assets/thumbnails/shellty-pulse-motion.mp4';
 import kanbanThumbnail from '../../assets/thumbnails/kanban.webp';
 import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
 import kanbanRotation from '../../assets/thumbnails/kanban-rotation.mp4';
@@ -171,6 +172,7 @@ const PROJECTS = [
         slug: 'shellty-pulse',
         categories: ['web', 'tools'],
         image: shelltyPulseThumbnail,
+        videoOverlay: { src: shelltyPulseMotion, className: 'shellty-pulse-motion' },
         demoLink: 'https://pulse.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
         highlightIcons: [FaShieldAlt, FaClock, FaDocker, FaCodeBranch],
