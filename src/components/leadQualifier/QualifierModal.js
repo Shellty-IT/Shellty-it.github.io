@@ -4,65 +4,27 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { FaArrowLeft, FaTimes } from 'react-icons/fa';
 import avatar from '../../assets/avatar/tomek_small.webp';
-import { setPageFrozen } from '../../background/backgroundPause';
+import { useDialog } from '../../hooks/useDialog';
 import { CONTACT_STEP } from '../../leads/qualifierConfig';
 import { conversationSteps, isQuestionStep, relevantAnswers } from '../../leads/qualifierEngine';
 import { isLeadNoteUnavailable, submitLead, submitLeadNote } from '../../leads/leadApi';
 import {
     clearQualifierAnswers,
+    isLeadSent,
     markLeadSent,
     qualifierAnswers,
     qualifierSummary,
     saveQualifierAnswers,
-    sentLead,
     summaryText,
 } from '../../leads/funnelContext';
 import { trackEvent } from '../../leads/funnelEvents';
 import PrivacyPolicyModal from '../contact/PrivacyPolicyModal';
-import { BotTurn, TypingIndicator, UserMessage, scrollToTurn } from './Chat';
+import { BotTurn, TypingIndicator, UserMessage, scrollToTurn, typingDelay } from './Chat';
 import PhoneStep, { submitErrorMessage } from './PhoneStep';
 import TileStep from './TileStep';
 import './QualifierModal.css';
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])';
-const TYPING_DELAY_MS = 600;
-const REDUCED_TYPING_DELAY_MS = 150;
 const THANKS_STEP = 'thanks';
-
-function prefersReducedMotion() {
-    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
-function useDialog(dialogRef, onEscape, active) {
-    useEffect(() => {
-        if (!active) return undefined;
-        document.body.style.overflow = 'hidden';
-
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                onEscape();
-                return;
-            }
-            if (event.key !== 'Tab') return;
-            const focusables = dialogRef.current?.querySelectorAll(FOCUSABLE);
-            if (!focusables?.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = '';
-        };
-    }, [dialogRef, onEscape, active]);
-}
 
 function NoteStep({ onSubmit }) {
     const { t } = useTranslation();
@@ -96,7 +58,7 @@ export default function QualifierModal({ onClose }) {
     const [answers, setAnswers] = useState(qualifierAnswers);
     const [submitted, setSubmitted] = useState(null);
     const [showPrivacy, setShowPrivacy] = useState(false);
-    const [noteOnly, setNoteOnly] = useState(() => Boolean(sentLead()));
+    const [noteOnly, setNoteOnly] = useState(isLeadSent);
 
     const steps = conversationSteps(answers);
     const turns = submitted ? [...steps, THANKS_STEP] : steps;
@@ -113,12 +75,7 @@ export default function QualifierModal({ onClose }) {
         onClose({ savedMidway });
     }, [onClose, submitted, answers, lastStep]);
 
-    useDialog(dialogRef, close, !showPrivacy);
-
-    useEffect(() => {
-        setPageFrozen(true);
-        return () => setPageFrozen(false);
-    }, []);
+    useDialog(dialogRef, close, { active: !showPrivacy });
 
     useEffect(() => {
         if (submitted) clearQualifierAnswers();
@@ -127,8 +84,7 @@ export default function QualifierModal({ onClose }) {
 
     useEffect(() => {
         if (!typing) return undefined;
-        const delay = prefersReducedMotion() ? REDUCED_TYPING_DELAY_MS : TYPING_DELAY_MS;
-        const timer = setTimeout(() => setRevealed(turns.length), delay);
+        const timer = setTimeout(() => setRevealed(turns.length), typingDelay());
         return () => clearTimeout(timer);
     }, [typing, turns.length]);
 
@@ -140,7 +96,7 @@ export default function QualifierModal({ onClose }) {
 
     useLayoutEffect(() => {
         const chat = chatRef.current;
-        scrollToTurn(chat, chat.lastElementChild, 12, prefersReducedMotion() ? 'auto' : 'smooth');
+        scrollToTurn(chat, chat.lastElementChild, 12);
         if (!typing && currentStep !== CONTACT_STEP) promptRef.current?.focus({ preventScroll: true });
     }, [typing, currentStep]);
 
@@ -163,10 +119,10 @@ export default function QualifierModal({ onClose }) {
             name: '',
             source: 'qualifier',
             page: pathname,
-            lang: i18n.language === 'en' ? 'en' : 'pl',
+            lang: i18n.language,
             answers,
         });
-        markLeadSent('');
+        markLeadSent();
         trackEvent('lead_submitted', { source: 'qualifier', variant: emergency ? 'emergency' : 'contact' });
         setSubmitted({ variant: emergency ? 'emergency' : 'contact', reply: display });
     };

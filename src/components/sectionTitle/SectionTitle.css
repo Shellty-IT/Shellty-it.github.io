@@ -2,6 +2,14 @@
 /* ───────────────────────────────────────────────
    Nagłówek sekcji – lockup HUD
    ─────────────────────────────────────────────── */
+.sec-head-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    width: fit-content;
+}
+
 .sec-head {
     --sec-accent:      #0cc0ff;
     --sec-line:        rgba(12, 192, 255, .45);
@@ -17,6 +25,7 @@
        do najszerszego wiersza lockupu, a podtytułowi zawijać się na wąskich
        ekranach zamiast rozpychać sekcję. */
     width: 100%;
+    margin-top: 8px;
 }
 
 /* ─── Wiersz 1: ──── 02 ──── ─────────────────── */
@@ -100,11 +109,11 @@
 }
 
 /* ─── Hover (dziedziczony z obszaru nagłówka sekcji) ─── */
-.sec-head--hovered .sec-head__text {
+.sec-head-area:hover .sec-head__text {
     filter: drop-shadow(0 0 26px rgba(12, 192, 255, .60));
 }
 
-.sec-head--hovered .sec-head__num {
+.sec-head-area:hover .sec-head__num {
     opacity: 1;
     text-shadow: 0 0 16px rgba(12, 192, 255, .7);
 }

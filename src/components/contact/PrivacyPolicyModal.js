@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { setPageFrozen } from "../../background/backgroundPause";
+import { useDialog } from "../../hooks/useDialog";
 import "./PrivacyPolicyModal.css";
 
 function PolicySection({ section, email }) {
@@ -49,24 +49,7 @@ export default function PrivacyPolicyModal({ onClose }) {
     const overlayRef = useRef(null);
     const modalRef = useRef(null);
 
-    useEffect(() => {
-        const previouslyFocused = document.activeElement;
-        modalRef.current?.focus();
-
-        const handleKeyDown = (e) => {
-            if (e.key === "Escape") onClose();
-        };
-        document.addEventListener("keydown", handleKeyDown);
-        document.body.style.overflow = "hidden";
-        setPageFrozen(true);
-
-        return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = "";
-            setPageFrozen(false);
-            previouslyFocused?.focus();
-        };
-    }, [onClose]);
+    useDialog(modalRef, onClose, { initialFocusRef: modalRef });
 
     const handleOverlayClick = (e) => {
         if (e.target === overlayRef.current) onClose();

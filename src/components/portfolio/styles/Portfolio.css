@@ -27,19 +27,6 @@
     gap: 0;
 }
 
-.portfolio-header-hover-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    width: fit-content;
-}
-
-/* Tytuł sekcji: patrz components/sectionTitle/SectionTitle.css */
-.portfolio-header-hover-area .sec-head {
-    margin-top: 8px;
-}
-
 .portfolio-intro {
     max-width: 780px;
     margin: 14px auto 0;

@@ -1,6 +1,6 @@
 import { runAssistant } from "./ai/assistant.js";
 import { recordEvent } from "./event.js";
-import { HttpError, assertValid, clientIp, json, readJson, readText } from "./http.js";
+import { HttpError, assertValid, clientIp, json, readJson, readLang, readPage, readText } from "./http.js";
 import { enforceChatLimits, enforceRateLimits } from "./rateLimit.js";
 import { requireSession } from "./session.js";
 
@@ -8,9 +8,7 @@ const MAX_USER_MESSAGE = 500;
 const MAX_ASSISTANT_MESSAGE = 1000;
 const MAX_MESSAGES = 40;
 const HISTORY_LIMIT = 16;
-const MAX_PAGE = 200;
 const MAX_CONTEXT = 1000;
-const LANGS = ["pl", "en"];
 
 function readHistory(value, errors) {
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_MESSAGES) {
@@ -39,10 +37,9 @@ export async function handleChat(request, env) {
 
   const errors = {};
   const history = readHistory(body.messages, errors);
-  const page = readText(body, "page", MAX_PAGE, errors);
+  const page = readPage(body, errors);
   const context = readText(body, "context", MAX_CONTEXT, errors);
-  const lang = body.lang ?? "pl";
-  if (!LANGS.includes(lang)) errors.lang = "invalid";
+  const lang = readLang(body, errors);
   assertValid(errors);
 
   try {

@@ -7,6 +7,8 @@ import {
   isPlainObject,
   json,
   readJson,
+  readLang,
+  readPage,
   readText,
 } from "./http.js";
 import { enforceLeadLimits, enforceLeadVolume } from "./rateLimit.js";
@@ -15,7 +17,6 @@ import { requireSession } from "./session.js";
 const HONEYPOT_FIELD = "fax";
 
 const SOURCES = ["qualifier", "chat", "contact"];
-const LANGS = ["pl", "en"];
 const SERVICES = ["website", "app", "fixes", "it", "unsure", "emergency"];
 const TIMELINES = ["asap", "month", "quarter", "browsing"];
 const SHORT_TIMELINES = ["asap", "month"];
@@ -23,7 +24,6 @@ const SHORT_TIMELINES = ["asap", "month"];
 const MAX_NAME = 60;
 const MAX_PHONE = 30;
 const MAX_EMAIL = 254;
-const MAX_PAGE = 200;
 const MAX_CHAT_SUMMARY = 2000;
 const MAX_FOLLOW_UP = 1000;
 const MAX_CONTACT_MESSAGE = 4000;
@@ -74,11 +74,11 @@ export function validateLead(body) {
   const name = readText(body, "name", MAX_NAME, errors);
   const phoneInput = readText(body, "phone", MAX_PHONE, errors);
   const email = readText(body, "email", MAX_EMAIL, errors);
-  const page = readText(body, "page", MAX_PAGE, errors);
+  const page = readPage(body, errors);
   const chatSummary = readText(body, "chatSummary", MAX_CHAT_SUMMARY, errors);
   const consentText = readText(body, "consentText", MAX_CONSENT_TEXT, errors);
   const answers = fromContact ? {} : readAnswers(body.answers, errors);
-  const lang = body.lang ?? "pl";
+  const lang = readLang(body, errors);
 
   const phone = phoneInput ? normalizePolishPhone(phoneInput) : null;
   if (phoneInput && !phone) errors.phone = "invalid";
@@ -95,7 +95,6 @@ export function validateLead(body) {
     if (!consentText) errors.consentText ??= "required";
   }
   if (!SOURCES.includes(body.source)) errors.source = "invalid";
-  if (!LANGS.includes(lang)) errors.lang = "invalid";
   assertValid(errors);
 
   return {

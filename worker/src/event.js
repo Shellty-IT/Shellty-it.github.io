@@ -1,4 +1,4 @@
-import { assertValid, clientIp, isPlainObject, json, readJson, readText } from "./http.js";
+import { assertValid, clientIp, isPlainObject, json, readJson, readPage } from "./http.js";
 import { enforceEventLimits } from "./rateLimit.js";
 import { requireSession } from "./session.js";
 
@@ -14,7 +14,6 @@ const PAGE_EVENTS = new Set([
   "lead_submitted",
 ]);
 
-const MAX_PAGE = 200;
 const MAX_DATA_FIELDS = 10;
 const MAX_DATA_KEY = 40;
 const MAX_DATA_TEXT = 60;
@@ -56,7 +55,7 @@ export async function handleEvent(request, env) {
 
   const errors = {};
   if (!PAGE_EVENTS.has(body.name)) errors.name = "invalid";
-  const page = readText(body, "page", MAX_PAGE, errors);
+  const page = readPage(body, errors);
   const data = readEventData(body.data, errors);
   assertValid(errors);
 

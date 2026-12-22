@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
@@ -10,18 +10,20 @@ import { BACKGROUND_PAUSE_EVENT, setBackgroundPaused, setPageFrozen } from '../.
 
 const LOCALES = { pl, en };
 
-function renderPolicy(lang) {
+function renderPolicy(lang, onClose = jest.fn()) {
     const i18n = i18next.createInstance();
     i18n.use(initReactI18next).init({
         lng: lang,
         resources: { [lang]: { translation: LOCALES[lang] } },
         interpolation: { escapeValue: false },
     });
-    return render(
+    const policy = (close) => (
         <I18nextProvider i18n={i18n}>
-            <PrivacyPolicyModal onClose={jest.fn()} />
+            <PrivacyPolicyModal onClose={close} />
         </I18nextProvider>
     );
+    const { rerender, unmount } = render(policy(onClose));
+    return { unmount, rerenderWith: (close) => rerender(policy(close)) };
 }
 
 describe('PrivacyPolicyModal', () => {
@@ -42,6 +44,37 @@ describe('PrivacyPolicyModal', () => {
         expect(text).toMatch(/12 (miesięcy|months)/);
         expect(text).not.toContain('Google Analytics');
         expect(text).not.toContain('—');
+    });
+
+    it('keeps the focused element when the parent re-renders and returns focus to the opener on close', () => {
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+
+        const { rerenderWith, unmount } = renderPolicy('pl');
+        const link = screen.getByRole('link', { name: 'Resend' });
+        link.focus();
+        rerenderWith(jest.fn());
+        expect(link).toHaveFocus();
+        unmount();
+
+        expect(opener).toHaveFocus();
+        opener.remove();
+    });
+
+    it('closes with Escape and keeps Tab inside the dialog', () => {
+        const onClose = jest.fn();
+        renderPolicy('pl', onClose);
+        const close = screen.getByRole('button', { name: pl.privacyPolicy.closeAria });
+        const closeAtBottom = screen.getByRole('button', { name: pl.privacyPolicy.closeBtn });
+
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Tab', shiftKey: true });
+        expect(closeAtBottom).toHaveFocus();
+        fireEvent.keyDown(closeAtBottom, { key: 'Tab' });
+        expect(close).toHaveFocus();
+
+        fireEvent.keyDown(close, { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 
     it('freezes the page behind the overlay only while it is open', () => {

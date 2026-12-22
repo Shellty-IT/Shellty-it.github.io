@@ -27,65 +27,53 @@ async function post(path, body, token) {
     return data;
 }
 
-let pendingSession = null;
-let pendingSubmissionSession = null;
+function createSession(storageKey, open) {
+    let pending = null;
 
-async function createSession() {
+    const savedToken = () => {
+        const saved = loadLeadSession()[storageKey];
+        return saved && Date.parse(saved.expiresAt) - Date.now() > SESSION_REFRESH_MARGIN_MS ? saved.token : null;
+    };
+
+    const token = async () => {
+        const saved = savedToken();
+        if (saved) return saved;
+        pending ??= open()
+            .then((session) => {
+                updateLeadSession({ [storageKey]: session });
+                return session.token;
+            })
+            .finally(() => {
+                pending = null;
+            });
+        return pending;
+    };
+
+    const postWithToken = async (path, body) => {
+        try {
+            return await post(path, body, await token());
+        } catch (error) {
+            if (!(error instanceof LeadApiError) || error.status !== 401) throw error;
+            updateLeadSession({ [storageKey]: null });
+            return post(path, body, await token());
+        }
+    };
+
+    return { savedToken, post: postWithToken };
+}
+
+const chatSession = createSession('apiSession', async () => {
     if (!API_URL || !TURNSTILE_SITE_KEY) throw new LeadApiError(0, 'not_configured');
-    const turnstileToken = await getTurnstileToken(TURNSTILE_SITE_KEY);
-    const session = await post('/session', { turnstileToken });
-    updateLeadSession({ apiSession: session });
-    return session.token;
-}
+    return post('/session', { turnstileToken: await getTurnstileToken(TURNSTILE_SITE_KEY) });
+});
+const submissionSession = createSession('submissionSession', () => post('/lead/session', {}));
 
-function savedSessionToken(key = 'apiSession') {
-    const saved = loadLeadSession()[key];
-    return saved && Date.parse(saved.expiresAt) - Date.now() > SESSION_REFRESH_MARGIN_MS ? saved.token : null;
-}
-
-function sessionToken() {
-    const token = savedSessionToken();
-    if (token) return Promise.resolve(token);
-    pendingSession ??= createSession().finally(() => {
-        pendingSession = null;
-    });
-    return pendingSession;
-}
-
-async function postWithSession(path, body) {
-    try {
-        return await post(path, body, await sessionToken());
-    } catch (error) {
-        if (!(error instanceof LeadApiError) || error.status !== 401) throw error;
-        updateLeadSession({ apiSession: null });
-        return post(path, body, await sessionToken());
-    }
-}
-
-function submissionToken() {
-    const token = savedSessionToken('submissionSession');
-    if (token) return Promise.resolve(token);
-    pendingSubmissionSession ??= post('/lead/session', {}).then((session) => {
-        updateLeadSession({ submissionSession: session });
-        return session.token;
-    }).finally(() => {
-        pendingSubmissionSession = null;
-    });
-    return pendingSubmissionSession;
-}
-
-export async function submitLead(lead) {
-    try {
-        return await post('/lead', lead, await submissionToken());
-    } catch (error) {
-        if (!(error instanceof LeadApiError) || error.status !== 401) throw error;
-        updateLeadSession({ submissionSession: null });
-        return post('/lead', lead, await submissionToken());
-    }
+export function submitLead(lead) {
+    return submissionSession.post('/lead', lead);
 }
 
 export function canAddLeadNote() {
-    return Boolean(savedSessionToken('submissionSession'));
+    return Boolean(submissionSession.savedToken());
 }
 
 export function isLeadNoteUnavailable(error) {
@@ -93,16 +81,16 @@ export function isLeadNoteUnavailable(error) {
 }
 
 export function submitLeadNote(note) {
-    const token = savedSessionToken('submissionSession');
+    const token = submissionSession.savedToken();
     if (!token) return Promise.reject(new LeadApiError(401, 'invalid_session'));
     return post('/lead/note', { note }, token);
 }
 
 export function sendEvent({ name, page, data }) {
-    const token = savedSessionToken();
+    const token = chatSession.savedToken();
     return token ? post('/event', { name, page, data }, token) : Promise.resolve();
 }
 
 export function sendChatMessage({ messages, lang, page, context }) {
-    return postWithSession('/chat', { messages, lang, page, ...(context && { context }) });
+    return chatSession.post('/chat', { messages, lang, page, ...(context && { context }) });
 }

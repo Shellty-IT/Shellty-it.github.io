@@ -1,7 +1,7 @@
-const PAGE_KEYS = { '/': 'home', '/services': 'services', '/portfolio': 'portfolio' };
+import { normalizePath } from '../utils/normalizePath';
 
-export const CHAT_NODES = ['start', 'contact', 'contactEmergency', 'fallback', 'thanks', 'sent', 'noted', 'noteFailed'];
+const PAGE_KEYS = { '/': 'home', '/services/': 'services', '/portfolio/': 'portfolio' };
 
 export function pageKey(pathname) {
-    return PAGE_KEYS[pathname] ?? 'default';
+    return PAGE_KEYS[normalizePath(pathname)] ?? 'default';
 }

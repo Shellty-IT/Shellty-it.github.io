@@ -97,7 +97,7 @@ describe('ChatWindow', () => {
             answers: { service: 'website', hasSite: 'yes_fix', timeline: 'asap' },
             chatSummary: '',
         }));
-        expect(loadLeadSession().leadSent).toEqual({ name: '' });
+        expect(loadLeadSession().leadSent).toBe(true);
         expect(loadLeadSession().qualifier).toBeNull();
     });
 
@@ -241,7 +241,7 @@ describe('ChatWindow and the qualifier', () => {
     });
 
     it('does not ask for contact again after a lead was sent', async () => {
-        updateLeadSession({ leadSent: { name: '' }, submissionSession: submissionSession(60) });
+        updateLeadSession({ leadSent: true, submissionSession: submissionSession(60) });
         renderWithProviders(<ChatWindow onClose={jest.fn()} />);
         expect(await screen.findByText(chat.nodes.sent)).toBeVisible();
         expect(screen.queryByRole('button', { name: steps.service.options.website.label })).toBeNull();
@@ -252,7 +252,7 @@ describe('ChatWindow and the qualifier', () => {
     });
 
     it('asks for the number again when a note can no longer reach the earlier lead', async () => {
-        updateLeadSession({ leadSent: { name: '' }, submissionSession: submissionSession(60) });
+        updateLeadSession({ leadSent: true, submissionSession: submissionSession(60) });
         submitLeadNote.mockRejectedValueOnce(new LeadApiError(401, 'invalid_session'));
         renderWithProviders(<ChatWindow onClose={jest.fn()} />);
         await screen.findByText(chat.nodes.sent);
@@ -287,8 +287,8 @@ describe('LeadChat teaser', () => {
         expect(screen.queryByText(chat.teasers.services)).not.toBeInTheDocument();
     });
 
-    it('does not show the teaser on the contact page', () => {
-        renderLauncher('/contact');
+    it.each(['/contact', '/contact/'])('does not show the teaser on %s', (path) => {
+        renderLauncher(path);
         waitForTeaser();
         expect(screen.getByRole('button', { name: chat.launcherAria })).toBeInTheDocument();
         expect(screen.queryByText(chat.teasers.default)).not.toBeInTheDocument();

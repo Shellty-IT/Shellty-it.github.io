@@ -79,3 +79,55 @@ it('continues to authenticate AI chat sessions through Turnstile', async () => {
     expect(global.fetch.mock.calls[1][0]).toBe(`${WORKER}/chat`);
     expect(JSON.parse(global.fetch.mock.calls[1][1].body).context).toBe('Odpowiedzi formularza');
 });
+
+const freshSession = (token) => result(200, { token, expiresAt: new Date(Date.now() + 600_000).toISOString() });
+const sentTokens = () => global.fetch.mock.calls.map(([url, request]) => [url.replace(WORKER, ''), request.headers.Authorization]);
+
+it('renews a rejected submission session once and repeats the submission', async () => {
+    saveSession();
+    global.fetch
+        .mockResolvedValueOnce(result(401, { error: 'invalid_session' }))
+        .mockResolvedValueOnce(freshSession('renewed'))
+        .mockResolvedValueOnce(result(201, { ok: true }));
+
+    await expect(api.submitLead(lead)).resolves.toEqual({ ok: true });
+    expect(sentTokens()).toEqual([
+        ['/lead', 'Bearer signed'],
+        ['/lead/session', undefined],
+        ['/lead', 'Bearer renewed'],
+    ]);
+});
+
+it('gives up when the renewed session is rejected too', async () => {
+    saveSession();
+    global.fetch
+        .mockResolvedValueOnce(result(401, { error: 'invalid_session' }))
+        .mockResolvedValueOnce(freshSession('renewed'))
+        .mockResolvedValueOnce(result(401, { error: 'invalid_session' }));
+
+    await expect(api.submitLead(lead)).rejects.toMatchObject({ status: 401 });
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+});
+
+it('does not repeat a submission rejected for another reason', async () => {
+    saveSession();
+    global.fetch.mockResolvedValueOnce(result(429, { error: 'rate_limited' }));
+    await expect(api.submitLead(lead)).rejects.toMatchObject({ status: 429, code: 'rate_limited' });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+it('shares one verification between simultaneous chat messages', async () => {
+    getTurnstileToken.mockResolvedValue('challenge-token');
+    global.fetch.mockImplementation(async (url) => (
+        url.endsWith('/session') ? freshSession('chat') : result(200, { reply: 'Odpowiedź' })
+    ));
+    const message = { messages: [{ role: 'user', content: 'Pytanie' }], lang: 'pl', page: '/' };
+
+    await Promise.all([api.sendChatMessage(message), api.sendChatMessage(message)]);
+    expect(getTurnstileToken).toHaveBeenCalledTimes(1);
+    expect(sentTokens()).toEqual([
+        ['/session', undefined],
+        ['/chat', 'Bearer chat'],
+        ['/chat', 'Bearer chat'],
+    ]);
+});

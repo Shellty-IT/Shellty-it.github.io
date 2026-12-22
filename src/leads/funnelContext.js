@@ -16,13 +16,12 @@ export function clearQualifierAnswers() {
     updateLeadSession({ qualifier: null });
 }
 
-export function sentLead() {
-    const lead = loadLeadSession().leadSent;
-    return lead && canAddLeadNote() ? lead : null;
+export function isLeadSent() {
+    return Boolean(loadLeadSession().leadSent) && canAddLeadNote();
 }
 
-export function markLeadSent(name) {
-    updateLeadSession({ leadSent: { name } });
+export function markLeadSent() {
+    updateLeadSession({ leadSent: true });
 }
 
 export function qualifierSummary(t, answers) {

@@ -1,15 +1,21 @@
 import pl from '../locales/pl/translation.json';
 import en from '../locales/en/translation.json';
-import { CHAT_NODES, pageKey } from './chatScenario';
+import { pageKey } from './chatScenario';
 
 const LOCALES = { pl, en };
+const CHAT_NODES = ['start', 'contact', 'contactEmergency', 'fallback', 'thanks', 'sent', 'noted', 'noteFailed'];
 
 describe('chat scenario', () => {
-    it('matches teasers to the current page', () => {
-        expect(pageKey('/')).toBe('home');
-        expect(pageKey('/services')).toBe('services');
-        expect(pageKey('/portfolio')).toBe('portfolio');
-        expect(pageKey('/about')).toBe('default');
+    it.each([
+        ['/', 'home'],
+        ['/services', 'services'],
+        ['/services/', 'services'],
+        ['/portfolio', 'portfolio'],
+        ['/portfolio/', 'portfolio'],
+        ['/about/', 'default'],
+        ['/portfolio/shellty-pulse/', 'default'],
+    ])('matches the teaser on %s', (pathname, key) => {
+        expect(pageKey(pathname)).toBe(key);
     });
 });
 

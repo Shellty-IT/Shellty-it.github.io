@@ -16,7 +16,6 @@ import "./SectionTitle.css";
  * @param {string} num      - dwucyfrowy numer sekcji, np. "02"
  * @param {string} title    - tekst tytułu (np. "Bio")
  * @param {string} [sub]    - krótki podtytuł pod tytułem
- * @param {boolean} [hovered] - stan hovera dziedziczony z obszaru nagłówka sekcji
  * @param {"h1"|"h2"} [as]  - poziom nagłówka (domyślnie h1)
  * @param {string} [className] - dodatkowa klasa na wrapperze
  */
@@ -24,7 +23,6 @@ const SectionTitle = ({
     num,
     title,
     sub,
-    hovered = false,
     as: Tag = "h1",
     className = "",
 }) => {
@@ -75,7 +73,6 @@ const SectionTitle = ({
         "sec-head",
         armed ? "sec-head--armed" : "",
         inView ? "sec-head--in" : "",
-        hovered ? "sec-head--hovered" : "",
         className,
     ]
         .filter(Boolean)

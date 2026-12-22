@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import './CustomCursor.css';
 
 const TRAIL_COUNT = 5;
@@ -26,20 +27,11 @@ const safeClosest = (target, selector) => {
 };
 
 const CustomCursor = () => {
-    const [hasPointer, setHasPointer] = useState(
-        () => typeof window !== 'undefined' && window.matchMedia(POINTER_QUERY).matches
-    );
+    const hasPointer = useMediaQuery(POINTER_QUERY);
 
     const dotRef = useRef(null);
     const ringRef = useRef(null);
     const trailRefs = useRef([]);
-
-    useEffect(() => {
-        const mql = window.matchMedia(POINTER_QUERY);
-        const onChange = (e) => setHasPointer(e.matches);
-        mql.addEventListener('change', onChange);
-        return () => mql.removeEventListener('change', onChange);
-    }, []);
 
     useEffect(() => {
         if (hasPointer) document.documentElement.classList.add('has-custom-cursor');

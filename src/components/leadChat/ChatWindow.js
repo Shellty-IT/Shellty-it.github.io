@@ -8,25 +8,23 @@ import { loadLeadSession, updateLeadSession } from '../../leads/leadSession';
 import { isLeadNoteUnavailable, sendChatMessage, submitLead, submitLeadNote } from '../../leads/leadApi';
 import {
     clearQualifierAnswers,
+    isLeadSent,
     markLeadSent,
     qualifierAnswers,
     qualifierSummary,
     saveQualifierAnswers,
-    sentLead,
     summaryText,
 } from '../../leads/funnelContext';
 import { trackEvent } from '../../leads/funnelEvents';
 import PrivacyPolicyModal from '../contact/PrivacyPolicyModal';
 import avatarSmall from '../../assets/avatar/tomek_small.webp';
 import { setBackgroundPaused } from '../../background/backgroundPause';
-import { BotTurn, TypingIndicator, UserMessage, scrollToTurn } from '../leadQualifier/Chat';
+import { BotTurn, TypingIndicator, UserMessage, scrollToEnd, scrollToTurn, typingDelay } from '../leadQualifier/Chat';
 import PhoneStep from '../leadQualifier/PhoneStep';
 import TileStep from '../leadQualifier/TileStep';
 import '../leadQualifier/QualifierModal.css';
 
 const STATE_VERSION = 2;
-const TYPING_DELAY_MS = 600;
-const REDUCED_TYPING_DELAY_MS = 150;
 const PREVIOUS_REPLY_OFFSET = 72;
 const MAX_MESSAGE = 500;
 const MAX_SUMMARY = 2000;
@@ -34,17 +32,13 @@ const MAX_ASSISTANT_CONTEXT = 1000;
 const HISTORY_LIMIT = 16;
 const FULL_SCREEN_QUERY = '(max-width: 640px)';
 
-function prefersReducedMotion() {
-    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
 function pendingStep(answers) {
     return conversationSteps(answers).at(-1);
 }
 
 function withSharedProgress(state) {
     if (state.submitted) return state;
-    if (sentLead()) return { ...state, submitted: true, turns: [...state.turns, { from: 'bot', node: 'sent' }] };
+    if (isLeadSent()) return { ...state, submitted: true, turns: [...state.turns, { from: 'bot', node: 'sent' }] };
     const answers = qualifierAnswers();
     if (JSON.stringify(answers) === JSON.stringify(state.answers)) return state;
     const pending = pendingStep(answers);
@@ -58,7 +52,7 @@ function withSharedProgress(state) {
 function initialState() {
     const saved = loadLeadSession().chat;
     if (saved?.version === STATE_VERSION && saved.turns?.length > 0) return withSharedProgress(saved);
-    if (sentLead()) return { version: STATE_VERSION, answers: {}, submitted: true, turns: [{ from: 'bot', node: 'sent' }] };
+    if (isLeadSent()) return { version: STATE_VERSION, answers: {}, submitted: true, turns: [{ from: 'bot', node: 'sent' }] };
     const answers = qualifierAnswers();
     return { version: STATE_VERSION, answers, submitted: false, turns: [{ from: 'bot', step: pendingStep(answers) }] };
 }
@@ -78,7 +72,7 @@ export default function ChatWindow({ open = true, onClose }) {
     const { turns, answers, submitted } = state;
     const lastIndex = turns.length - 1;
     const current = turns[lastIndex];
-    const lang = i18n.language === 'en' ? 'en' : 'pl';
+    const lang = i18n.language;
     const emergency = answers.service === 'emergency';
     const [revealedIndex, setRevealedIndex] = useState(lastIndex - 1);
     const typing = revealedIndex < lastIndex;
@@ -111,20 +105,18 @@ export default function ChatWindow({ open = true, onClose }) {
 
     useEffect(() => {
         if (revealedIndex >= lastIndex) return undefined;
-        const delay = prefersReducedMotion() ? REDUCED_TYPING_DELAY_MS : TYPING_DELAY_MS;
-        const timer = setTimeout(() => setRevealedIndex(lastIndex), delay);
+        const timer = setTimeout(() => setRevealedIndex(lastIndex), typingDelay());
         return () => clearTimeout(timer);
     }, [lastIndex, revealedIndex]);
 
     useEffect(() => {
         if (!open) return;
-        const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
         if (typing || waiting) {
-            logRef.current?.scrollTo?.({ top: logRef.current.scrollHeight, behavior });
+            scrollToEnd(logRef.current);
             return;
         }
         if (!showingPhone) promptRef.current?.focus({ preventScroll: true });
-        scrollToTurn(logRef.current, currentTurnRef.current, PREVIOUS_REPLY_OFFSET, behavior);
+        scrollToTurn(logRef.current, currentTurnRef.current, PREVIOUS_REPLY_OFFSET);
     }, [open, typing, waiting, lastIndex, showingPhone]);
 
     const botMessages = (turn) => {
@@ -240,7 +232,7 @@ export default function ChatWindow({ open = true, onClose }) {
             answers,
             chatSummary: turns.filter((turn) => turn.typed).map((turn) => turn.text).join(' → ').slice(0, MAX_SUMMARY),
         });
-        markLeadSent('');
+        markLeadSent();
         clearQualifierAnswers();
         trackEvent('lead_submitted', { source: 'chat' });
         setState((previous) => ({

@@ -25,24 +25,11 @@
     gap: 0;
 }
 
-.about__header-hover-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    width: fit-content;
-}
-
 /* Ikona sekcji – floating */
 .dna {
     width: 240px;
     height: 240px;
     margin-bottom: -10px;
-}
-
-/* Tytuł sekcji: patrz components/sectionTitle/SectionTitle.css */
-.about__header-hover-area .sec-head {
-    margin-top: 8px;
 }
 
 /* ─── Grid treści ─── */

@@ -1,4 +1,4 @@
-import React, { useState, memo } from "react";
+import React, { memo } from "react";
 import "./Skills.css";
 import {
     FaWindows,
@@ -154,7 +154,6 @@ const SKILL_GROUPS = [
 // ─── Główny komponent ─────────────────────────────────────────────────────────
 const Skills = () => {
     const { t } = useTranslation();
-    const [titleHovered, setTitleHovered] = useState(false);
 
     return (
         <section id="skills" className="skills">
@@ -169,16 +168,11 @@ const Skills = () => {
                         glow={skillsGlow}
                     />
 
-                    <div
-                        className="skills__header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <SectionTitle
                             num="05"
                             title={t("skills.title")}
                             sub={t("skills.sub")}
-                            hovered={titleHovered}
                         />
                     </div>
                 </header>

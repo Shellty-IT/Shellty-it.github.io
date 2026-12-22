@@ -1,74 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { FaTimes } from 'react-icons/fa';
-import { setPageFrozen } from '../../background/backgroundPause';
+import { useDialog } from '../../hooks/useDialog';
 import './VideoModal.css';
 
 /**
  * Wspólny modal wideo (pionowy 9:16, wyśrodkowany na ciemnej nakładce).
- * Obsługuje focus trap, przywrócenie fokusa, Escape oraz stan ładowania.
  * Używany w Portfolio i w sekcji Usługi.
  */
-const VideoModal = ({ isOpen, onClose, videoUrl, title, t }) => {
+const VideoModal = ({ onClose, videoUrl, title }) => {
+    const { t } = useTranslation();
     const overlayRef = useRef(null);
     const closeBtnRef = useRef(null);
-    const lastActiveRef = useRef(null);
     const [frameLoaded, setFrameLoaded] = useState(false);
 
-    useEffect(() => {
-        if (isOpen) {
-            lastActiveRef.current = document.activeElement;
-            document.body.style.overflow = 'hidden';
-            setPageFrozen(true);
-            setFrameLoaded(false);
-            const focusTimer = setTimeout(() => closeBtnRef.current?.focus(), 0);
-            return () => {
-                clearTimeout(focusTimer);
-                document.body.style.overflow = '';
-                setPageFrozen(false);
-            };
-        } else {
-            document.body.style.overflow = '';
-            if (lastActiveRef.current instanceof HTMLElement) {
-                lastActiveRef.current.focus();
-                lastActiveRef.current = null;
-            }
-        }
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const handleKey = (e) => {
-            if (e.key === 'Escape') {
-                onClose();
-                return;
-            }
-            if (e.key !== 'Tab') return;
-
-            const focusables = overlayRef.current?.querySelectorAll(
-                'button, iframe, [href], [tabindex]:not([tabindex="-1"])'
-            );
-            if (!focusables?.length) return;
-
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        };
-        window.addEventListener('keydown', handleKey);
-        return () => window.removeEventListener('keydown', handleKey);
-    }, [isOpen, onClose]);
-
-    if (!isOpen) return null;
+    useDialog(overlayRef, onClose, { initialFocusRef: closeBtnRef });
 
     const embedUrl = videoUrl.replace('vimeo.com/', 'player.vimeo.com/video/') + '?autoplay=1&title=0&byline=0&portrait=0';
 

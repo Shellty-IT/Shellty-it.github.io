@@ -4,7 +4,6 @@ import './styles/Portfolio.css';
 import './styles/PortfolioIcon.css';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
-import './styles/TestAccount.css';
 import { useTranslation, Trans } from 'react-i18next';
 import { getProjects } from './projects';
 import { ProjectCover, projectPath } from './ProjectParts';
@@ -81,7 +80,6 @@ const ProjectTile = ({ project, first }) => (
 const Portfolio = () => {
     const { t, i18n } = useTranslation();
     const currentLanguage = i18n.language;
-    const [titleHovered, setTitleHovered] = useState(false);
     const [activeFilter, setActiveFilter] = useState('all');
 
     const projects = useMemo(() => getProjects(t, currentLanguage), [t, currentLanguage]);
@@ -115,16 +113,11 @@ const Portfolio = () => {
                         size="200"
                     />
 
-                    <div
-                        className="portfolio-header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <SectionTitle
                             num="06"
                             title={t('portfolio.title')}
                             sub={t('portfolio.sub')}
-                            hovered={titleHovered}
                         />
                     </div>
                     <div className="portfolio-intro">

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIconPhase } from '../../hooks/useIconPhase';
 import { HashLink } from 'react-router-hash-link';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,8 @@ import {
     FaUserGroup,
     FaStar,
     FaQuoteLeft,
+    FaComments,
+    FaSliders,
 } from 'react-icons/fa6';
 import './Services.css';
 import VideoModal from '../video/VideoModal';
@@ -33,6 +35,16 @@ const NODE_POINTS = [
     { id: 7, x: '50%', y: '88%' },
     { id: 8, x: '78%', y: '78%' },
 ];
+
+const CompassIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" style={{ width: '1em', height: '1em' }}>
+        <path d="M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm188.3-108.9c-7.6 3.5-13.3 10.6-14.8 19.1l-24 136c-2.3 12.9 4.8 25.7 17 30.7l128 52c7.7 3.1 16.4 2.1 23.2-2.7s10.8-12.8 10.5-21.2l-4-112c-.2-5.8-2.5-11.3-6.5-15.5L224.7 142.6c-6.2-6.5-15.3-9.1-24.4-5.5z" />
+    </svg>
+);
+
+const CARD_ICONS = [FaWindowMaximize, FaLayerGroup, FaScrewdriverWrench, FaHeadset];
+const WHY_ICONS = [FaLayerGroup, FaComments, CompassIcon, FaSliders];
+const ICON_KICK_DURATION_MS = 1700;
 
 const SERVICES_VIMEO_ID = '1211675729';
 const SERVICES_VIMEO_URL = `https://vimeo.com/${SERVICES_VIMEO_ID}`;
@@ -80,7 +92,6 @@ const ServicesShowreel = ({ t, onPlay }) => {
 
 const Services = () => {
     const { t } = useTranslation();
-    const [titleHovered, setTitleHovered] = useState(false);
     const [videoOpen, setVideoOpen] = useState(false);
     const [iconKicked, setIconKicked] = useState(false);
     const iconKickTimeoutRef = useRef(null);
@@ -89,35 +100,20 @@ const Services = () => {
     const intro = t('services.intro');
     const introHtml = useMemo(() => withPulseGlow(intro), [intro]);
 
-    useEffect(() => {
-        return () => {
-            if (iconKickTimeoutRef.current) {
-                clearTimeout(iconKickTimeoutRef.current);
-            }
-
-            if (iconKickRafRef.current) {
-                cancelAnimationFrame(iconKickRafRef.current);
-            }
-        };
+    const cancelIconKick = useCallback(() => {
+        clearTimeout(iconKickTimeoutRef.current);
+        cancelAnimationFrame(iconKickRafRef.current);
     }, []);
 
+    useEffect(() => cancelIconKick, [cancelIconKick]);
+
     const handleIconKick = () => {
-        if (iconKickTimeoutRef.current) {
-            clearTimeout(iconKickTimeoutRef.current);
-        }
-
-        if (iconKickRafRef.current) {
-            cancelAnimationFrame(iconKickRafRef.current);
-        }
-
+        cancelIconKick();
         setIconKicked(false);
 
         iconKickRafRef.current = requestAnimationFrame(() => {
             setIconKicked(true);
-
-            iconKickTimeoutRef.current = setTimeout(() => {
-                setIconKicked(false);
-            }, 1700);
+            iconKickTimeoutRef.current = setTimeout(() => setIconKicked(false), ICON_KICK_DURATION_MS);
         });
     };
 
@@ -128,7 +124,7 @@ const Services = () => {
         }
     };
 
-    const cards = [FaWindowMaximize, FaLayerGroup, FaScrewdriverWrench, FaHeadset].map((Icon, i) => {
+    const cards = CARD_ICONS.map((Icon, i) => {
         const key = `services.card${i + 1}`;
         return {
             icon: <Icon />,
@@ -146,40 +142,11 @@ const Services = () => {
         desc: t(`services.step${n}.desc`),
     }));
 
-    const whys = [
-        {
-            icon: <FaLayerGroup />,
-            title: t('services.why1.title'),
-            desc: t('services.why1.desc'),
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" fill="currentColor" style={{ width: '1em', height: '1em' }}>
-                    <path d="M208 352c114.9 0 208-78.8 208-176S322.9 0 208 0S0 78.8 0 176c0 38.6 14.7 74.3 39.6 103.4c-3.5 9.4-8.7 17.7-14.2 24.7c-4.8 6.2-9.7 11-13.3 14.3c-1.8 1.6-3.3 2.9-4.3 3.7c-.5 .4-.8 .7-1 .8l-.2 .2 0 0 0 0C1 327.2-1.4 334.4 .8 340.9S9.1 352 16 352c21.8 0 43.8-5.6 62.1-12.5c9.2-3.5 17.8-7.4 25.2-11.4C134.1 343.3 169.8 352 208 352zM448 176c0 112.3-99.1 196.9-216.5 207C255.8 457.4 336.4 512 432 512c38.2 0 73.9-8.7 104.7-23.9c7.5 4 16 7.9 25.2 11.4c18.3 6.9 40.3 12.5 62.1 12.5c6.9 0 13.1-4.5 15.2-11.1c2.1-6.6-.2-13.8-5.8-17.9l0 0 0 0-.2-.2c-.2-.2-.5-.4-1-.8c-1-.8-2.5-2-4.3-3.7c-3.6-3.3-8.5-8.1-13.3-14.3c-5.5-7-10.7-15.4-14.2-24.7c24.9-29 39.6-64.7 39.6-103.4c0-92.8-84.9-168.9-192.6-175.5c.4 5.1 .6 10.3 .6 15.5z" />
-                </svg>
-            ),
-            title: t('services.why2.title'),
-            desc: t('services.why2.desc'),
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" style={{ width: '1em', height: '1em' }}>
-                    <path d="M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm188.3-108.9c-7.6 3.5-13.3 10.6-14.8 19.1l-24 136c-2.3 12.9 4.8 25.7 17 30.7l128 52c7.7 3.1 16.4 2.1 23.2-2.7s10.8-12.8 10.5-21.2l-4-112c-.2-5.8-2.5-11.3-6.5-15.5L224.7 142.6c-6.2-6.5-15.3-9.1-24.4-5.5z" />
-                </svg>
-            ),
-            title: t('services.why3.title'),
-            desc: t('services.why3.desc'),
-        },
-        {
-            icon: (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" style={{ width: '1em', height: '1em' }}>
-                    <path d="M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z" />
-                </svg>
-            ),
-            title: t('services.why4.title'),
-            desc: t('services.why4.desc'),
-        },
-    ];
+    const whys = WHY_ICONS.map((Icon, i) => ({
+        icon: <Icon />,
+        title: t(`services.why${i + 1}.title`),
+        desc: t(`services.why${i + 1}.desc`),
+    }));
 
     const reviews = t('services.reviews.items', { returnObjects: true, defaultValue: [] });
 
@@ -187,17 +154,13 @@ const Services = () => {
         <section id="services" className="svc">
             <div className="svc__container">
                 <header className="svc__header">
-                    <div
-                        className="svc__header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <div
                             ref={iconRef}
                             className={`svc-icon-wrap svc-icon-wrap--${iconPhase}${iconKicked ? ' svc-icon-wrap--kick' : ''}`}
                             role="button"
                             tabIndex={0}
-                            aria-label="Zakręć ikoną usług"
+                            aria-label={t('services.spinIconAria')}
                             onPointerDown={handleIconKick}
                             onKeyDown={handleIconKickKeyDown}
                         >
@@ -246,7 +209,6 @@ const Services = () => {
                             num="03"
                             title={t('services.title')}
                             sub={t('services.sub')}
-                            hovered={titleHovered}
                         />
                     </div>
                 </header>
@@ -358,13 +320,13 @@ const Services = () => {
                 </div>
             </div>
 
-            <VideoModal
-                isOpen={videoOpen}
-                onClose={() => setVideoOpen(false)}
-                videoUrl={SERVICES_VIMEO_URL}
-                title={t('services.showreel.iframeTitle')}
-                t={t}
-            />
+            {videoOpen && (
+                <VideoModal
+                    onClose={() => setVideoOpen(false)}
+                    videoUrl={SERVICES_VIMEO_URL}
+                    title={t('services.showreel.iframeTitle')}
+                />
+            )}
         </section>
     );
 };

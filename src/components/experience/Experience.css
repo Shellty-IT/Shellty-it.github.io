@@ -24,19 +24,6 @@
     gap: 0;
 }
 
-.exp__header-hover-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    width: fit-content;
-}
-
-/* Tytuł sekcji: patrz components/sectionTitle/SectionTitle.css */
-.exp__header-hover-area .sec-head {
-    margin-top: 8px;
-}
-
 /* ─── Ikona ─── */
 .exp-icon {
     width: 260px;

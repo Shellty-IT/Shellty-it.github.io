@@ -8,8 +8,8 @@ import { changeLanguage } from '../../i18n';
 import homeIcon from '../../assets/icons/home/home.webp';
 import homeGlow from '../../assets/icons/home/home_glow.webp';
 
-const LanguageSwitcher = ({ className, language, onChange }) => (
-    <div className={className} data-lang={language} role="group" aria-label="Wybór języka">
+const LanguageSwitcher = ({ className, label, language, onChange }) => (
+    <div className={className} data-lang={language} role="group" aria-label={label}>
         {['pl', 'en'].map((lang) => (
             <button
                 key={lang}
@@ -69,11 +69,7 @@ const Navbar = () => {
     }, [location.pathname, closeMenu]);
 
     useEffect(() => {
-        if (isMenuOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
+        document.body.style.overflow = isMenuOpen ? 'hidden' : '';
         return () => { document.body.style.overflow = ''; };
     }, [isMenuOpen]);
 
@@ -104,7 +100,7 @@ const Navbar = () => {
                 <div
                     className={`nav__rail${isMenuOpen ? ' open' : ''}`}
                     role="navigation"
-                    aria-label="Nawigacja główna"
+                    aria-label={t('nav.mainAria')}
                 >
                     {NAV_ITEMS.map((item) => (
                         <NavLink
@@ -126,6 +122,7 @@ const Navbar = () => {
                     {/* Language switcher w szufladzie (tylko mobile) */}
                     <LanguageSwitcher
                         className="nav__lang--drawer"
+                        label={t('nav.languageAria')}
                         language={i18n.language}
                         onChange={handleLangChange}
                     />
@@ -134,6 +131,7 @@ const Navbar = () => {
                 {/* Language switcher – prawa krawędź */}
                 <LanguageSwitcher
                     className="nav__lang"
+                    label={t('nav.languageAria')}
                     language={i18n.language}
                     onChange={handleLangChange}
                 />
@@ -142,7 +140,7 @@ const Navbar = () => {
                 <button
                     className={`nav__burger${isMenuOpen ? ' open' : ''}`}
                     onClick={toggleMenu}
-                    aria-label={isMenuOpen ? 'Zamknij menu' : 'Otwórz menu'}
+                    aria-label={t(isMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')}
                     aria-expanded={isMenuOpen}
                 >
                     <span />

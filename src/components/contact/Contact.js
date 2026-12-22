@@ -4,6 +4,7 @@ import "./Contact.css";
 import { useTranslation } from "react-i18next";
 import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
+import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import {
     FaEnvelope,
@@ -28,23 +29,43 @@ const ICON_NODES = [
     { id: 7, x: "70%", y: "75%" },
 ];
 
+const EMPTY_FORM = { name: "", email: "", message: "" };
+const UNTOUCHED = { name: false, email: false, message: false };
+const ALL_TOUCHED = { name: true, email: true, message: true };
+
+function Field({ as: Control = "input", name, label, error, ...controlProps }) {
+    const errorId = `err-${name}`;
+    return (
+        <label className={error ? "field has-error" : "field"}>
+            <span className="field-label">{label}</span>
+            <Control
+                name={name}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? errorId : undefined}
+                {...controlProps}
+            />
+            {error && (
+                <span id={errorId} className="error-text" role="alert">
+                    {error}
+                </span>
+            )}
+        </label>
+    );
+}
+
 export default function Contact() {
     const { t, i18n } = useTranslation();
     const messageRef = useRef(null);
-    const [form, setForm] = useState({ name: "", email: "", message: "" });
-    const [touched, setTouched] = useState({ name: false, email: false, message: false });
+    const [form, setForm] = useState(EMPTY_FORM);
+    const [touched, setTouched] = useState(UNTOUCHED);
     const [status, setStatus] = useState({ loading: false, ok: null, text: "" });
-    const [titleHovered, setTitleHovered] = useState(false);
     const [showPrivacy, setShowPrivacy] = useState(false);
-
-    const emailOk = (v) =>
-        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).toLowerCase());
 
     const validate = (values) => {
         const errors = {};
         if (!values.name.trim()) errors.name = t("contact.errors.name");
         if (!values.email.trim()) errors.email = t("contact.errors.emailRequired");
-        else if (!emailOk(values.email)) errors.email = t("contact.errors.emailInvalid");
+        else if (!isValidEmail(values.email.trim())) errors.email = t("contact.errors.emailInvalid");
         if (!values.message.trim()) errors.message = t("contact.errors.message");
         return errors;
     };
@@ -63,7 +84,7 @@ export default function Contact() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setTouched({ name: true, email: true, message: true });
+        setTouched(ALL_TOUCHED);
 
         if (Object.keys(errors).length) {
             setStatus({ loading: false, ok: false, text: t("contact.errors.fillAll") });
@@ -79,18 +100,23 @@ export default function Contact() {
                 message: form.message.trim(),
                 source: 'contact',
                 page: window.location.pathname,
-                lang: i18n.language === 'en' ? 'en' : 'pl',
+                lang: i18n.language,
             });
             setStatus({ loading: false, ok: true, text: t("contact.status.ok") });
-            setForm({ name: "", email: "", message: "" });
-            setTouched({ name: false, email: false, message: false });
+            setForm(EMPTY_FORM);
+            setTouched(UNTOUCHED);
         } catch {
             setStatus({ loading: false, ok: false, text: t("contact.status.network") });
         }
     };
 
-    const fieldClass = (key) =>
-        touched[key] && errors[key] ? "field has-error" : "field";
+    const fieldProps = (name) => ({
+        name,
+        value: form[name],
+        error: touched[name] && errors[name],
+        onChange: handleChange,
+        onBlur: handleBlur,
+    });
 
     const starters = t("contact.starters.items", { returnObjects: true, defaultValue: [] });
 
@@ -118,16 +144,11 @@ export default function Contact() {
                         glow={contactGlow}
                     />
 
-                    <div
-                        className="contact-header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <SectionTitle
                             num="07"
                             title={t("contact.title")}
                             sub={t("contact.sub")}
-                            hovered={titleHovered}
                         />
                     </div>
                 </header>
@@ -139,44 +160,20 @@ export default function Contact() {
                     <div className="contact-card">
                         <form className="contact-form" onSubmit={handleSubmit} noValidate>
 
-                            <label className={fieldClass("name")}>
-                                <span className="field-label">{t("contact.fields.name")}</span>
-                                <input
-                                    name="name"
-                                    maxLength={60}
-                                    value={form.name}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    placeholder={`// ${t("contact.fields.phName")}`}
-                                    aria-invalid={touched.name && !!errors.name}
-                                    aria-describedby="err-name"
-                                />
-                                {touched.name && errors.name && (
-                                    <span id="err-name" className="error-text" role="alert">
-                                    {errors.name}
-                                </span>
-                                )}
-                            </label>
+                            <Field
+                                {...fieldProps("name")}
+                                label={t("contact.fields.name")}
+                                maxLength={60}
+                                placeholder={`// ${t("contact.fields.phName")}`}
+                            />
 
-                            <label className={fieldClass("email")}>
-                                <span className="field-label">{t("contact.fields.email")}</span>
-                                <input
-                                    name="email"
-                                    maxLength={254}
-                                    type="email"
-                                    value={form.email}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    placeholder={`// ${t("contact.fields.phEmail")}`}
-                                    aria-invalid={touched.email && !!errors.email}
-                                    aria-describedby="err-email"
-                                />
-                                {touched.email && errors.email && (
-                                    <span id="err-email" className="error-text" role="alert">
-                                    {errors.email}
-                                </span>
-                                )}
-                            </label>
+                            <Field
+                                {...fieldProps("email")}
+                                label={t("contact.fields.email")}
+                                type="email"
+                                maxLength={MAX_EMAIL_LENGTH}
+                                placeholder={`// ${t("contact.fields.phEmail")}`}
+                            />
 
                             {Array.isArray(starters) && starters.length > 0 && (
                                 <div
@@ -202,26 +199,15 @@ export default function Contact() {
                                 </div>
                             )}
 
-                            <label className={fieldClass("message")}>
-                                <span className="field-label">{t("contact.fields.message")}</span>
-                                <textarea
-                                    ref={messageRef}
-                                    name="message"
-                                    maxLength={4000}
-                                    rows="6"
-                                    value={form.message}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    placeholder={`// ${t("contact.fields.phMessage")}`}
-                                    aria-invalid={touched.message && !!errors.message}
-                                    aria-describedby="err-message"
-                                />
-                                {touched.message && errors.message && (
-                                    <span id="err-message" className="error-text" role="alert">
-                                    {errors.message}
-                                </span>
-                                )}
-                            </label>
+                            <Field
+                                {...fieldProps("message")}
+                                as="textarea"
+                                ref={messageRef}
+                                label={t("contact.fields.message")}
+                                maxLength={4000}
+                                rows="6"
+                                placeholder={`// ${t("contact.fields.phMessage")}`}
+                            />
 
                             <div className="contact-send">
                                 <button type="submit" disabled={status.loading}>

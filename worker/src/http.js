@@ -1,4 +1,6 @@
 const MAX_BODY_CHARS = 16 * 1024;
+const MAX_PAGE = 200;
+const LANGS = ["pl", "en"];
 
 export class HttpError extends Error {
   constructor(status, code, details = {}) {
@@ -46,6 +48,16 @@ export function readText(body, field, maxLength, errors) {
     return "";
   }
   return trimmed;
+}
+
+export function readPage(body, errors) {
+  return readText(body, "page", MAX_PAGE, errors);
+}
+
+export function readLang(body, errors) {
+  const lang = body.lang ?? "pl";
+  if (!LANGS.includes(lang)) errors.lang = "invalid";
+  return lang;
 }
 
 export function assertValid(errors) {

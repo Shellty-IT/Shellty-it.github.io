@@ -37,14 +37,42 @@ function formatLeadNotification(lead) {
   return { subject, text: message };
 }
 
-export async function deliverLeadNotifications(env) {
-  const { RESEND_API_KEY: apiKey, LEAD_MAIL_FROM: from, LEAD_MAIL_TO: to } = env;
+async function sendLeadEmail(env, lead, notificationId) {
+  try {
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `shellty/${lead.lead_id}/${notificationId}`,
+      },
+      body: JSON.stringify({
+        from: env.LEAD_MAIL_FROM,
+        to: [env.LEAD_MAIL_TO],
+        ...formatLeadNotification(lead),
+        ...(lead.email && { reply_to: lead.email }),
+      }),
+      redirect: "manual",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      const retryable = response.status >= 500 || [408, 409, 429].includes(response.status);
+      return { failure: `http_${response.status}`, retryable };
+    }
+    const { id } = await response.json();
+    if (typeof id !== "string" || !id) throw new Error("missing_message_id");
+    return { providerId: id };
+  } catch {
+    return { failure: "response_unavailable", retryable: true };
+  }
+}
 
+export async function deliverLeadNotifications(env) {
   const { results } = await env.DB.prepare(
     `SELECT id FROM lead_notifications WHERE next_attempt_at <= ?1 AND accepted_at IS NULL AND failed_at IS NULL
      ORDER BY next_attempt_at, id LIMIT ?2`,
   ).bind(Date.now(), BATCH_SIZE).all();
-  if (!apiKey || !from || !to) {
+  if (!env.RESEND_API_KEY || !env.LEAD_MAIL_FROM || !env.LEAD_MAIL_TO) {
     if (results.length) console.error({ event: "lead_notification_failed", reason: "missing_configuration" });
     return;
   }
@@ -64,35 +92,9 @@ export async function deliverLeadNotifications(env) {
     ).bind(id).first();
     if (!lead) continue;
 
-    let providerId;
-    let failure = "retry_window_expired";
-    let retryable = false;
-    if (now < lead.first_attempt_at + RETRY_WINDOW_MS) {
-      try {
-        const response = await fetch(RESEND_ENDPOINT, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": `shellty/${lead.lead_id}/${id}`,
-          },
-          body: JSON.stringify({ from, to: [to], ...formatLeadNotification(lead), ...(lead.email && { reply_to: lead.email }) }),
-          redirect: "manual",
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        });
-        if (response.ok) {
-          const result = await response.json();
-          if (typeof result.id !== "string" || !result.id) throw new Error("missing_message_id");
-          providerId = result.id;
-        } else {
-          failure = `http_${response.status}`;
-          retryable = response.status >= 500 || [408, 409, 429].includes(response.status);
-        }
-      } catch {
-        failure = "response_unavailable";
-        retryable = true;
-      }
-    }
+    const { providerId, failure, retryable } = now < lead.first_attempt_at + RETRY_WINDOW_MS
+      ? await sendLeadEmail(env, lead, id)
+      : { failure: "retry_window_expired", retryable: false };
 
     if (providerId) {
       await env.DB.prepare("UPDATE lead_notifications SET accepted_at = ?1, provider_id = ?2, last_error = NULL WHERE id = ?3")

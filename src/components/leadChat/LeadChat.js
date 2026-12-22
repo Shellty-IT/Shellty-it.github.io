@@ -5,6 +5,7 @@ import avatarSmall from '../../assets/avatar/tomek_small.webp';
 import { pageKey } from '../../leads/chatScenario';
 import { trackEvent } from '../../leads/funnelEvents';
 import { loadLeadSession, updateLeadSession } from '../../leads/leadSession';
+import { normalizePath } from '../../utils/normalizePath';
 import './LeadChat.css';
 
 const ChatWindow = lazy(() => import('./ChatWindow'));
@@ -13,7 +14,7 @@ export const TEASER_DELAY_MS = 15000;
 const TEASER_MIN_DELAY_MS = 5000;
 const TEASER_DURATION_MS = 12000;
 const CHAT_SEEN_KEY = 'shellty.chatSeen';
-const NO_TEASER_PAGES = ['/contact'];
+const NO_TEASER_PAGES = ['/contact/'];
 
 const TimesIcon = (props) => (
     <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 352 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -41,9 +42,13 @@ function markChatSeen() {
     } catch {}
 }
 
+function isTeaserPage(pathname) {
+    return !NO_TEASER_PAGES.includes(normalizePath(pathname));
+}
+
 function teaserAllowed(pathname) {
     const session = loadLeadSession();
-    return !NO_TEASER_PAGES.includes(pathname) && !session.engaged && !session.chatTeaserShown;
+    return isTeaserPage(pathname) && !session.engaged && !session.chatTeaserShown;
 }
 
 export default function LeadChat({ open, onOpen, onClose }) {
@@ -85,7 +90,7 @@ export default function LeadChat({ open, onOpen, onClose }) {
 
     useEffect(() => {
         if (!teaser) return undefined;
-        if (open || NO_TEASER_PAGES.includes(pathname)) {
+        if (open || !isTeaserPage(pathname)) {
             setTeaser(false);
             return undefined;
         }

@@ -22,19 +22,6 @@
     gap: 0;
 }
 
-.svc__header-hover-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
-    width: fit-content;
-}
-
-/* Tytuł sekcji: patrz components/sectionTitle/SectionTitle.css */
-.svc__header-hover-area .sec-head {
-    margin-top: 8px;
-}
-
 .svc-icon-wrap {
     position: relative;
     width: 228px;
@@ -159,15 +146,15 @@
     filter: drop-shadow(0 0 14px rgba(12, 192, 255, 0.5));
 }
 
-.svc__header-hover-area:hover .svc-icon-wrap__base {
+.sec-head-area:hover .svc-icon-wrap__base {
     opacity: 0;
 }
 
-.svc__header-hover-area:hover .svc-icon-wrap__rotating-shell {
+.sec-head-area:hover .svc-icon-wrap__rotating-shell {
     opacity: 1;
 }
 
-.svc__header-hover-area:hover .svc-icon-wrap__center {
+.sec-head-area:hover .svc-icon-wrap__center {
     opacity: 1;
     filter: drop-shadow(0 0 14px rgba(12, 192, 255, 0.5));
 }

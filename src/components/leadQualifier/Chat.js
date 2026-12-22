@@ -1,9 +1,27 @@
 import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export function scrollToTurn(container, turn, offset, behavior) {
-    if (!container || !turn) return;
-    container.scrollTo?.({ top: Math.max(0, turn.offsetTop - offset), behavior });
+const TYPING_DELAY_MS = 600;
+const REDUCED_TYPING_DELAY_MS = 150;
+
+function prefersReducedMotion() {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+export function typingDelay() {
+    return prefersReducedMotion() ? REDUCED_TYPING_DELAY_MS : TYPING_DELAY_MS;
+}
+
+function scrollChat(container, top) {
+    container?.scrollTo?.({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
+export function scrollToTurn(container, turn, offset) {
+    if (turn) scrollChat(container, Math.max(0, turn.offsetTop - offset));
+}
+
+export function scrollToEnd(container) {
+    scrollChat(container, container?.scrollHeight);
 }
 
 export const BotTurn = forwardRef(function BotTurn({ messages, focusable, ask, children }, ref) {

@@ -26,7 +26,7 @@ const splitHighlight = (text) => {
 const ProjectPage = () => {
     const { slug } = useParams();
     const { t, i18n } = useTranslation();
-    const [videoModal, setVideoModal] = useState({ open: false, url: '', title: '' });
+    const [video, setVideo] = useState(null);
 
     const projects = useMemo(() => getProjects(t, i18n.language), [t, i18n.language]);
     const index = projects.findIndex((p) => p.slug === slug);
@@ -36,13 +36,8 @@ const ProjectPage = () => {
         window.scrollTo(0, 0);
     }, [slug]);
 
-    const openVideo = useCallback((url, title) => {
-        setVideoModal({ open: true, url, title });
-    }, []);
-
-    const closeVideo = useCallback(() => {
-        setVideoModal({ open: false, url: '', title: '' });
-    }, []);
+    const openVideo = (url, title) => setVideo({ url, title });
+    const closeVideo = useCallback(() => setVideo(null), []);
 
     if (!project) return <NotFound />;
 
@@ -143,7 +138,7 @@ const ProjectPage = () => {
                             </ul>
                             <h1 className="project-page__title" itemProp="name">{project.title}</h1>
                             <p className="project-hero__goal">{project.goal}</p>
-                            <ProjectActions project={project} t={t} onVideo={openVideo} showCode />
+                            <ProjectActions project={project} t={t} onVideo={openVideo} />
                         </div>
                         <div className="project-hero__image">
                             <ProjectCover project={project} alt={project.title} />
@@ -188,13 +183,7 @@ const ProjectPage = () => {
                 </nav>
             </div>
 
-            <VideoModal
-                isOpen={videoModal.open}
-                onClose={closeVideo}
-                videoUrl={videoModal.url}
-                title={videoModal.title}
-                t={t}
-            />
+            {video && <VideoModal onClose={closeVideo} videoUrl={video.url} title={video.title} />}
         </article>
     );
 };

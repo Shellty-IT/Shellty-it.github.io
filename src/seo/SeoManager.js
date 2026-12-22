@@ -1,12 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { normalizePath } from "../utils/normalizePath";
 import metadata from "./metadata.json";
-
-const normalizePath = (pathname) => {
-    if (pathname === "/") return "/";
-    return `/${pathname.split("/").filter(Boolean).join("/")}/`;
-};
 
 const setMeta = (attribute, key, content) => {
     const selector = `meta[${attribute}="${key}"]`;
@@ -36,7 +32,7 @@ const setCanonical = (href) => {
 export default function SeoManager() {
     const location = useLocation();
     const { i18n } = useTranslation();
-    const language = i18n.resolvedLanguage?.startsWith("en") ? "en" : "pl";
+    const { language } = i18n;
 
     useEffect(() => {
         const path = normalizePath(location.pathname);

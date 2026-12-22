@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MAX_EMAIL_LENGTH, isValidEmail } from '../../leads/email';
 import { LeadApiError } from '../../leads/leadApi';
 import { trackEvent } from '../../leads/funnelEvents';
 
 const FINE_POINTER_QUERY = '(pointer: fine)';
-const MAX_EMAIL = 254;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^[1-9]\d{8}$/;
 
 function formatPhone(input) {
@@ -22,7 +21,7 @@ export function submitErrorMessage(error, t) {
 function validate(phone, email) {
     if (!phone && !email) return { field: 'phone', error: 'contact' };
     if (phone && !PHONE_PATTERN.test(phone)) return { field: 'phone', error: 'phone' };
-    if (email && !EMAIL_PATTERN.test(email)) return { field: 'email', error: 'email' };
+    if (email && !isValidEmail(email)) return { field: 'email', error: 'email' };
     return null;
 }
 
@@ -107,7 +106,7 @@ export default function PhoneStep({ source, onSubmit, onShowPrivacy }) {
                     ref={emailRef}
                     type="email"
                     autoComplete="email"
-                    maxLength={MAX_EMAIL}
+                    maxLength={MAX_EMAIL_LENGTH}
                     placeholder={t('qualifier.contact.fields.emailPlaceholder')}
                 />
             </div>

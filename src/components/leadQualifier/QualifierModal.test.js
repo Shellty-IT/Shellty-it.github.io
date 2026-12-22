@@ -161,8 +161,27 @@ describe('QualifierModal', () => {
         expect(loadLeadSession().qualifier).toEqual({ answers: { service: 'fixes' } });
     });
 
+    it('closes only the privacy policy with Escape while it is open on top', async () => {
+        const close = jest.fn();
+        renderModal(close);
+        await choose('service', 'emergency');
+        const privacyLink = await screen.findByRole('button', { name: qualifier.contact.privacyLink });
+        privacyLink.focus();
+        fireEvent.click(privacyLink);
+        expect(screen.getByRole('heading', { name: pl.privacyPolicy.title })).toBeInTheDocument();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(screen.queryByRole('heading', { name: pl.privacyPolicy.title })).not.toBeInTheDocument();
+        expect(privacyLink).toHaveFocus();
+        expect(document.documentElement).toHaveClass('is-page-frozen');
+        expect(close).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(close).toHaveBeenCalledTimes(1);
+    });
+
     it('adds the answers to a lead sent earlier instead of asking for the number again', async () => {
-        updateLeadSession({ leadSent: { name: '' }, submissionSession: submissionSession(60) });
+        updateLeadSession({ leadSent: true, submissionSession: submissionSession(60) });
         submitLeadNote.mockRejectedValueOnce(new Error('offline'));
         renderModal();
         await choose('service', 'emergency');
@@ -177,7 +196,7 @@ describe('QualifierModal', () => {
     });
 
     it('asks for the number again when the earlier lead session has expired', async () => {
-        updateLeadSession({ leadSent: { name: '' }, submissionSession: submissionSession(-1) });
+        updateLeadSession({ leadSent: true, submissionSession: submissionSession(-1) });
         renderModal();
         await choose('service', 'emergency');
         expect(await screen.findByText(qualifier.phone.prompt.emergency)).toBeVisible();
@@ -186,7 +205,7 @@ describe('QualifierModal', () => {
     });
 
     it('switches to the phone number when the earlier lead can no longer take a note', async () => {
-        updateLeadSession({ leadSent: { name: '' }, submissionSession: submissionSession(60) });
+        updateLeadSession({ leadSent: true, submissionSession: submissionSession(60) });
         submitLeadNote.mockRejectedValueOnce(new LeadApiError(404, 'lead_not_found'));
         renderModal();
         await choose('service', 'emergency');

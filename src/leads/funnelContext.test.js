@@ -1,10 +1,10 @@
 import pl from '../locales/pl/translation.json';
 import {
+    isLeadSent,
     markLeadSent,
     qualifierAnswers,
     qualifierSummary,
     saveQualifierAnswers,
-    sentLead,
     summaryText,
 } from './funnelContext';
 import { updateLeadSession } from './leadSession';
@@ -28,11 +28,11 @@ describe('funnelContext', () => {
 
     it('remembers a sent lead only while a note can still reach it', () => {
         const expiresIn = (minutes) => new Date(Date.now() + minutes * 60 * 1000).toISOString();
-        expect(sentLead()).toBeNull();
-        markLeadSent('Ola');
+        expect(isLeadSent()).toBe(false);
+        markLeadSent();
         updateLeadSession({ submissionSession: { token: 'lead-token', expiresAt: expiresIn(60) } });
-        expect(sentLead()).toEqual({ name: 'Ola' });
+        expect(isLeadSent()).toBe(true);
         updateLeadSession({ submissionSession: { token: 'lead-token', expiresAt: expiresIn(-1) } });
-        expect(sentLead()).toBeNull();
+        expect(isLeadSent()).toBe(false);
     });
 });

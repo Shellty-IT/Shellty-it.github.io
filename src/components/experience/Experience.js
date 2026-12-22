@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import "./Experience.css";
 import {
     FaBuilding,
@@ -70,7 +70,6 @@ const NODE_POINTS = [
 
 const Experience = () => {
     const { t } = useTranslation();
-    const [titleHovered, setTitleHovered] = useState(false);
 
     return (
         <section id="experience" className="exp">
@@ -85,16 +84,11 @@ const Experience = () => {
                         glow={experienceGlow}
                     />
 
-                    <div
-                        className="exp__header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <SectionTitle
                             num="04"
                             title={t("experience.title")}
                             sub={t("experience.sub")}
-                            hovered={titleHovered}
                         />
                     </div>
 

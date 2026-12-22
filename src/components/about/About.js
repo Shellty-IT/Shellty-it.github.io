@@ -14,6 +14,7 @@ import CtaButton from "../ctaButton/CtaButton";
 import SectionIcon from "../sectionIcon/SectionIcon";
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { setBackgroundPaused } from "../../background/backgroundPause";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
@@ -168,24 +169,14 @@ const TraitBottomSheet = ({ traitKey, iconGlow, onClose, t }) => {
 const About = () => {
     const { t } = useTranslation();
 
-    const [isMobile, setIsMobile]           = useState(false);
+    const isMobile = useMediaQuery("(hover: none)");
     const [mobileSheetKey, setMobileSheetKey] = useState(null);
-
-    useEffect(() => {
-        const mql = window.matchMedia("(hover: none)");
-        setIsMobile(mql.matches);
-        const handler = (e) => setIsMobile(e.matches);
-        mql.addEventListener("change", handler);
-        return () => mql.removeEventListener("change", handler);
-    }, []);
 
     const closeMobileSheet = useCallback(() => setMobileSheetKey(null), []);
 
     const activeSheetTrait = mobileSheetKey
         ? TRAITS_DATA.find((tr) => tr.key === mobileSheetKey)
         : null;
-
-    const [titleHovered, setTitleHovered] = useState(false);
 
     return (
         <section id="about" className="about">
@@ -204,16 +195,11 @@ const About = () => {
                     />
 
                     {/* Tytuł sekcji */}
-                    <div
-                        className="about__header-hover-area"
-                        onMouseEnter={() => setTitleHovered(true)}
-                        onMouseLeave={() => setTitleHovered(false)}
-                    >
+                    <div className="sec-head-area">
                         <SectionTitle
                             num="02"
                             title={t("about.title")}
                             sub={t("about.sub")}
-                            hovered={titleHovered}
                         />
                     </div>
 

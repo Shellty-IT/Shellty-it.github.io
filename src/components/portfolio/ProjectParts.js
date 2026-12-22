@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect, useCallback, memo } from 'react';
 import { FaExternalLinkAlt, FaKey, FaCopy, FaCheck, FaPlay, FaDownload, FaGithub } from 'react-icons/fa';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export const projectPath = (project) => `/portfolio/${project.slug}/`;
 
@@ -106,21 +107,10 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
     );
 };
 
-const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
-
 const ProjectVideoCover = ({ src, poster, overlay, alt }) => {
-    const [reducedMotion, setReducedMotion] = useState(
-        () => window.matchMedia?.(reducedMotionQuery).matches ?? false
-    );
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const [failed, setFailed] = useState(false);
     const handleError = useCallback(() => setFailed(true), []);
-
-    useEffect(() => {
-        const preference = window.matchMedia?.(reducedMotionQuery);
-        const handleChange = (event) => setReducedMotion(event.matches);
-        preference?.addEventListener('change', handleChange);
-        return () => preference?.removeEventListener('change', handleChange);
-    }, []);
 
     if (reducedMotion || navigator.connection?.saveData || failed) return <ProjectImage src={poster} alt={alt} />;
 
@@ -249,7 +239,7 @@ export const ProjectDescription = memo(({ description }) => {
     );
 });
 
-export const ProjectActions = ({ project, t, onVideo, showCode = false }) => (
+export const ProjectActions = ({ project, t, onVideo }) => (
     <div className="project-links">
         {project.demoLink && (
             <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className="project-link project-link--primary">
@@ -266,7 +256,7 @@ export const ProjectActions = ({ project, t, onVideo, showCode = false }) => (
                 <FaDownload aria-hidden="true" /> {t(project.download.labelKey)}
             </a>
         )}
-        {showCode && project.githubLink && (
+        {project.githubLink && (
             <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="project-link">
                 <FaGithub aria-hidden="true" /> {t('portfolio.actions.code')}
             </a>
