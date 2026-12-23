@@ -1,0 +1,109 @@
+.feature-icon-defs,
+.feature-icon {
+    --feature-accent-light: #f0fffd;
+    --feature-accent: #8deaff;
+    --feature-accent-deep: #3a9cff;
+    --feature-accent-ink: #04142b;
+}
+
+.feature-icon-defs {
+    position: absolute;
+}
+
+.project-feature:has(.feature-icon) {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.project-feature__icon:has(.feature-icon) {
+    width: 60px;
+    height: 60px;
+    border: 0;
+    background: none;
+}
+
+.feature-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: url(#feature-icon-edge);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: saturate(0.86) brightness(0.84);
+    transition: filter var(--transition-base);
+}
+
+.feature-icon__body {
+    fill: url(#feature-icon-body);
+    stroke-width: 3.4;
+}
+
+.feature-icon__shape {
+    fill: url(#feature-icon-shape);
+    stroke-width: 2.4;
+}
+
+.feature-icon__line {
+    stroke-width: 2.6;
+}
+
+.feature-icon__trace {
+    stroke-width: 1.8;
+    opacity: 0.6;
+}
+
+.feature-icon__letters {
+    stroke-width: 4.8;
+}
+
+.feature-icon__dots,
+.feature-icon__accent-dots {
+    stroke-width: 4.4;
+}
+
+.feature-icon__gap {
+    fill: #0e121b;
+    stroke: #0e121b;
+    stroke-width: 5.5;
+}
+
+.feature-icon__accent {
+    fill: url(#feature-icon-accent);
+    stroke: var(--feature-accent-light);
+    stroke-width: 1.2;
+}
+
+.feature-icon__accent-dots,
+.feature-icon__accent-letters {
+    stroke: var(--feature-accent-ink);
+}
+
+.feature-icon__accent-letters {
+    stroke-width: 5;
+}
+
+.feature-icon__glow {
+    fill: url(#feature-icon-glow);
+    stroke: none;
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+@media (hover: hover) {
+    .project-feature:hover .feature-icon {
+        filter: none;
+    }
+
+    .project-feature:hover .feature-icon__glow {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature-icon,
+    .feature-icon__glow {
+        transition: none;
+    }
+}

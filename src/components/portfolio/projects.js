@@ -2,9 +2,10 @@ import {
     FaBalanceScale, FaBell, FaBookOpen, FaBrain, FaBroadcastTower, FaBullhorn, FaCalendarAlt,
     FaCheckCircle, FaClipboardList, FaClock, FaCode, FaCodeBranch, FaComments, FaCube, FaDocker, FaFileAlt,
     FaFileInvoice, FaImage, FaLanguage, FaLink, FaLock, FaMagic, FaMicrophone, FaMobileAlt, FaPalette, FaPaw,
-    FaPhoneAlt, FaPizzaSlice, FaPlug, FaRobot, FaRocket, FaSearch, FaShieldAlt, FaSignature,
+    FaPhoneAlt, FaPlug, FaRobot, FaRocket, FaSearch, FaShieldAlt, FaSignature,
     FaSitemap, FaSyncAlt, FaTasks, FaTools, FaUtensils, FaWifi,
 } from 'react-icons/fa';
+import { IngredientMatchIcon, PizzaBuilderIcon, PizzaMenuIcon, PolishEnglishIcon } from './FeatureIcons';
 import mobisalonThumbnail from '../../assets/thumbnails/mobisalon.webp';
 import ksefThumbnail from '../../assets/thumbnails/ksef_master.webp';
 import ksefThumbnailAng from '../../assets/thumbnails/ksef_master_ang.webp';
@@ -51,7 +52,7 @@ const PROJECTS = [
         demoLink: 'https://tomi-forno.shellty.pl',
         githubLink: null,
         videoLink: 'https://vimeo.com/1212534874',
-        highlightIcons: [FaPizzaSlice, FaRobot, FaLanguage, FaMobileAlt],
+        highlightIcons: [PizzaBuilderIcon, IngredientMatchIcon, PolishEnglishIcon, PizzaMenuIcon],
         year: '2026',
     },
     {
