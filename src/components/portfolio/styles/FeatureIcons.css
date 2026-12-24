@@ -1,25 +1,13 @@
 .feature-icon-defs,
 .feature-icon {
-    --feature-accent-light: #f0fffd;
-    --feature-accent: #8deaff;
-    --feature-accent-deep: #3a9cff;
+    --feature-accent-light: #a4ecff;
+    --feature-accent: #4cbeff;
+    --feature-accent-deep: #1f78ea;
     --feature-accent-ink: #04142b;
 }
 
 .feature-icon-defs {
     position: absolute;
-}
-
-.project-feature:has(.feature-icon) {
-    grid-template-columns: 60px minmax(0, 1fr);
-    gap: 18px;
-}
-
-.project-feature__icon:has(.feature-icon) {
-    width: 60px;
-    height: 60px;
-    border: 0;
-    background: none;
 }
 
 .feature-icon {
@@ -31,12 +19,15 @@
     stroke: url(#feature-icon-edge);
     stroke-linecap: round;
     stroke-linejoin: round;
-    filter: saturate(0.86) brightness(0.84);
     transition: filter var(--transition-base);
 }
 
 .feature-icon__body {
     fill: url(#feature-icon-body);
+    stroke-width: 3.4;
+}
+
+.feature-icon__outline {
     stroke-width: 3.4;
 }
 
@@ -75,9 +66,19 @@
     stroke-width: 1.2;
 }
 
+.feature-icon__accent-line {
+    stroke: var(--feature-accent);
+    stroke-width: 4.2;
+}
+
 .feature-icon__accent-dots,
+.feature-icon__accent-detail,
 .feature-icon__accent-letters {
     stroke: var(--feature-accent-ink);
+}
+
+.feature-icon__accent-detail {
+    stroke-width: 3.4;
 }
 
 .feature-icon__accent-letters {
@@ -93,7 +94,7 @@
 
 @media (hover: hover) {
     .project-feature:hover .feature-icon {
-        filter: none;
+        filter: saturate(0.7) brightness(1.3);
     }
 
     .project-feature:hover .feature-icon__glow {

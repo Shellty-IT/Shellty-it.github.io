@@ -10,7 +10,7 @@ import './styles/ProjectPage.css';
 import VideoModal from '../video/VideoModal';
 import NotFound from '../notFound/NotFound';
 import { getProjects } from './projects';
-import { FeatureIconDefs } from './FeatureIcons';
+import { FeatureIconDefs } from './featureIcons/FeatureIcon';
 import { ProjectCover, ProjectActions, ProjectDescription, TestAccountBox, projectPath } from './ProjectParts';
 
 const splitHighlight = (text) => {

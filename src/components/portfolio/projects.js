@@ -1,11 +1,31 @@
+import { FaCheckCircle } from 'react-icons/fa';
+import { AnimalSpeciesIcon, TriviaPageIcon } from './featureIcons/animalsOnePage';
 import {
-    FaBalanceScale, FaBell, FaBookOpen, FaBrain, FaBroadcastTower, FaBullhorn, FaCalendarAlt,
-    FaCheckCircle, FaClipboardList, FaClock, FaCode, FaCodeBranch, FaComments, FaCube, FaDocker, FaFileAlt,
-    FaFileInvoice, FaImage, FaLanguage, FaLink, FaLock, FaMagic, FaMicrophone, FaMobileAlt, FaPalette, FaPaw,
-    FaPhoneAlt, FaPlug, FaRobot, FaRocket, FaSearch, FaShieldAlt, FaSignature,
-    FaSitemap, FaSyncAlt, FaTasks, FaTools, FaUtensils, FaWifi,
-} from 'react-icons/fa';
-import { IngredientMatchIcon, PizzaBuilderIcon, PizzaMenuIcon, PolishEnglishIcon } from './FeatureIcons';
+    ContactButtonIcon, CustomThemeIcon, FieldEditorIcon, FocalPointIcon, RocketDeployIcon, SearchPreviewIcon,
+} from './featureIcons/budmaxTheme';
+import { LayeredArchitectureIcon, MonorepoIcon, QrInvoiceIcon, TaxGatewayIcon } from './featureIcons/ksefMaster';
+import { EnglishThaiIcon, PolishEnglishIcon } from './featureIcons/languages';
+import { AskRecordingIcon, MeetingReportIcon, RecordingIcon, TranscriptIcon } from './featureIcons/meenotly';
+import { AnnouncementIcon, AvailabilityCalendarIcon } from './featureIcons/mobiSalon';
+import { AutopilotIcon, CreativeStudioIcon, InstallableAppIcon, TokenVaultIcon } from './featureIcons/postlio';
+import { NailGunModelIcon, ProductAdvisorIcon, WorkshopThemeIcon } from './featureIcons/ppFasteners';
+import {
+    ImproveModeIcon, KnowledgeBaseIcon, PromptAnalysisIcon, PromptGeneratorIcon,
+} from './featureIcons/promptCoach';
+import { CookingTimerIcon, IngredientPotIcon, OfflinePhoneIcon } from './featureIcons/pwaCookbook';
+import { AdminVoteIcon, ContainerIcon, ImageUploadIcon, MvcStructureIcon } from './featureIcons/shelltyBlog';
+import { CloudMediaIcon, QuickLaunchIcon, RateLimitShieldIcon, SiteAssistantIcon } from './featureIcons/shelltyCMS';
+import { LiveBoardIcon, PipelineIcon, PushNotificationIcon, TokenRotationIcon } from './featureIcons/shelltyKanban';
+import {
+    ConversationQualityIcon, CoursePathIcon, ProductEcosystemIcon, SpacedRepetitionIcon,
+} from './featureIcons/shelltyLingo';
+import {
+    AutoDeployIcon, InfrastructureCodeIcon, RequestShieldIcon, WorkingHoursIcon,
+} from './featureIcons/shelltyPulse';
+import {
+    ProfitabilityAnalysisIcon, QuoteTemplateIcon, QuoteToInvoiceIcon, SignatureIcon, TwoPdfEnginesIcon,
+} from './featureIcons/smartQuote';
+import { IngredientMatchIcon, PizzaBuilderIcon, PizzaMenuIcon } from './featureIcons/tomiForno';
 import mobisalonThumbnail from '../../assets/thumbnails/mobisalon.webp';
 import ksefThumbnail from '../../assets/thumbnails/ksef_master.webp';
 import ksefThumbnailAng from '../../assets/thumbnails/ksef_master_ang.webp';
@@ -62,7 +82,7 @@ const PROJECTS = [
         image: ppFastenersThumbnail,
         imageEn: ppFastenersThumbnailEn,
         demoLink: 'https://ppfasteners.pl/',
-        highlightIcons: [FaCode, FaCube, FaComments],
+        highlightIcons: [WorkshopThemeIcon, NailGunModelIcon, ProductAdvisorIcon],
         year: '2026',
     },
     {
@@ -75,7 +95,7 @@ const PROJECTS = [
         demoLink: 'https://prompt-coach.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210656722?share=copy&fl=sv&fe=ci',
-        highlightIcons: [FaBrain, FaSearch, FaMagic, FaBookOpen, FaLanguage],
+        highlightIcons: [PromptGeneratorIcon, PromptAnalysisIcon, ImproveModeIcon, KnowledgeBaseIcon, PolishEnglishIcon],
         hasSetupNote: true,
         year: '2026',
     },
@@ -89,7 +109,7 @@ const PROJECTS = [
         demoLink: 'https://smart-quote.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/SmartQuote',
         videoLink: 'https://vimeo.com/1211656250',
-        highlightIcons: [FaClipboardList, FaRobot, FaFileAlt, FaSignature, FaLink],
+        highlightIcons: [QuoteTemplateIcon, ProfitabilityAnalysisIcon, TwoPdfEnginesIcon, SignatureIcon, QuoteToInvoiceIcon],
         year: '2026',
         testAccount: {
             fields: [
@@ -108,7 +128,7 @@ const PROJECTS = [
             href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/shellty-lingo-v1.2.0-build3/Shellty-Lingo-1.2.0-3.apk',
             labelKey: 'portfolio.actions.downloadApk',
         },
-        highlightIcons: [FaBookOpen, FaSyncAlt, FaComments, FaLanguage, FaTools],
+        highlightIcons: [CoursePathIcon, SpacedRepetitionIcon, ConversationQualityIcon, EnglishThaiIcon, ProductEcosystemIcon],
         year: '2026',
     },
     {
@@ -118,7 +138,7 @@ const PROJECTS = [
         image: meenotlyThumbnail,
         imageEn: meenotlyThumbnailEn,
         videoOverlay: { src: meenotlyMotion, className: 'meenotly-motion' },
-        highlightIcons: [FaMicrophone, FaFileAlt, FaTasks, FaComments],
+        highlightIcons: [RecordingIcon, TranscriptIcon, MeetingReportIcon, AskRecordingIcon],
         download: {
             href: 'https://github.com/Shellty-IT/Shellty-it.github.io/releases/download/meenotly-v0.5.5/Meenotly-Setup-0.5.5.exe',
             labelKey: 'portfolio.actions.downloadWindows',
@@ -135,7 +155,7 @@ const PROJECTS = [
         demoLink: 'https://cms.shellty.pl/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1213704067',
-        highlightIcons: [FaSyncAlt, FaLanguage, FaImage, FaLock, FaRobot],
+        highlightIcons: [QuickLaunchIcon, PolishEnglishIcon, CloudMediaIcon, RateLimitShieldIcon, SiteAssistantIcon],
         year: '2026',
     },
     {
@@ -146,8 +166,8 @@ const PROJECTS = [
         demoLink: 'https://dev-customer-test.pantheonsite.io/',
         githubLink: null,
         videoLink: 'https://vimeo.com/1210625892?share=copy&fl=sv&fe=ci',
-        highlightIcons: [FaCode, FaLanguage, FaTools, FaRocket],
-        highlightIconsEn: [FaLanguage, FaPhoneAlt, FaImage, FaSearch, FaRocket],
+        highlightIcons: [CustomThemeIcon, PolishEnglishIcon, FieldEditorIcon, RocketDeployIcon],
+        highlightIconsEn: [PolishEnglishIcon, ContactButtonIcon, FocalPointIcon, SearchPreviewIcon, RocketDeployIcon],
         year: '2026',
     },
     {
@@ -159,7 +179,7 @@ const PROJECTS = [
         videoOverlay: { src: kanbanRotation, className: 'kanban-rotation' },
         demoLink: 'https://kanban.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/NerdsApp_KanbanApp',
-        highlightIcons: [FaBroadcastTower, FaBell, FaLock, FaCodeBranch],
+        highlightIcons: [LiveBoardIcon, PushNotificationIcon, TokenRotationIcon, PipelineIcon],
         year: '2026',
         testAccount: {
             fields: [
@@ -176,8 +196,8 @@ const PROJECTS = [
         videoOverlay: { src: shelltyPulseMotion, className: 'shellty-pulse-motion' },
         demoLink: 'https://pulse.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
-        highlightIcons: [FaShieldAlt, FaClock, FaDocker, FaCodeBranch],
-        highlightIconsEn: [FaDocker, FaCodeBranch],
+        highlightIcons: [RequestShieldIcon, WorkingHoursIcon, InfrastructureCodeIcon, AutoDeployIcon],
+        highlightIconsEn: [InfrastructureCodeIcon, AutoDeployIcon],
         year: '2026',
     },
     {
@@ -188,7 +208,7 @@ const PROJECTS = [
         imageEn: ksefThumbnailAng,
         demoLink: 'https://ksef-master.shellty.pl/',
         githubLink: 'https://github.com/Shellty-IT/KSeF_Master',
-        highlightIcons: [FaPlug, FaFileInvoice, FaCodeBranch, FaSitemap],
+        highlightIcons: [TaxGatewayIcon, QrInvoiceIcon, MonorepoIcon, LayeredArchitectureIcon],
         year: '2026',
         testAccount: {
             noteKey: 'portfolio.testAccount.noteKsef',
@@ -206,7 +226,7 @@ const PROJECTS = [
         demoLink: 'https://blog.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty_Blog',
         videoLink: 'https://vimeo.com/1175749805',
-        highlightIcons: [FaBalanceScale, FaSitemap, FaImage, FaDocker],
+        highlightIcons: [AdminVoteIcon, MvcStructureIcon, ImageUploadIcon, ContainerIcon],
         year: '2026',
         testAccount: {
             fields: [
@@ -223,7 +243,7 @@ const PROJECTS = [
         imageEn: postlioThumbnailAng,
         demoLink: 'https://postlio.shellty.pl/',
         githubLink: null,
-        highlightIcons: [FaRobot, FaPalette, FaLock, FaMobileAlt],
+        highlightIcons: [AutopilotIcon, CreativeStudioIcon, TokenVaultIcon, InstallableAppIcon],
         year: '2026',
         testAccount: {
             fields: [
@@ -239,7 +259,7 @@ const PROJECTS = [
         image: mobisalonThumbnail,
         demoLink: 'https://mobisalon.netlify.app/',
         githubLink: 'https://github.com/Shellty-IT/mobi-grooming',
-        highlightIcons: [FaBullhorn, FaCalendarAlt],
+        highlightIcons: [AnnouncementIcon, AvailabilityCalendarIcon],
         year: '2025',
     },
     {
@@ -249,7 +269,7 @@ const PROJECTS = [
         image: cookbookThumbnail,
         demoLink: 'https://mobilnaksiazkakucharska.netlify.app',
         githubLink: 'https://github.com/shellty-it/Mobilna-ksiazka-kucharska',
-        highlightIcons: [FaUtensils, FaClock, FaWifi],
+        highlightIcons: [IngredientPotIcon, CookingTimerIcon, OfflinePhoneIcon],
         year: '2021',
         testAccount: {
             fields: [
@@ -265,7 +285,7 @@ const PROJECTS = [
         image: animalsThumbnail,
         demoLink: 'https://zwierzeta.netlify.app/#fourty-page',
         githubLink: 'https://github.com/shellty-it/Strona-typu-One-Page',
-        highlightIcons: [FaPaw, FaFileAlt],
+        highlightIcons: [AnimalSpeciesIcon, TriviaPageIcon],
         year: '2018',
     }
 ];
