@@ -1,11 +1,10 @@
 import en from "../../src/locales/en/translation.json";
 import pl from "../../src/locales/pl/translation.json";
+import { isEmailConfigured, sendEmail } from "./email.js";
 
 const BATCH_SIZE = 20;
 const LEASE_MS = 2 * 60_000;
 const RETRY_MS = 5 * 60_000;
-const REQUEST_TIMEOUT_MS = 8_000;
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const RETRY_WINDOW_MS = 23 * 60 * 60_000;
 
 const sources = { qualifier: "Dobierz rozwiązanie", chat: "Czat", contact: "Formularz kontaktowy" };
@@ -68,37 +67,12 @@ function buildEmail(env, lead) {
   return { to: [env.LEAD_MAIL_TO], ...formatLeadNotification(lead), ...(lead.email && { reply_to: lead.email }) };
 }
 
-async function sendLeadEmail(env, lead, notificationId) {
-  try {
-    const response = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `shellty/${lead.lead_id}/${notificationId}`,
-      },
-      body: JSON.stringify({ from: env.LEAD_MAIL_FROM, ...buildEmail(env, lead) }),
-      redirect: "manual",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      const retryable = response.status >= 500 || [408, 409, 429].includes(response.status);
-      return { failure: `http_${response.status}`, retryable };
-    }
-    const { id } = await response.json();
-    if (typeof id !== "string" || !id) throw new Error("missing_message_id");
-    return { providerId: id };
-  } catch {
-    return { failure: "response_unavailable", retryable: true };
-  }
-}
-
 export async function deliverLeadNotifications(env) {
   const { results } = await env.DB.prepare(
     `SELECT id FROM lead_notifications WHERE next_attempt_at <= ?1 AND accepted_at IS NULL AND failed_at IS NULL
      ORDER BY next_attempt_at, id LIMIT ?2`,
   ).bind(Date.now(), BATCH_SIZE).all();
-  if (!env.RESEND_API_KEY || !env.LEAD_MAIL_FROM || !env.LEAD_MAIL_TO) {
+  if (!isEmailConfigured(env)) {
     if (results.length) console.error({ event: "lead_notification_failed", reason: "missing_configuration" });
     return;
   }
@@ -120,7 +94,7 @@ export async function deliverLeadNotifications(env) {
     if (!lead) continue;
 
     const { providerId, failure, retryable } = now < lead.first_attempt_at + RETRY_WINDOW_MS
-      ? await sendLeadEmail(env, lead, id)
+      ? await sendEmail(env, buildEmail(env, lead), `shellty/${lead.lead_id}/${id}`)
       : { failure: "retry_window_expired", retryable: false };
 
     if (providerId) {

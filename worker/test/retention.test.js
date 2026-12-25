@@ -23,6 +23,7 @@ it("purges expired eligible records and their queued notifications at the daily 
   }
   await env.DB.batch([
     env.DB.prepare("INSERT INTO events (session_id, name, created_at) VALUES ('session', 'old', ?1), ('session', 'new', ?2)").bind(cutoff, fresh),
+    env.DB.prepare("INSERT INTO visits VALUES ('old', ?1, '{}'), ('new', ?2, '{}')").bind(cutoff, fresh),
     env.DB.prepare("INSERT INTO rate_limits VALUES ('old', 0, 1, ?1), ('new', 0, 1, ?2), ('legacy', 0, 1, 0)").bind(cutoffSeconds, cutoffSeconds + 1),
   ]);
 
@@ -35,6 +36,7 @@ it("purges expired eligible records and their queued notifications at the daily 
     { lead_id: "fresh-chat" }, { lead_id: "old-contact" },
   ]);
   expect((await env.DB.prepare("SELECT name FROM events").all()).results).toEqual([{ name: "new" }]);
+  expect((await env.DB.prepare("SELECT id FROM visits").all()).results).toEqual([{ id: "new" }]);
   expect((await env.DB.prepare("SELECT bucket, last_seen_at FROM rate_limits ORDER BY bucket").all()).results).toEqual([
     { bucket: "legacy", last_seen_at: now / 1000 }, { bucket: "new", last_seen_at: cutoffSeconds + 1 },
   ]);

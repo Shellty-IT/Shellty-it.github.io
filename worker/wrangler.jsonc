@@ -13,7 +13,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "triggers": { "crons": ["* * * * *", "17 3 * * *"] },
+  "triggers": { "crons": ["* * * * *", "17 3 * * *", "0 6 * * MON"] },
   "vars": {
     "LEAD_MAIL_FROM": "Shellty <zgloszenia@mail.shellty.pl>",
     "LEAD_MAIL_TO": "kontakt@shellty.pl",
@@ -28,6 +28,7 @@
     "RATE_LIMIT_PER_IP_PER_DAY": "300",
     "EVENT_LIMIT_PER_SESSION": "200",
     "EVENT_LIMIT_PER_IP_PER_DAY": "1000",
+    "VISIT_LIMIT_PER_IP_PER_DAY": "200",
     "CHAT_LIMIT_PER_SESSION": "20",
     "CHAT_LIMIT_PER_IP_PER_DAY": "60",
     "PROVIDERS": "groq,gemini",

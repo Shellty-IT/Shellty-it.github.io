@@ -6,6 +6,7 @@ import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
+import { recordVisit } from "../../analytics/visit";
 import { submitErrorMessage } from "../leadQualifier/PhoneStep";
 import {
     FaEnvelope,
@@ -91,6 +92,7 @@ export default function Contact() {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
+        recordVisit("form", { lastField: name });
     };
 
     const handleBlur = (e) => {
@@ -104,6 +106,7 @@ export default function Contact() {
 
         const [firstInvalid] = Object.keys(errors);
         if (firstInvalid) {
+            recordVisit("form", { errors: Object.keys(errors) });
             setStatus({ loading: false, ok: false, text: t("contact.errors.fillAll") });
             e.currentTarget.elements[firstInvalid].focus();
             return;
@@ -120,11 +123,13 @@ export default function Contact() {
                 page: window.location.pathname,
                 lang: i18n.language,
             });
+            recordVisit("form", { sent: true });
             setStatus({ loading: false, ok: true, text: t("contact.status.ok") });
             draft = EMPTY_FORM;
             setForm(EMPTY_FORM);
             setTouched(UNTOUCHED);
         } catch (error) {
+            recordVisit("form", { failed: true });
             setStatus({ loading: false, ok: false, text: submitErrorMessage(error, t) });
         }
     };
@@ -141,6 +146,7 @@ export default function Contact() {
 
     const applyStarter = (template) => {
         setForm((prev) => ({ ...prev, message: addStarter(prev.message, template, starters) }));
+        recordVisit("form", { lastField: "message" });
         setTimeout(() => {
             const el = messageRef.current;
             if (el) {
