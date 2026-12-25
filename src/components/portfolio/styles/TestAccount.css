@@ -33,7 +33,7 @@
 .test-account-note {
     margin: 6px 0 14px;
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--fg-mute);
     line-height: 1.45;
 }
 
@@ -59,7 +59,7 @@
 .credential-label {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--fg-mute);
     flex-shrink: 0;
 }
 
@@ -106,7 +106,7 @@
     border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
-    color: #64748b;
+    color: var(--fg-mute);
     cursor: pointer;
     flex-shrink: 0;
     font-size: 0.78rem;

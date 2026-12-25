@@ -1,4 +1,4 @@
-# Poprawki indeksowania GSC — 8 października 2026
+# Poprawki indeksowania GSC - 8 października 2026
 
 Poprawki przygotowano w sześciu lokalnych repozytoriach. Nie zmieniono tekstów,
 tłumaczeń ani stylów widocznych stron. Wdrożenie produkcyjne i ponowne

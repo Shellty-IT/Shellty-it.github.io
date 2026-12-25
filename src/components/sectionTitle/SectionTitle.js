@@ -16,14 +16,12 @@ import "./SectionTitle.css";
  * @param {string} num      - dwucyfrowy numer sekcji, np. "02"
  * @param {string} title    - tekst tytułu (np. "Bio")
  * @param {string} [sub]    - krótki podtytuł pod tytułem
- * @param {"h1"|"h2"} [as]  - poziom nagłówka (domyślnie h1)
  * @param {string} [className] - dodatkowa klasa na wrapperze
  */
 const SectionTitle = ({
     num,
     title,
     sub,
-    as: Tag = "h1",
     className = "",
 }) => {
     const rootRef = useRef(null);
@@ -57,7 +55,7 @@ const SectionTitle = ({
         observer.observe(el);
 
         // Bezpiecznik: działający IntersectionObserver zawsze zgłasza stan
-        // początkowy. Brak zgłoszenia oznacza, że jest niesprawny – wtedy
+        // początkowy. Brak zgłoszenia oznacza, że jest niesprawny - wtedy
         // rozbrajamy animację, żeby tytuł nie został ukryty na stałe.
         const guard = setTimeout(() => {
             if (!sawObserver.current) setArmed(false);
@@ -87,9 +85,9 @@ const SectionTitle = ({
                 <span className="sec-head__tick" />
             </span>
 
-            <Tag className="sec-head__title">
+            <h1 className="sec-head__title">
                 <span className="sec-head__text">{title}</span>
-            </Tag>
+            </h1>
 
             {sub && <p className="sec-head__sub">{sub}</p>}
 

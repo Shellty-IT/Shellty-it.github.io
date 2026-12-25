@@ -16,6 +16,7 @@ import {
 import './Services.css';
 import VideoModal from '../video/VideoModal';
 import SectionTitle from '../sectionTitle/SectionTitle';
+import RequestButton from '../requestButton/RequestButton';
 import { withPulseGlow } from '../pulseGlow/PulseGlow';
 
 import servicesIcon from '../../assets/icons/services/services.webp';
@@ -23,6 +24,7 @@ import servicesRotating from '../../assets/icons/services/services_rotating.webp
 import servicesCenter from '../../assets/icons/services/services_center.webp';
 import contactIcon from '../../assets/icons/contact/contact_cta.webp';
 import contactGlow from '../../assets/icons/contact/contact_cta_glow.webp';
+import showreelThumbnail from '../../assets/thumbnails/services-video.webp';
 
 const NODE_POINTS = [
     { id: 0, x: '22%', y: '22%' },
@@ -42,16 +44,18 @@ const CompassIcon = () => (
     </svg>
 );
 
-const CARD_ICONS = [FaWindowMaximize, FaLayerGroup, FaScrewdriverWrench, FaHeadset];
+const CARDS = [
+    { Icon: FaWindowMaximize, service: 'website' },
+    { Icon: FaLayerGroup, service: 'app' },
+    { Icon: FaScrewdriverWrench, service: 'fixes' },
+    { Icon: FaHeadset, service: 'it' },
+];
 const WHY_ICONS = [FaLayerGroup, FaComments, CompassIcon, FaSliders];
 const ICON_KICK_DURATION_MS = 1700;
 
-const SERVICES_VIMEO_ID = '1211675729';
-const SERVICES_VIMEO_URL = `https://vimeo.com/${SERVICES_VIMEO_ID}`;
+const SERVICES_VIMEO_URL = 'https://vimeo.com/1211675729';
 
 const ServicesShowreel = ({ t, onPlay }) => {
-    const [thumbError, setThumbError] = useState(false);
-
     return (
         <button
             type="button"
@@ -60,16 +64,7 @@ const ServicesShowreel = ({ t, onPlay }) => {
             aria-label={t('services.showreel.playAria')}
         >
             <span className="svc-showreel__thumb">
-                {!thumbError && (
-                    <img
-                        src={`https://vumbnail.com/${SERVICES_VIMEO_ID}.jpg`}
-                        alt=""
-                        loading="lazy"
-                        width="640"
-                        height="360"
-                        onError={() => setThumbError(true)}
-                    />
-                )}
+                <img src={showreelThumbnail} alt="" width="264" height="149" />
                 <span className="svc-showreel__play-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
                         <path d="M8 5v14l11-7z" />
@@ -124,10 +119,11 @@ const Services = () => {
         }
     };
 
-    const cards = CARD_ICONS.map((Icon, i) => {
+    const cards = CARDS.map(({ Icon, service }, i) => {
         const key = `services.card${i + 1}`;
         return {
             icon: <Icon />,
+            service,
             num: String(i + 1).padStart(2, '0'),
             kicker: t(`${key}.kicker`),
             title: t(`${key}.title`),
@@ -205,7 +201,6 @@ const Services = () => {
                         </div>
 
                         <SectionTitle
-                            as="h2"
                             num="03"
                             title={t('services.title')}
                             sub={t('services.sub')}
@@ -227,19 +222,26 @@ const Services = () => {
                                 <span className="svc-card__num">{card.num}</span>
                             </div>
                             <div className="svc-card__kicker">{card.kicker}</div>
-                            <h3 className="svc-card__title">{card.title}</h3>
+                            <h2 className="svc-card__title">{card.title}</h2>
                             <p className="svc-card__desc">{card.desc}</p>
                             <div className="svc-card__for">
                                 <FaUserGroup />
                                 <span><b>{t('services.forWhomLabel')}</b> {card.forWhom}</span>
                             </div>
+                            <RequestButton
+                                service={card.service}
+                                className="btn-glass svc-card__ask"
+                                aria-label={`${t('services.ask')}: ${card.title}`}
+                            >
+                                {t('services.ask')}
+                            </RequestButton>
                         </article>
                     ))}
                 </div>
 
                 <div className="svc-block-head">
                     <span className="num">01</span>
-                    <h3>{t('services.howTitle')}</h3>
+                    <h2>{t('services.howTitle')}</h2>
                     <span className="rule" />
                 </div>
 
@@ -247,7 +249,7 @@ const Services = () => {
                     {steps.map((step) => (
                         <div key={step.n} className="svc-step">
                             <div className="svc-step__n">{step.n}</div>
-                            <h4 className="svc-step__title">{step.title}</h4>
+                            <h3 className="svc-step__title">{step.title}</h3>
                             <p className="svc-step__desc">{step.desc}</p>
                         </div>
                     ))}
@@ -255,7 +257,7 @@ const Services = () => {
 
                 <div className="svc-block-head">
                     <span className="num">02</span>
-                    <h3>{t('services.whyTitle')}</h3>
+                    <h2>{t('services.whyTitle')}</h2>
                     <span className="rule" />
                 </div>
 
@@ -264,7 +266,7 @@ const Services = () => {
                         <div key={i} className="svc-why">
                             <span className="ic">{why.icon}</span>
                             <div>
-                                <h4>{why.title}</h4>
+                                <h3>{why.title}</h3>
                                 <p>{why.desc}</p>
                             </div>
                         </div>
@@ -275,7 +277,7 @@ const Services = () => {
                     <>
                         <div className="svc-block-head">
                             <span className="num">03</span>
-                            <h3>{t('services.reviews.title')}</h3>
+                            <h2>{t('services.reviews.title')}</h2>
                             <span className="rule" />
                         </div>
 
@@ -307,7 +309,7 @@ const Services = () => {
 
                 <div className="svc-cta">
                     <div className="svc-cta__text">
-                        <h3>{t('services.ctaTitle')}</h3>
+                        <h2>{t('services.ctaTitle')}</h2>
                         <p>{t('services.ctaSubtitle')} <span className="accent">{t('services.ctaAccent')}</span></p>
                     </div>
                     <HashLink smooth to="/contact/#contact" className="btn btn--primary">

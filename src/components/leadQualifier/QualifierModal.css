@@ -300,8 +300,8 @@
 
 .lq-primary {
     border: none;
-    background: linear-gradient(135deg, var(--accent-deep), var(--accent));
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     box-shadow: 0 8px 24px rgba(12, 192, 255, .2);
 }
 
@@ -367,7 +367,7 @@
 }
 
 .lq-input::placeholder {
-    color: var(--fg-dim);
+    color: var(--fg-mute);
 }
 
 .lq-input:focus {

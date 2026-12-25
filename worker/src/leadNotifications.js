@@ -27,11 +27,11 @@ function formatLeadNotification(lead) {
   });
   const subject = `${lead.note === null ? "Nowe zgłoszenie" : "Dopisek do zgłoszenia"} Shellty · ${source}`;
   const message = [
-    `KONTAKT\nImię: ${lead.name || "—"}\nTelefon: ${lead.phone || "—"}\nE-mail: ${lead.email || "—"}`,
+    `KONTAKT\nImię: ${lead.name || "-"}\nTelefon: ${lead.phone || "-"}\nE-mail: ${lead.email || "-"}`,
     lead.note !== null && `DOPISEK OD KLIENTA\n${lead.note}`,
     answers.length > 0 && `ODPOWIEDZI I SZCZEGÓŁY\n${answers.join("\n")}`,
     lead.chat_summary && `WIADOMOŚCI KLIENTA W CZACIE\n${lead.chat_summary}`,
-    `ZGŁOSZENIE\nŹródło: ${source}\nPriorytet: ${priorities[lead.score]}\nPodstrona: ${lead.page || "—"}\nJęzyk: ${lead.lang}\nData (UTC): ${lead.created_at}\nNumer: ${lead.lead_id}`,
+    `ZGŁOSZENIE\nŹródło: ${source}\nPriorytet: ${priorities[lead.score]}\nPodstrona: ${lead.page || "-"}\nJęzyk: ${lead.lang}\nData (UTC): ${lead.created_at}\nNumer: ${lead.lead_id}`,
     lead.source !== "contact" && `ZGODA NA KONTAKT\n${lead.consent_text || "Zapisana przy zgłoszeniu."}`,
   ].filter(Boolean).join("\n\n");
   return { subject, text: message };

@@ -10,7 +10,8 @@
     "languageAria": "Language selection",
     "mainAria": "Main navigation",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
   },
   "home": {
     "headline": {
@@ -88,32 +89,32 @@
       "languagesValue": "English B2",
       "educationTitle": "Education",
       "educationValue": "The West Pomeranian Business School - IT - Mobile Applications",
-      "educationUrl": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/school.pdf",
+      "educationUrl": "/certs/school.pdf",
       "certsTitle": "Certificates",
       "cert1Name": "PHP Developer (Strefa Kursów, 2025)",
-      "cert1Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert1.pdf",
+      "cert1Url": "/certs/cert1.pdf",
       "cert2Name": "GitHub Copilot (Coders Lab, 2025)",
-      "cert2Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert2.pdf",
+      "cert2Url":"/certs/cert2.pdf",
       "cert3Name": "Basics of artificial intelligence (Navoica, 2025)",
-      "cert3Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert4.pdf",
+      "cert3Url":"/certs/cert4.pdf",
       "cert4Name": "Use of UML in the field of geographic information (Navoica, 2026)",
-      "cert4Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert6.pdf",
+      "cert4Url":"/certs/cert6.pdf",
       "cert5Name": "Python - Programming (Navoica, 2026)",
-      "cert5Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert8.pdf",
+      "cert5Url": "/certs/cert8.pdf",
       "cert6Name": "Hardware Configuration and Computer Network Administration (Navoica, 2026)",
-      "cert6Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert10.pdf",
-      "cert7Name": "DWthon | Software 3.0 (RAG) - (Data Workshop, 2026)",
-      "cert7Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert11.pdf",
-      "cert8Name": "DWthon | Software 3.0 (Agent Memory) - (Data Workshop, 2026)",
-      "cert8Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert13.pdf",
+      "cert6Url": "/certs/cert10.pdf",
+      "cert7Name": "DWthon | Software 3.0 (RAG) - (DataWorkshop, 2026)",
+      "cert7Url": "/certs/cert11.pdf",
+      "cert8Name": "DWthon | Software 3.0 (Agent Memory) - (DataWorkshop, 2026)",
+      "cert8Url": "/certs/cert13.pdf",
       "cert9Name": "DWthon | Software 3.0 (Agent Tools) - (DataWorkshop, 2026)",
-      "cert9Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert14.pdf",
+      "cert9Url": "/certs/cert14.pdf",
       "cert10Name": "DWthon | Software 3.0 (Adaptive Planning) - (DataWorkshop, 2026)",
-      "cert10Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert15.pdf",
+      "cert10Url": "/certs/cert15.pdf",
       "cert11Name": "The Relevate Ascent Academy for Engineering (Relativity & Nerds Family, 2026)",
-      "cert11Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert12.pdf",
+      "cert11Url": "/certs/cert12.pdf",
       "cert12Name": "The Ascent Academy for Product Management (Relativity & Nerds Family, 2026)",
-      "cert12Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert16.pdf"
+      "cert12Url": "/certs/cert16.pdf"
     },
     "softSkillsTitle": "Traits",
     "traits": {
@@ -289,9 +290,10 @@
     "title": "IT Services",
     "intro": "I build websites and web applications and provide IT support for individuals and small businesses. I combine the roles of <b>developer and systems administrator</b> - so you get a solution that not only looks great, but is also stable, secure, and ready to go. To quickly get an estimated cost, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">complete the short quote form</a>. I work remotely (from the Szczecin/Stargard area), with direct, straightforward communication - no middlemen, no agency markups.",
     "forWhomLabel": "For whom:",
+    "ask": "Ask about this service",
     "spinIconAria": "Spin the services icon",
     "showreel": {
-      "kicker": "Presentation • 90 s",
+      "kicker": "Presentation • 40 s",
       "title": "See what working with me looks like",
       "sub": "A short presentation of my services - click to play.",
       "playAria": "Play the video presentation about services",
@@ -374,6 +376,11 @@
       "solid": "Solid knowledge",
       "basics": "Basics",
       "growing": "Actively developing"
+    },
+    "names": {
+      "administration": "Systems and network administration",
+      "security": "App security",
+      "cloud": "Cloud"
     }
   },
   "portfolio": {
@@ -399,6 +406,7 @@
       "wordpress": "CMS",
       "tools": "Tools"
     },
+    "coverLoading": "Loading...",
     "videoModal": {
       "closeAria": "Close video window",
       "loading": "Loading video..."
@@ -508,6 +516,8 @@
         "goal": "A service monitor that keeps apps on free hosting tiers from going to sleep and shows whether they are up.",
         "description": "A professional-grade Service Health Monitor designed for real-time tracking of web service availability. It acts as an intelligent \"keep-alive\" mechanism for applications on free-tier platforms (e.g., Render), preventing idle sleep through automated, configurable pings.",
         "highlights": [
+          "SSRF protection: blocks requests to localhost, cloud metadata and link-local addresses - safe to expose publicly.",
+          "Working hours: automatic pings only during configured working hours, in the Europe/Warsaw time zone.",
           "Infrastructure as code & containerization: combining Docker Compose with Ansible for fully automated provisioning and consistent, repeatable server-side deployments.",
           "End-to-end CI/CD automation: a robust GitHub Actions pipeline covering image builds, API endpoint testing, and automated deployment to ensure code reliability with every push."
         ],
@@ -619,15 +629,14 @@
       "budmaxTheme": {
         "title": "BudMax Theme",
         "goal": "A WordPress theme for a construction company: all website content is edited in the admin panel, without heavy page builders.",
-        "description": "The project was created as a complete marketing solution - from PHP architecture through CSS/JS animations to AJAX forms with anti-spam protection. The theme does not use the block editor, which guarantees speed and code predictability.",
+        "description": "A custom WordPress theme for the construction industry, focused on clean code and high performance. All content is edited through ACF, without heavy and unpredictable page builders.",
         "highlights": [
-          "Native i18n: custom PL/EN system based on cookies and query params - without WooCommerce Multilingual or WPML.",
-          "Contact button: Speed Dial FAB with contact modal, honeypot, and rate-limiting.",
-          "Focal point: image cropping controlled from the ACF panel via object-position.",
-          "SEO: hreflang, canonical, Open Graph - generated dynamically.",
-          "Pantheon deployment: Git-based deployment with cache busting via filemtime()."
+          "Custom PHP theme: An optimized theme without the block editor, giving full control over the page structure and loading speed",
+          "Bilingual without plugins: A multilingual system (PL/EN) that works without the overhead of heavy plugins such as WPML or WooCommerce Multilingual",
+          "Editing in the ACF panel: Advanced field configuration (focal point, SEO, Open Graph) that allows complete visual editing from the admin panel",
+          "Deployment on Pantheon: A professional Git-based workflow with a local DDEV environment and automatic cache busting via filemtime()"
         ],
-        "tech": ["WordPress", "PHP", "ACF", "CSS", "JavaScript", "Pantheon", "AJAX", "i18n"]
+        "tech": ["WordPress", "PHP 8.2", "ACF", "Pantheon", "DDEV", "AJAX", "JavaScript", "SEO"]
       },
       "tomiForno": {
         "title": "Tomi Forno",
@@ -655,6 +664,7 @@
       "phEmail": "your@email.com",
       "phMessage": "Write a message..."
     },
+    "requiredNote": "All fields are required.",
     "buttons": {
       "send": "Send message",
       "sending": "Sending..."
@@ -667,8 +677,7 @@
       "fillAll": "Please correct the highlighted fields."
     },
     "status": {
-      "ok": "Thanks - your message was sent!",
-      "network": "Network error - please try again."
+      "ok": "Thanks - your message was sent!"
     },
     "starters": {
       "aria": "Ready-made message topics",

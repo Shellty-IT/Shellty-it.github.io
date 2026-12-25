@@ -1,9 +1,11 @@
-import React, { useEffect, useCallback, useState } from 'react';
+import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './Navbar.css';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { changeLanguage } from '../../i18n';
+import { useDialogKeys } from '../../hooks/useDialog';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 import homeIcon from '../../assets/icons/home/home.webp';
 import homeGlow from '../../assets/icons/home/home_glow.webp';
@@ -24,6 +26,7 @@ const LanguageSwitcher = ({ className, label, language, onChange }) => (
     </div>
 );
 
+const DESKTOP_QUERY = '(min-width: 961px)';
 const SHIMMER_TONES = ['accent', 'peak'];
 
 const NAV_ITEMS = [
@@ -53,6 +56,9 @@ const Navbar = () => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const isDesktop = useMediaQuery(DESKTOP_QUERY);
+    const navRef = useRef(null);
+    const burgerRef = useRef(null);
 
     const handleLangChange = (newLang) => {
         if (i18n.language === newLang) return;
@@ -64,9 +70,16 @@ const Navbar = () => {
     const toggleMenu = () => setIsMenuOpen((prev) => !prev);
     const closeMenu  = useCallback(() => setIsMenuOpen(false), []);
 
+    const dismissMenu = useCallback(() => {
+        closeMenu();
+        burgerRef.current?.focus();
+    }, [closeMenu]);
+
+    useDialogKeys(navRef, dismissMenu, isMenuOpen);
+
     useEffect(() => {
         closeMenu();
-    }, [location.pathname, closeMenu]);
+    }, [location.pathname, isDesktop, closeMenu]);
 
     useEffect(() => {
         document.body.style.overflow = isMenuOpen ? 'hidden' : '';
@@ -75,9 +88,9 @@ const Navbar = () => {
 
     return (
         <>
-            <nav className="nav">
+            <nav ref={navRef} className="nav">
 
-                {/* Logo – lewa krawędź */}
+                {/* Logo - lewa krawędź */}
                 <NavLink
                     to="/"
                     className="nav__logo"
@@ -96,7 +109,7 @@ const Navbar = () => {
                     </span>
                 </NavLink>
 
-                {/* Rail – środek */}
+                {/* Rail - środek */}
                 <div
                     className={`nav__rail${isMenuOpen ? ' open' : ''}`}
                     role="navigation"
@@ -128,7 +141,7 @@ const Navbar = () => {
                     />
                 </div>
 
-                {/* Language switcher – prawa krawędź */}
+                {/* Language switcher - prawa krawędź */}
                 <LanguageSwitcher
                     className="nav__lang"
                     label={t('nav.languageAria')}
@@ -138,6 +151,7 @@ const Navbar = () => {
 
                 {/* Hamburger */}
                 <button
+                    ref={burgerRef}
                     className={`nav__burger${isMenuOpen ? ' open' : ''}`}
                     onClick={toggleMenu}
                     aria-label={t(isMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')}

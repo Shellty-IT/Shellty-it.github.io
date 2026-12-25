@@ -57,7 +57,7 @@
     margin-left: 8px;
     font-family: 'JetBrains Mono', 'Consolas', monospace;
     font-size: 11px;
-    color: #64748b;
+    color: var(--fg-mute);
     letter-spacing: .04em;
 }
 

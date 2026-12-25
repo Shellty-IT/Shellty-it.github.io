@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import { useTranslation } from 'react-i18next';
@@ -33,10 +33,6 @@ const ProjectPage = () => {
     const index = projects.findIndex((p) => p.slug === slug);
     const project = projects[index];
 
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, [slug]);
-
     const openVideo = (url, title) => setVideo({ url, title });
     const closeVideo = useCallback(() => setVideo(null), []);
 
@@ -56,6 +52,11 @@ const ProjectPage = () => {
 
     const hasAccess = Boolean(project.testAccount?.fields?.length || project.setupNote);
     const sections = [
+        {
+            id: 'about',
+            title: t('portfolio.page.about'),
+            content: <ProjectDescription description={project.description} />,
+        },
         hasAccess && {
             id: 'access',
             title: t('portfolio.testAccount.title'),
@@ -70,11 +71,6 @@ const ProjectPage = () => {
                     )}
                 </div>
             ),
-        },
-        {
-            id: 'about',
-            title: t('portfolio.page.about'),
-            content: <ProjectDescription description={project.description} />,
         },
         project.highlights.length > 0 && {
             id: 'features',

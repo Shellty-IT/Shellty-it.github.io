@@ -10,7 +10,8 @@
     "languageAria": "Wybór języka",
     "mainAria": "Nawigacja główna",
     "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu"
+    "closeMenu": "Zamknij menu",
+    "skipToContent": "Przejdź do treści"
   },
   "home": {
     "headline": {
@@ -36,7 +37,7 @@
     },
     "stats": {
       "years": { "num": "8+", "label": "lat w IT" },
-      "projects": { "num": "10+", "label": "projekty własne" },
+      "projects": { "num": "10+", "label": "projektów własnych" },
       "hybrid": { "num": "2 w 1", "label": "programista + informatyk" }
     },
     "logoGlowLabel": "Podświetlenie logo Shellty",
@@ -88,32 +89,32 @@
       "languagesValue": "Angielski B2",
       "educationTitle": "Wykształcenie",
       "educationValue": "Zachodniopomorska Szkoła Biznesu - Informatyka - Aplikacje Mobilne",
-      "educationUrl": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/school.pdf",
+      "educationUrl": "/certs/school.pdf",
       "certsTitle": "Certyfikaty",
       "cert1Name": "PHP Developer (Strefa Kursów, 2025)",
-      "cert1Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert1.pdf",
+      "cert1Url": "/certs/cert1.pdf",
       "cert2Name": "GitHub Copilot (Coders Lab, 2025)",
-      "cert2Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert2.pdf",
+      "cert2Url":"/certs/cert2.pdf",
       "cert3Name": "Podstawy sztucznej inteligencji (Navoica, 2025)",
-      "cert3Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert3.pdf",
-      "cert4Name": "Zastosowanie UML obszarze informacji geograficznej (Navoica, 2026)",
-      "cert4Url":"https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert5.pdf",
+      "cert3Url":"/certs/cert3.pdf",
+      "cert4Name": "Zastosowanie UML w obszarze informacji geograficznej (Navoica, 2026)",
+      "cert4Url":"/certs/cert5.pdf",
       "cert5Name": "Python - Programming (Navoica, 2026)",
-      "cert5Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert7.pdf",
+      "cert5Url": "/certs/cert7.pdf",
       "cert6Name": "Nauka konfiguracji sprzętu i zarządzania sieciami komputerowymi (Navoica, 2026)",
-      "cert6Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert9.pdf",
-      "cert7Name": "DWthon | Software 3.0 (RAG) - (Data Workshop, 2026)",
-      "cert7Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert11.pdf",
-      "cert8Name": "DWthon | Software 3.0 (Agent Memory) - (Data Workshop, 2026)",
-      "cert8Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert13.pdf",
+      "cert6Url": "/certs/cert9.pdf",
+      "cert7Name": "DWthon | Software 3.0 (RAG) - (DataWorkshop, 2026)",
+      "cert7Url": "/certs/cert11.pdf",
+      "cert8Name": "DWthon | Software 3.0 (Agent Memory) - (DataWorkshop, 2026)",
+      "cert8Url": "/certs/cert13.pdf",
       "cert9Name": "DWthon | Software 3.0 (Agent Tools) - (DataWorkshop, 2026)",
-      "cert9Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert14.pdf",
+      "cert9Url": "/certs/cert14.pdf",
       "cert10Name": "DWthon | Software 3.0 (Adaptive Planning) - (DataWorkshop, 2026)",
-      "cert10Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert15.pdf",
+      "cert10Url": "/certs/cert15.pdf",
       "cert11Name": "The Relevate Ascent Academy for Engineering (Relativity & Nerds Family, 2026)",
-      "cert11Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert12.pdf",
+      "cert11Url": "/certs/cert12.pdf",
       "cert12Name": "The Ascent Academy for Product Management (Relativity & Nerds Family, 2026)",
-      "cert12Url": "https://raw.githubusercontent.com/Shellty-IT/Shellty-IT.github.io/main/public/certs/cert16.pdf"
+      "cert12Url": "/certs/cert16.pdf"
     },
     "softSkillsTitle": "Cechy",
     "traits": {
@@ -149,6 +150,7 @@
     "title": "Usługi IT",
     "intro": "Tworzę strony i aplikacje internetowe oraz zapewniam wsparcie IT dla osób prywatnych i małych firm. W jednej osobie łączę <b>programistę i administratora systemów</b> - dzięki temu dostajesz rozwiązanie nie tylko dobrze wyglądające, ale też stabilne, bezpieczne i gotowe do działania. Jeśli chcesz szybko poznać orientacyjny koszt, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">wypełnij krótki formularz wyceny</a>. Pracuję zdalnie (z okolic Szczecina i Stargardu), z bezpośrednim, prostym kontaktem - bez pośredników i agencyjnych narzutów.",
     "forWhomLabel": "Dla kogo:",
+    "ask": "Zapytaj o tę usługę",
     "spinIconAria": "Zakręć ikoną usług",
     "showreel": {
       "kicker": "Prezentacja - 40 s",
@@ -234,6 +236,11 @@
       "solid": "Solidna znajomość",
       "basics": "Podstawy",
       "growing": "Aktywnie rozwijam"
+    },
+    "names": {
+      "administration": "Administracja systemami i sieciami",
+      "security": "Bezpieczeństwo apl.",
+      "cloud": "Chmura"
     }
   },
   "portfolio": {
@@ -259,6 +266,7 @@
       "wordpress": "CMS",
       "tools": "Narzędzia"
     },
+    "coverLoading": "Ładowanie...",
     "videoModal": {
       "closeAria": "Zamknij okno wideo",
       "loading": "Ładowanie wideo..."
@@ -486,7 +494,7 @@
           "Autorski motyw PHP: Zoptymalizowany motyw bez block editora, zapewniający pełną kontrolę nad strukturą i szybkością ładowania strony",
           "Dwujęzyczność bez wtyczek: System wielojęzyczności (PL/EN) działający bez narzutu ciężkich wtyczek typu WPML czy WooCommerce Multilingual",
           "Edycja w panelu ACF: Zaawansowana konfiguracja pól (Focal point, SEO, Open Graph) umożliwiająca kompletną edycję wizualną z poziomu panelu admina",
-          "Wdrożenia na Pantheon: Profesjonalny workflow wdrożeniowy oparty na Git z lokalnym środowiskiem DDEV i automatycznym cache bustingiem przez filetime()"
+          "Wdrożenia na Pantheon: Profesjonalny workflow wdrożeniowy oparty na Git z lokalnym środowiskiem DDEV i automatycznym cache bustingiem przez filemtime()"
         ],
         "tech": ["WordPress", "PHP 8.2", "ACF", "Pantheon", "DDEV", "AJAX", "JavaScript", "SEO"]
       },
@@ -656,6 +664,7 @@
       "phEmail": "twoj@email.pl",
       "phMessage": "Napisz wiadomość..."
     },
+    "requiredNote": "Wszystkie pola są wymagane.",
     "buttons": {
       "send": "Wyślij wiadomość",
       "sending": "Wysyłam..."
@@ -668,8 +677,7 @@
       "fillAll": "Uzupełnij poprawnie zaznaczone pola."
     },
     "status": {
-      "ok": "Dziękuję - wiadomość wysłana!",
-      "network": "Błąd sieci - spróbuj ponownie."
+      "ok": "Dziękuję - wiadomość wysłana!"
     },
     "starters": {
       "aria": "Gotowe tematy wiadomości",

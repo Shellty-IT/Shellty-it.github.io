@@ -1,41 +1,35 @@
 import React, { Suspense, lazy } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import Navbar from "./components/navbar/Navbar";
 import Home from "./components/home/Home";
 import CloudBackground from "./background/CloudBackground";
 import SeoManager from "./seo/SeoManager";
+import ScrollReset from "./components/scrollReset/ScrollReset";
 import LeadFunnel from "./components/leadFunnel/LeadFunnel";
 
 import './App.css';
 
-const About       = lazy(() => import("./components/about/About"));
-const Services    = lazy(() => import("./components/services/Services"));
-const Experience  = lazy(() => import("./components/experience/Experience"));
-const Skills      = lazy(() => import("./components/skills/Skills"));
-const Portfolio   = lazy(() => import("./components/portfolio/Portfolio"));
-const ProjectPage = lazy(() => import("./components/portfolio/ProjectPage"));
-const Contact     = lazy(() => import("./components/contact/Contact"));
+const About       = lazy(() => import(/* webpackPrefetch: true */ "./components/about/About"));
+const Services    = lazy(() => import(/* webpackPrefetch: true */ "./components/services/Services"));
+const Experience  = lazy(() => import(/* webpackPrefetch: true */ "./components/experience/Experience"));
+const Skills      = lazy(() => import(/* webpackPrefetch: true */ "./components/skills/Skills"));
+const Portfolio   = lazy(() => import(/* webpackPrefetch: true */ "./components/portfolio/Portfolio"));
+const ProjectPage = lazy(() => import(/* webpackPrefetch: true */ "./components/portfolio/ProjectPage"));
+const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
 const CustomCursor = lazy(() => import("./components/customCursor/CustomCursor"));
 
 const LEAD_FUNNEL_ENABLED = Boolean(process.env.REACT_APP_LEAD_API_URL);
 
 function App() {
-    return (
-        <Router>
-            <SeoManager />
-            <CloudBackground />
-
-            <Suspense fallback={null}>
-                <CustomCursor />
-            </Suspense>
-
-            {LEAD_FUNNEL_ENABLED && <LeadFunnel />}
-
+    const { t } = useTranslation();
+    const page = (
+        <>
             <Navbar />
 
-            <main className="main-content">
+            <main id="main-content" className="main-content" tabIndex={-1}>
                 <Suspense fallback={null}>
                     <Routes>
                         <Route path="/" element={<Home />} />
@@ -50,6 +44,22 @@ function App() {
                     </Routes>
                 </Suspense>
             </main>
+        </>
+    );
+
+    return (
+        <Router>
+            <a href="#main-content" className="skip-link">{t("nav.skipToContent")}</a>
+
+            <SeoManager />
+            <ScrollReset />
+            <CloudBackground />
+
+            <Suspense fallback={null}>
+                <CustomCursor />
+            </Suspense>
+
+            {LEAD_FUNNEL_ENABLED ? <LeadFunnel>{page}</LeadFunnel> : page}
         </Router>
     );
 }

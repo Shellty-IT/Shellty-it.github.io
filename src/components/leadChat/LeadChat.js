@@ -51,7 +51,7 @@ function teaserAllowed(pathname) {
     return isTeaserPage(pathname) && !session.engaged && !session.chatTeaserShown;
 }
 
-export default function LeadChat({ open, onOpen, onClose }) {
+export default function LeadChat({ open, tucked, onOpen, onClose }) {
     const { t } = useTranslation();
     const { pathname } = useLocation();
     const [teaser, setTeaser] = useState(false);
@@ -112,7 +112,7 @@ export default function LeadChat({ open, onOpen, onClose }) {
 
     return (
         <>
-            <div className="lc-launcher-wrap">
+            <div className={`lc-launcher-wrap lead-launcher${tucked && !open && !teaser ? ' is-tucked' : ''}`}>
                 {teaser && (
                     <div className="lc-teaser" role="status">
                         <button type="button" className="lc-teaser__text" onClick={openChat}>

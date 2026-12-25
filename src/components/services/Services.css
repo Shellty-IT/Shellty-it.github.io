@@ -1,15 +1,13 @@
 .svc {
-    --section-padding-top: 110px;
-
     position: relative;
     padding: clamp(64px, 8vh, 96px) 20px;
-    padding-top: var(--section-padding-top);
+    padding-top: var(--page-top);
     color: #f1f5f9;
     background-color: transparent;
 }
 
 .svc__container {
-    max-width: 1100px;
+    max-width: var(--page-width);
     margin: 0 auto;
 }
 
@@ -24,8 +22,8 @@
 
 .svc-icon-wrap {
     position: relative;
-    width: 228px;
-    height: 228px;
+    width: 194px;
+    height: 194px;
     margin-bottom: -10px;
     flex-shrink: 0;
     animation: svcIconFloat 3.5s ease-in-out infinite;
@@ -380,7 +378,7 @@
 
 .svc-showreel__kicker {
     font-family: 'Orbitron', sans-serif;
-    font-size: 9.5px;
+    font-size: 12px;
     letter-spacing: .2em;
     text-transform: uppercase;
     color: #0cc0ff;
@@ -462,6 +460,8 @@
 
 .svc-card {
     position: relative;
+    display: flex;
+    flex-direction: column;
     padding: 24px 22px 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.035);
@@ -538,9 +538,9 @@
 
 .svc-card__num {
     font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: .2em;
-    color: rgba(12, 192, 255, 0.45);
+    color: rgba(12, 192, 255, 0.75);
 }
 
 .svc-card__kicker {
@@ -565,6 +565,7 @@
     line-height: 1.7;
     color: #94a3b8;
     margin: 0 0 14px;
+    flex-grow: 1;
 }
 
 .svc-card__for {
@@ -572,7 +573,7 @@
     align-items: flex-start;
     gap: 8px;
     font-size: 12.5px;
-    color: #64748b;
+    color: var(--fg-mute);
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     padding-top: 12px;
 }
@@ -585,8 +586,13 @@
 }
 
 .svc-card__for b {
-    color: #94a3b8;
+    color: var(--color-text-secondary);
     font-weight: 600;
+}
+
+.svc-card__ask {
+    align-self: flex-start;
+    margin-top: 16px;
 }
 
 .svc-block-head {
@@ -608,7 +614,7 @@
     background: rgba(12, 192, 255, 0.06);
 }
 
-.svc-block-head h3 {
+.svc-block-head h2 {
     font-size: 18px;
     font-weight: 700;
     color: #f1f5f9;
@@ -707,7 +713,7 @@
     font-size: 16px;
 }
 
-.svc-why h4 {
+.svc-why h3 {
     font-size: 14px;
     font-weight: 700;
     color: #f1f5f9;
@@ -816,7 +822,7 @@
     flex-wrap: wrap;
 }
 
-.svc-cta__text h3 {
+.svc-cta__text h2 {
     font-size: 18px;
     font-weight: 700;
     color: #f1f5f9;
@@ -839,7 +845,7 @@
     align-items: center;
     gap: 8px;
     padding: 11px 22px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -859,13 +865,13 @@
 }
 
 .svc .btn--primary {
-    background: linear-gradient(135deg, #0cc0ff, #0062b0);
+    background: var(--accent-fill);
     border-color: transparent;
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .svc .btn--primary:hover {
-    background: linear-gradient(135deg, #2dceff, #0077cc);
+    background: var(--accent-fill);
     border-color: transparent;
     box-shadow: 0 8px 28px rgba(12, 192, 255, 0.3);
 }
@@ -931,10 +937,6 @@
 }
 
 @media (max-width: 720px) {
-    .svc {
-        --section-padding-top: 40px;
-    }
-
     .svc-icon-wrap {
         width: 140px;
         height: 140px;
@@ -959,10 +961,6 @@
 @media (max-width: 560px) {
     .svc-steps {
         grid-template-columns: 1fr;
-    }
-
-    .svc {
-        --section-padding-top: 20px;
     }
 }
 

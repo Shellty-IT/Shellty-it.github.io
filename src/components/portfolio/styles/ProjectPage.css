@@ -1,9 +1,9 @@
 .project-page {
-    padding: clamp(96px, 12vh, 130px) 0 clamp(64px, 9vh, 110px);
+    padding: var(--page-top) 0 clamp(64px, 9vh, 110px);
 }
 
 .project-page__inner {
-    width: min(1200px, 92%);
+    width: min(var(--page-width), 100% - 40px);
     margin: 0 auto;
 }
 

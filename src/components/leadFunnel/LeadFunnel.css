@@ -1,0 +1,14 @@
+.lead-launcher {
+    transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.lead-launcher.is-tucked:not(:has(:focus-visible)) {
+    opacity: 0;
+    transform: translateY(calc(100% + 40px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lead-launcher {
+        transition: none;
+    }
+}

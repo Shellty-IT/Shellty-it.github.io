@@ -54,9 +54,9 @@ const ICON_NODES = [
     { id: 8, x: "50%", y: "55%" },
 ];
 
-// ─── Konfiguracja: Tier 1 – core ─────────────────────────────────────────────
+// ─── Konfiguracja: Tier 1 - core ─────────────────────────────────────────────
 const CORE_SKILLS = [
-    { name: "Administracja systemami i sieciami", Icon: FaNetworkWired,  meta: "Core · Infra" },
+    { nameKey: "administration",                Icon: FaNetworkWired,   meta: "Core · Infra" },
     { name: "Windows Server (AD, GPO)",           Icon: FaWindows,        meta: "Core · Sysadmin" },
     { name: "React",                              Icon: SiReact,          meta: "Core · Frontend" },
     { name: "JavaScript",                         Icon: SiJavascript,     meta: "Core · Language" },
@@ -66,7 +66,7 @@ const CORE_SKILLS = [
     { name: "Git / GitHub",                       Icon: SiGit,            meta: "Core · Workflow" },
 ];
 
-// ─── Konfiguracja: Tier 2 – solid ────────────────────────────────────────────
+// ─── Konfiguracja: Tier 2 - solid ────────────────────────────────────────────
 const SOLID_SKILLS = [
     { name: "C# / .NET",               Icon: SiDotnet },
     { name: "TypeScript",              Icon: SiTypescript },
@@ -76,7 +76,7 @@ const SOLID_SKILLS = [
     { name: "MySQL",                   Icon: SiMysql },
     { name: "Linux / Bash",            Icon: FaLinux },
     { name: "PWA",                     Icon: FaMobileAlt },
-    { name: "Bezpieczeństwo apl.",     Icon: MdSecurity },
+    { nameKey: "security",             Icon: MdSecurity },
     { name: "Node.js",                 Icon: SiNodedotjs },
     { name: "Next.js",                 Icon: SiNextdotjs },
     { name: "Python",                  Icon: SiPython },
@@ -84,7 +84,7 @@ const SOLID_SKILLS = [
     { name: "Jira",                    Icon: SiJira },
 ];
 
-// ─── Konfiguracja: Tier 3 – basics ───────────────────────────────────────────
+// ─── Konfiguracja: Tier 3 - basics ───────────────────────────────────────────
 const BASIC_SKILLS = [
     { name: "NestJS",         Icon: SiNestjs },
     { name: "Angular",        Icon: SiAngular },
@@ -92,10 +92,10 @@ const BASIC_SKILLS = [
     { name: "Firebase",       Icon: SiFirebase },
 ];
 
-// ─── Konfiguracja: Tier 4 – growing ──────────────────────────────────────────
+// ─── Konfiguracja: Tier 4 - growing ──────────────────────────────────────────
 const GROWING_SKILLS = [
     { name: "Ansible (IaC)",              Icon: SiAnsible },
-    { name: "Chmura",                     Icon: FaCloud, suffixIcons: [FaAmazon, TbBrandAzure, SiGooglecloud] },
+    { nameKey: "cloud",                   Icon: FaCloud, suffixIcons: [FaAmazon, TbBrandAzure, SiGooglecloud] },
     { name: "CI/CD (GH Actions)",         Icon: SiGithubactions },
     { name: "Next.js",                    Icon: SiNextdotjs },
     { name: "Tailwind CSS",               Icon: SiTailwindcss },
@@ -188,7 +188,9 @@ const Skills = () => {
                             </span>
                         </div>
                         <div className={className}>
-                            {skills.map((skill) => <Card key={skill.name} {...skill} />)}
+                            {skills.map(({ nameKey, name = t(`skills.names.${nameKey}`), ...skill }) => (
+                                <Card key={name} name={name} {...skill} />
+                            ))}
                         </div>
                     </section>
                 ))}

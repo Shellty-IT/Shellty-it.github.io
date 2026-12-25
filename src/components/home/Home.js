@@ -134,7 +134,7 @@ export default function Home() {
         };
 
         fitTitle();
-        const observer = new ResizeObserver(fitTitle);
+        const observer = new ResizeObserver(() => requestAnimationFrame(fitTitle));
         observer.observe(title);
         document.fonts.ready.then(fitTitle);
         document.fonts.addEventListener("loadingdone", fitTitle);

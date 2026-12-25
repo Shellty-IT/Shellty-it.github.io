@@ -16,6 +16,7 @@ import SectionTitle from "../sectionTitle/SectionTitle";
 import { setBackgroundPaused } from "../../background/backgroundPause";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 
+import bioPhoto from "../../assets/avatar/tomek_bio.webp";
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
 import portfolioIcon from "../../assets/icons/about/portfolio_cta.webp";
@@ -211,7 +212,10 @@ const About = () => {
                     {/* LEWA: tekst */}
                     <div className="about__text">
 
-                        <p>
+                        <p className="about__lead">
+                            <span className="about__photo">
+                                <img src={bioPhoto} alt={t("home.profile.name")} width="288" height="333" />
+                            </span>
                             <Trans
                                 i18nKey="about.p1"
                                 components={{ strong: <strong /> }}
@@ -291,7 +295,7 @@ const About = () => {
                             {/* Social */}
                             <div className="about__social" aria-label="Social">
                                 <a
-                                    href="mailto:crispy.it.office@gmail.com"
+                                    href="mailto:kontakt@shellty.pl"
                                     aria-label={t("about.social.emailAria")}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -307,7 +311,7 @@ const About = () => {
                                     <FaGithub />
                                 </a>
                                 <a
-                                    href="https://www.linkedin.com/in/tomasz-skorupski-a078ba389"
+                                    href="https://www.linkedin.com/in/tomasz-skorupski-shellty/"
                                     aria-label={t("about.social.linkedinAria")}
                                     target="_blank"
                                     rel="noopener noreferrer"
