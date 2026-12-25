@@ -1,3 +1,4 @@
+import clicks from './clicks.json';
 import sections from './sections.json';
 
 const API_URL = process.env.REACT_APP_LEAD_API_URL;
@@ -6,6 +7,8 @@ const MAX_PAGES = 30;
 const MIN_SCREEN_SHARE = 0.4;
 const PAGE_PATTERN = /^\/[a-z0-9/-]{0,80}$/;
 const HOST_PATTERN = /^[a-z0-9.-]{1,100}$/;
+const SOURCE_PARAM = 'od';
+const SOURCE_PATTERN = /^[a-z0-9-]{1,30}$/;
 const BOT_PATTERN = /bot|crawl|spider|headless|lighthouse/i;
 const ACTIVITY_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'scroll'];
 const OVERLAYS = ['qualifier', 'chat'];
@@ -22,6 +25,11 @@ function externalReferrer() {
     return hostname !== window.location.hostname && HOST_PATTERN.test(hostname) ? hostname : null;
 }
 
+function linkSource() {
+    const source = new URLSearchParams(window.location.search).get(SOURCE_PARAM)?.toLowerCase();
+    return SOURCE_PATTERN.test(source ?? '') ? source : null;
+}
+
 let visit = null;
 let changed = false;
 
@@ -29,6 +37,7 @@ function currentVisit() {
     visit ??= {
         id: crypto.randomUUID(),
         referrer: externalReferrer(),
+        source: linkSource(),
         device: window.matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop',
         pages: [],
         form: null,
@@ -53,7 +62,7 @@ export function recordPage(pathname) {
     const page = PAGE_PATTERN.test(path) ? path : '/404';
     const { pages } = currentVisit();
     if (pages.at(-1)?.page === page) return;
-    pages.push({ page, seconds: 0, sections: {}, lastSection: null });
+    pages.push({ page, seconds: 0, sections: {}, lastSection: null, clicks: {} });
     changed = true;
 }
 
@@ -85,6 +94,14 @@ function countSecond() {
     changed = true;
 }
 
+function countClick({ target }) {
+    const page = currentVisit().pages.at(-1);
+    const click = clicks.find(({ selector }) => target.closest(selector));
+    if (!page || !click) return;
+    page.clicks[click.id] = (page.clicks[click.id] ?? 0) + 1;
+    changed = true;
+}
+
 function sendVisit() {
     if (!changed) return;
     const current = currentVisit();
@@ -103,10 +120,12 @@ export function startVisitTracking() {
     }, 1000);
 
     ACTIVITY_EVENTS.forEach((name) => window.addEventListener(name, markActive, { passive: true }));
+    document.addEventListener('click', countClick, true);
     document.addEventListener('visibilitychange', sendWhenHidden);
     return () => {
         clearInterval(timer);
         ACTIVITY_EVENTS.forEach((name) => window.removeEventListener(name, markActive));
+        document.removeEventListener('click', countClick, true);
         document.removeEventListener('visibilitychange', sendWhenHidden);
     };
 }

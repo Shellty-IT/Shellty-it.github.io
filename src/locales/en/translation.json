@@ -736,7 +736,7 @@
                   "Contact form: first name, email address and message - to answer your question.",
                   "The \"Send a request\" module and the assistant chat: phone number or email address (or both), the answers you pick along the way, optional notes and questions typed in the chat - to contact you about your request.",
                   "With every request I also store the text and date of your consent, the page it was sent from and the site language.",
-                  "Visit statistics: pages and sections viewed, time spent on them, the website you came from, device type (phone or computer) and the stage at which the form, the \"Send a request\" module or the chat was abandoned or sent. The statistics do not include anything you type, your contact details or your IP address. I use them to improve the site."
+                  "Visit statistics: pages and sections viewed, time spent on them, buttons and links clicked, the website or link you came from, device type (phone or computer) and the stage at which the form, the \"Send a request\" module or the chat was abandoned or sent. The statistics do not include anything you type, your contact details or your IP address. I use them to improve the site."
               ],
               "after": [
                   "When you type a question for the assistant, the server receives it along with part of the conversation and a summary of the answers you picked earlier in the conversation. This information helps generate a reply even before you submit an enquiry. The server automatically masks phone numbers and email addresses it detects before passing the content to the AI service."

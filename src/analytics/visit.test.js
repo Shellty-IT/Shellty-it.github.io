@@ -57,10 +57,10 @@ it('records the path, the sections in view and the abandoned form when the visit
     setVisibility('hidden');
 
     expect(sent()).toEqual([{
-        id: 'visit-id', referrer: null, device: 'desktop',
+        id: 'visit-id', referrer: null, source: null, device: 'desktop',
         pages: [
-            { page: '/services', seconds: 3, sections: { 'services-cards': 3 }, lastSection: 'services-cards' },
-            { page: '/contact', seconds: 2, sections: { 'contact-form': 2, 'contact-channels': 2 }, lastSection: 'contact-form' },
+            { page: '/services', seconds: 3, sections: { 'services-cards': 3 }, lastSection: 'services-cards', clicks: {} },
+            { page: '/contact', seconds: 2, sections: { 'contact-form': 2, 'contact-channels': 2 }, lastSection: 'contact-form', clicks: {} },
         ],
         form: { lastField: 'email', errors: [], failed: false, sent: false },
         qualifier: null, chat: null,
@@ -87,7 +87,7 @@ it('counts sections that fill enough of the screen or are mostly visible', () =>
     jest.advanceTimersByTime(1000);
     setVisibility('hidden');
     expect(sent()[0].pages[0]).toEqual({
-        page: '/services', seconds: 1, sections: { 'services-reviews': 1, 'services-cta': 1 }, lastSection: 'services-reviews',
+        page: '/services', seconds: 1, sections: { 'services-reviews': 1, 'services-cta': 1 }, lastSection: 'services-reviews', clicks: {},
     });
 });
 
@@ -105,6 +105,39 @@ it('hides unusual addresses', () => {
     open('/Jan.Kowalski@example.test');
     setVisibility('hidden');
     expect(sent()[0].pages[0].page).toBe('/404');
+});
+
+it('counts clicks on the page where they happened, even when the page stops the event', () => {
+    const { recordPage } = open('/services');
+    document.body.innerHTML = `
+        <div class="svc-grid">
+            <article class="svc-card"><button class="svc-card__ask"></button></article>
+            <article class="svc-card"><button class="svc-card__ask"><b></b></button></article>
+        </div>
+        <a href="mailto:kontakt@shellty.pl"><i></i></a>
+        <p></p>`;
+    const click = (selector) => document.querySelector(selector).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.querySelector('b').addEventListener('click', (event) => event.stopPropagation());
+    click('b');
+    click('b');
+    click('p');
+    recordPage('/contact');
+    click('i');
+    setVisibility('hidden');
+    expect(sent()[0].pages.map(({ clicks }) => clicks)).toEqual([{ 'ask-apps': 2 }, { email: 1 }]);
+});
+
+it('remembers the source from a tagged link and ignores anything else', () => {
+    const sourceOf = (search) => {
+        window.history.replaceState(null, '', `/${search}`);
+        open('/');
+        setVisibility('hidden');
+        stop();
+        return sent().at(-1).source;
+    };
+    expect(sourceOf('?od=Oferteo')).toBe('oferteo');
+    expect(sourceOf('?od=kup%20teraz')).toBeNull();
+    expect(sourceOf('')).toBeNull();
 });
 
 it('is off when the server is not configured', () => {
