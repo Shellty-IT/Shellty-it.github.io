@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const metadata = require("../src/seo/metadata.json");
+const pageContent = require("./page-content");
 const shareImage = require("./share-image");
 
 const buildDir = path.resolve(__dirname, "..", "build");
@@ -44,6 +45,12 @@ const stripBrand = (title) => title
     .replace(/\s*\|\s*Shellty\s*$/i, "")
     .trim();
 
+const plainText = (html) => escapeHtml(html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+
+const renderBlock = ({ tag, text, items }) => (
+    `<${tag}>${items ? items.map((item) => `<li>${plainText(item)}</li>`).join("") : plainText(text)}</${tag}>`
+);
+
 const renderFallbackContent = (routePath, route) => {
     const content = route.pl;
     const links = Object.entries(metadata.routes)
@@ -57,6 +64,7 @@ const renderFallbackContent = (routePath, route) => {
         '<main class="seo-fallback" aria-label="Treść strony">',
         `  <h1>${escapeHtml(stripBrand(content.title))}</h1>`,
         `  <p>${escapeHtml(content.description)}</p>`,
+        ...pageContent(routePath, route).map(renderBlock),
         '  <nav aria-label="Najważniejsze podstrony">',
         `    <ul>${links}</ul>`,
         "  </nav>",
@@ -244,7 +252,7 @@ const notFoundPage = replaceMeta(template, "name", "robots", "noindex, follow")
     .replace(/<link\b[^>]*\brel="canonical"[^>]*>/i, "")
     .replace(/<meta\b[^>]*\bproperty="og:url"[^>]*>/i, "")
     .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace('<noscript>You need to enable JavaScript to run this app.</noscript>', "");
+    .replace(/<noscript>[^<]*<\/noscript>/i, "");
 fs.writeFileSync(path.join(buildDir, "404.html"), notFoundPage, "utf8");
 
 for (const [routePath, route] of Object.entries(metadata.routes)) {

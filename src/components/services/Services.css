@@ -900,30 +900,11 @@
     pointer-events: none;
     user-select: none;
     transform: scale(var(--icon-scale));
-    transition: opacity 0.3s ease;
+    transition: filter 0.3s ease;
 }
 
-.svc .btn-icon__lit {
-    opacity: 0;
-}
-
-.svc .btn:hover .btn-icon__base {
-    opacity: 0;
-}
-
-.svc .btn:hover .btn-icon__lit {
-    opacity: 1;
-}
-
-@media (hover: none) and (pointer: coarse) and (max-width: 560px),
-       (hover: none) and (pointer: coarse) and (max-height: 480px) {
-    .svc .btn-icon__base {
-        opacity: 0;
-    }
-
-    .svc .btn-icon__lit {
-        opacity: 1;
-    }
+.svc .btn:hover .btn-icon img {
+    filter: brightness(1.6) saturate(1.1);
 }
 
 #services {

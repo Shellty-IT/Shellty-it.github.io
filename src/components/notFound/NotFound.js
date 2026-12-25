@@ -3,6 +3,12 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "./NotFound.css";
 
+const LINKS = [
+    { to: "/services/", labelKey: "nav.services" },
+    { to: "/portfolio/", labelKey: "nav.portfolio" },
+    { to: "/contact/", labelKey: "nav.contact" },
+];
+
 export default function NotFound() {
     const { t } = useTranslation();
 
@@ -26,9 +32,16 @@ export default function NotFound() {
                     </h1>
                     <p className="nf__desc">{t("notFound.desc")}</p>
 
-                    <Link to="/" className="btn-glass btn-glass--primary nf__cta">
-                        {t("notFound.cta")}
-                    </Link>
+                    <div className="nf__actions">
+                        <Link to="/" className="btn-glass btn-glass--primary">
+                            {t("notFound.cta")}
+                        </Link>
+                        {LINKS.map(({ to, labelKey }) => (
+                            <Link key={to} to={to} className="btn-glass">
+                                {t(labelKey)}
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>
