@@ -20,6 +20,8 @@ for (const [route, entry] of Object.entries(metadata.routes)) {
     assert.match(html, /<meta\b[^>]*name="robots"[^>]*content="index, follow"/i);
     assert.equal((html.match(/<title>/gi) || []).length, 1);
     assert.ok(html.includes('id="root"'));
+    const shareImage = html.match(/property="og:image" content="([^"]+)"/)[1];
+    assert.ok(fs.existsSync(path.join(buildDir, shareImage.replace(metadata.siteUrl, ""))), `${route}: og:image`);
 }
 
 const notFound = fs.readFileSync(path.join(buildDir, "404.html"), "utf8");

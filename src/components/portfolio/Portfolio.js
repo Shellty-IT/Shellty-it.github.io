@@ -30,6 +30,8 @@ const ICON_NODES = [
 
 const TILE_TECH_LIMIT = 3;
 
+let lastFilter = 'all';
+
 const TechList = ({ technologies, limit }) => {
     const shown = technologies.slice(0, limit);
     const hidden = technologies.length - shown.length;
@@ -80,7 +82,7 @@ const ProjectTile = ({ project, first }) => (
 const Portfolio = () => {
     const { t, i18n } = useTranslation();
     const currentLanguage = i18n.language;
-    const [activeFilter, setActiveFilter] = useState('all');
+    const [activeFilter, setActiveFilter] = useState(lastFilter);
 
     const projects = useMemo(() => getProjects(t, currentLanguage), [t, currentLanguage]);
 
@@ -93,6 +95,11 @@ const Portfolio = () => {
         { key: 'wordpress', label: t('portfolio.filters.wordpress') },
         { key: 'tools', label: t('portfolio.filters.tools') },
     ];
+
+    const selectFilter = (key) => {
+        lastFilter = key;
+        setActiveFilter(key);
+    };
 
     const filteredProjects = useMemo(() => (
         activeFilter === 'all'
@@ -146,7 +153,7 @@ const Portfolio = () => {
                                 key={f.key}
                                 type="button"
                                 className={`portfolio-filter${activeFilter === f.key ? ' is-active' : ''}`}
-                                onClick={() => setActiveFilter(f.key)}
+                                onClick={() => selectFilter(f.key)}
                                 aria-pressed={activeFilter === f.key}
                             >
                                 {f.label}

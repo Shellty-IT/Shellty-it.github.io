@@ -2,13 +2,13 @@
 .skills {
     position: relative;
     padding: clamp(64px, 8vh, 96px) 20px;
-    padding-top: 90px;
+    padding-top: var(--page-top);
     color: #f1f5f9;
     background-color: transparent;
 }
 
 .skills__container {
-    max-width: 1100px;
+    max-width: var(--page-width);
     margin: 0 auto;
 }
 
@@ -24,8 +24,8 @@
 
 /* ─── Ikona sekcji ─── */
 .sk-icon-wrap {
-    width: 250px;
-    height: 250px;
+    width: 212px;
+    height: 212px;
     margin-bottom: -10px;
 }
 
@@ -53,6 +53,7 @@
     color: #0cc0ff;
     opacity: .75;
     letter-spacing: .18em;
+    white-space: nowrap;
 }
 
 .sk-group__title {
@@ -74,7 +75,7 @@
 .sk-group__count {
     font-family: 'Orbitron', sans-serif;
     font-size: 11px;
-    color: #64748b;
+    color: var(--fg-mute);
     letter-spacing: .12em;
 }
 
@@ -163,7 +164,6 @@
 }
 
 .sk-core__icon .sk-icon--twin {
-    color: #ffd56a;
     font-size: 16px;
     margin-left: 4px;
 }
@@ -188,7 +188,7 @@
     font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .22em;
-    color: #64748b;
+    color: var(--fg-mute);
     text-transform: uppercase;
 }
 
@@ -323,12 +323,12 @@
 
 /* ─── Responsive ─── */
 @media (max-width: 720px) {
-    .skills {
-        padding-top: 40px;
+    .skills__header {
+        margin-bottom: 0;
     }
 
-    .skills__header {
-        margin-bottom: -30px;
+    .sk-core__name {
+        white-space: normal;
     }
 
     .sk-icon-wrap {

@@ -2,7 +2,7 @@
     position: fixed;
     left: max(20px, env(safe-area-inset-left));
     bottom: max(20px, env(safe-area-inset-bottom));
-    z-index: 1050;
+    z-index: 990;
     display: flex;
     flex-direction: column;
     align-items: flex-start;

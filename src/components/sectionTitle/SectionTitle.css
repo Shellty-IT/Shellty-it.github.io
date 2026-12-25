@@ -1,6 +1,6 @@
 
 /* ───────────────────────────────────────────────
-   Nagłówek sekcji – lockup HUD
+   Nagłówek sekcji - lockup HUD
    ─────────────────────────────────────────────── */
 .sec-head-area {
     display: flex;
@@ -52,10 +52,10 @@
 .sec-head__num {
     font-family: 'Orbitron', sans-serif;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     letter-spacing: .28em;
-    /* kompensacja światła po ostatnim znaku – tekst zostaje w osi */
+    /* kompensacja światła po ostatnim znaku - tekst zostaje w osi */
     margin-right: -.28em;
     color: var(--sec-accent);
     opacity: .85;
@@ -74,7 +74,7 @@
 
 .sec-head__text {
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: clamp(24px, 3.4vw, 40px);
+    font-size: clamp(24px, 3.1vw, 36px);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .12em;
@@ -96,7 +96,7 @@
 .sec-head__sub {
     margin: 0;
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    font-size: clamp(10px, 1.05vw, 12px);
+    font-size: 12px;
     font-weight: 400;
     line-height: 1.5;
     letter-spacing: .2em;

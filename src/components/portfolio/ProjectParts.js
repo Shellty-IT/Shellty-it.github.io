@@ -1,10 +1,12 @@
 import React, { useMemo, useState, useEffect, useCallback, memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaExternalLinkAlt, FaKey, FaCopy, FaCheck, FaPlay, FaDownload, FaGithub } from 'react-icons/fa';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export const projectPath = (project) => `/portfolio/${project.slug}/`;
 
 const ProjectReveal = ({ children }) => {
+    const { t } = useTranslation();
     const [phase, setPhase] = useState('loading');
 
     useEffect(() => {
@@ -20,7 +22,7 @@ const ProjectReveal = ({ children }) => {
             <div className="project-img-placeholder" aria-hidden="true">
                 <div className="project-img-placeholder__scanline" />
                 <div className="project-img-placeholder__grid" aria-hidden="true" />
-                <span className="project-img-placeholder__label">LOADING...</span>
+                <span className="project-img-placeholder__label">{t('portfolio.coverLoading')}</span>
             </div>
 
             {children(reveal)}

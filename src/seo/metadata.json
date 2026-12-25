@@ -1,6 +1,6 @@
 {
   "siteUrl": "https://shellty.pl",
-  "image": "https://shellty.pl/og-image.png",
+  "image": "https://shellty.pl/og-image.jpg",
   "routes": {
     "/": {
       "output": "index.html",
@@ -94,6 +94,7 @@
     },
     "/portfolio/tomi-forno/": {
       "output": "portfolio/tomi-forno/index.html",
+      "cover": "tomi-forno-cover.webp",
       "pl": {
         "title": "Tomi Forno - strona pizzerii z kreatorem pizzy 3D | Shellty",
         "description": "Strona pizzerii neapolitańskiej z menu, rezerwacjami i kreatorem pizzy 3D z podpowiedziami AI. Projekt Next.js i Strapi wykonany przez Shellty.",
@@ -109,6 +110,7 @@
     },
     "/portfolio/pp-fasteners/": {
       "output": "portfolio/pp-fasteners/index.html",
+      "cover": "pp-fasteners.webp",
       "pl": {
         "title": "P&P Fasteners - strona produktowa na WordPressie | Shellty",
         "description": "Strona produktowa dostawcy narzędzi i elementów mocujących: oferta gwoździarek, modele 3D produktów i pomoc w doborze sprzętu. Autorski motyw WordPress.",
@@ -124,6 +126,7 @@
     },
     "/portfolio/prompt-coach/": {
       "output": "portfolio/prompt-coach/index.html",
+      "cover": "coach.webp",
       "pl": {
         "title": "Prompt Coach - narzędzie do pisania promptów AI | Shellty",
         "description": "Prompt Coach tworzy, ocenia i poprawia prompty na podstawie bazy wiedzy (RAG) i cytuje źródła. Aplikacja Next.js i FastAPI z Gemini AI.",
@@ -139,6 +142,7 @@
     },
     "/portfolio/smartquote/": {
       "output": "portfolio/smartquote/index.html",
+      "cover": "smartquote-cover-pl.webp",
       "pl": {
         "title": "SmartQuote - CRM do ofert z AI | Shellty",
         "description": "SmartQuote to CRM do obsługi klientów i ofert. AI przygotowuje treść na podstawie szablonu, a klient może podpisać ofertę online.",
@@ -154,6 +158,7 @@
     },
     "/portfolio/shellty-lingo/": {
       "output": "portfolio/shellty-lingo/index.html",
+      "cover": "lingo.webp",
       "pl": {
         "title": "Shellty Lingo - aplikacja do nauki języków | Shellty",
         "description": "Aplikacja mobilna do nauki angielskiego i tajskiego: krótkie lekcje, system powtórek i rozmowy z AI. React Native, Expo i NestJS.",
@@ -169,6 +174,7 @@
     },
     "/portfolio/meenotly/": {
       "output": "portfolio/meenotly/index.html",
+      "cover": "meenotly.webp",
       "pl": {
         "title": "Meenotly - asystent spotkań AI dla Windows | Shellty",
         "description": "Meenotly nagrywa spotkania, tworzy transkrypcje i raporty z decyzjami i zadaniami, a AI odpowiada na pytania o ustalenia. Aplikacja Electron.",
@@ -184,6 +190,7 @@
     },
     "/portfolio/shellty-cms/": {
       "output": "portfolio/shellty-cms/index.html",
+      "cover": "shellty_cms.webp",
       "pl": {
         "title": "Shellty CMS - lekka alternatywa dla WordPressa | Shellty",
         "description": "Gotowa podstawa strony firmowej na Next.js i Payload: treści zmienia się w panelu, strona działa po polsku i angielsku. Lżejsza niż WordPress.",
@@ -199,6 +206,7 @@
     },
     "/portfolio/budmax-theme/": {
       "output": "portfolio/budmax-theme/index.html",
+      "cover": "wordpress_theme.webp",
       "pl": {
         "title": "BudMax Theme - motyw WordPress dla firmy budowlanej | Shellty",
         "description": "Autorski motyw WordPress dla branży budowlanej: pełna edycja treści przez ACF, wersja PL/EN i szybkie ładowanie bez page builderów.",
@@ -214,6 +222,7 @@
     },
     "/portfolio/shellty-kanban/": {
       "output": "portfolio/shellty-kanban/index.html",
+      "cover": "kanban.webp",
       "pl": {
         "title": "Shellty.Kanban - tablica zadań w czasie rzeczywistym | Shellty",
         "description": "Aplikacja Kanban dla zespołów: zmiany widoczne od razu dzięki SignalR i powiadomienia Web Push nawet przy zamkniętej aplikacji. .NET 10 i React.",
@@ -229,6 +238,7 @@
     },
     "/portfolio/shellty-pulse/": {
       "output": "portfolio/shellty-pulse/index.html",
+      "cover": "shellty_pulse.webp",
       "pl": {
         "title": "Shellty Pulse - monitor dostępności usług | Shellty",
         "description": "Monitor dostępności usług webowych z automatycznym keep-alive dla aplikacji na darmowych serwerach. Flask, Docker i Ansible na Oracle Cloud.",
@@ -244,6 +254,7 @@
     },
     "/portfolio/ksef-master/": {
       "output": "portfolio/ksef-master/index.html",
+      "cover": "ksef_master.webp",
       "pl": {
         "title": "KSeF Master - e-faktury i integracja z KSeF | Shellty",
         "description": "Platforma do wystawiania e-faktur i wysyłania ich do KSeF: dokumenty FA(3), walidacja danych i podgląd PDF z kodem QR. .NET 8 i React 19.",
@@ -259,6 +270,7 @@
     },
     "/portfolio/shellty-blog/": {
       "output": "portfolio/shellty-blog/index.html",
+      "cover": "shellty_blog.webp",
       "pl": {
         "title": "Shellty Blog - platforma blogowa ASP.NET Core MVC | Shellty",
         "description": "Platforma blogowa w ASP.NET Core MVC z panelem administracji, głosowaniem nad uprawnieniami i obsługą grafik. Aplikacja w Dockerze z bazą PostgreSQL.",
@@ -274,6 +286,7 @@
     },
     "/portfolio/postlio/": {
       "output": "portfolio/postlio/index.html",
+      "cover": "postlio.webp",
       "pl": {
         "title": "Postlio - social media z pomocą AI | Shellty",
         "description": "Aplikacja PWA do prowadzenia social mediów z AI: tworzenie, planowanie i publikacja postów na Facebooku, Instagramie i LinkedInie.",
@@ -289,6 +302,7 @@
     },
     "/portfolio/wizytowka-groomerska/": {
       "output": "portfolio/wizytowka-groomerska/index.html",
+      "cover": "mobisalon.webp",
       "pl": {
         "title": "Wizytówka salonu groomerskiego z CMS | Shellty",
         "description": "Strona salonu groomerskiego w Next.js z panelem Decap CMS: salon sam publikuje komunikaty i zaznacza wolne terminy w kalendarzu.",
@@ -304,6 +318,7 @@
     },
     "/portfolio/mobilna-ksiazka-kucharska/": {
       "output": "portfolio/mobilna-ksiazka-kucharska/index.html",
+      "cover": "mobile_cook.webp",
       "pl": {
         "title": "Mobilna Książka Kucharska - aplikacja PWA | Shellty",
         "description": "Aplikacja PWA, która podpowiada przepisy na podstawie dostępnych składników, odmierza czas gotowania i działa offline. Projekt dyplomowy w React.",
@@ -319,6 +334,7 @@
     },
     "/portfolio/interesujace-zwierzeta/": {
       "output": "portfolio/interesujace-zwierzeta/index.html",
+      "cover": "one_page_animals.webp",
       "pl": {
         "title": "Interesujące Zwierzęta - strona one-page | Shellty",
         "description": "Prosta, statyczna strona one-page o ciekawych gatunkach zwierząt, przygotowana na studiach. Projekt w HTML, CSS i JavaScript.",

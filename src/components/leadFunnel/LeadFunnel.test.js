@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import pl from '../../locales/pl/translation.json';
 import LeadFunnel from './LeadFunnel';
+import RequestButton from '../requestButton/RequestButton';
 import { sendChatMessage } from '../../leads/leadApi';
 import { loadLeadSession } from '../../leads/leadSession';
 
@@ -36,11 +37,11 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
-function renderFunnel() {
+function renderFunnel(children) {
     render(
         <I18nextProvider i18n={i18n}>
             <MemoryRouter initialEntries={['/']}>
-                <LeadFunnel />
+                <LeadFunnel>{children}</LeadFunnel>
             </MemoryRouter>
         </I18nextProvider>
     );
@@ -53,6 +54,27 @@ describe('LeadFunnel', () => {
         expect(screen.getByRole('button', { name: pl.chat.launcherAria })).toBeVisible();
     });
 
+    it('tucks the launchers away while scrolling down and brings them back', () => {
+        const scrollTo = (y) => {
+            window.scrollY = y;
+            fireEvent.scroll(window);
+        };
+        const pageHeight = jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(5000);
+        renderFunnel();
+        const launchers = [pl.qualifier.launcher.label, pl.chat.launcherAria]
+            .map((name) => screen.getByRole('button', { name }).parentElement);
+
+        scrollTo(400);
+        launchers.forEach((launcher) => expect(launcher).toHaveClass('is-tucked'));
+        scrollTo(300);
+        launchers.forEach((launcher) => expect(launcher).not.toHaveClass('is-tucked'));
+        scrollTo(5000 - window.innerHeight);
+        launchers.forEach((launcher) => expect(launcher).not.toHaveClass('is-tucked'));
+
+        scrollTo(0);
+        pageHeight.mockRestore();
+    });
+
     it('shares the answers between the chat and the qualifier', async () => {
         const { steps } = pl.qualifier;
         renderFunnel();
@@ -63,6 +85,20 @@ describe('LeadFunnel', () => {
         expect(await screen.findByRole('dialog', { name: pl.qualifier.rail.name })).toBeVisible();
         expect(screen.getByText(steps.hasSite.prompt)).toBeVisible();
         expect(loadLeadSession().engaged).toBe(true);
+    });
+
+    it.each([
+        ['Zapytaj', pl.qualifier.steps.hasSite.prompt],
+        [pl.qualifier.launcher.label, pl.qualifier.steps.service.prompt],
+    ])('opens the qualifier from "%s" and returns focus to it', async (name, prompt) => {
+        renderFunnel(<RequestButton service="website">Zapytaj</RequestButton>);
+        const opener = screen.getByRole('button', { name });
+        fireEvent.click(opener);
+        const dialog = await screen.findByRole('dialog', { name: pl.qualifier.rail.name });
+        expect(screen.getByText(prompt)).toBeVisible();
+        fireEvent.keyDown(dialog, { key: 'Escape' });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(opener).toHaveFocus();
     });
 
     it.each([true, false])('keeps a pending chat reply after closing (reopened before reply: %s)', async (reopenBeforeReply) => {

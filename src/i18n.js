@@ -9,7 +9,7 @@ function detectLang() {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (SUPPORTED_LANGUAGES.includes(stored)) return stored;
     } catch {}
-    return (navigator.language || 'pl').startsWith('en') ? 'en' : 'pl';
+    return 'pl';
 }
 
 const loadTranslation = (lang) =>

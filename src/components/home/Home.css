@@ -1,6 +1,6 @@
 .home {
     position: relative;
-    min-height: 100vh;
+    min-height: calc(100vh - 78px);
     padding: 20px 24px 0;
     color: #f1f5f9;
     background-color: transparent;
@@ -20,10 +20,10 @@
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr);
     gap: clamp(24px, 3vw, 40px);
-    max-width: 1180px;
+    max-width: var(--page-width);
     margin: 0 auto;
     align-items: center;
-    min-height: calc(100vh - 140px);
+    min-height: calc(100vh - 118px);
 }
 
 .hero {
@@ -77,7 +77,7 @@
 }
 
 .gradient-text {
-    background: linear-gradient(135deg, #0cc0ff 0%, #0062b0 50%, #7b5cff 100%);
+    background: linear-gradient(135deg, #6dd5ff 0%, var(--accent) 45%, var(--accent-deep) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -137,7 +137,6 @@
     min-height: 70px;
     gap: 10px;
     padding: 12px;
-    border-radius: 16px;
 }
 
 .hero__cta .btn-cta__icon {
@@ -202,10 +201,10 @@
 }
 
 .btn-glass--primary {
-    background: linear-gradient(135deg, #0cc0ff, #0062b0);
+    background: var(--accent-fill);
     border: none;
     padding: 11px 17px;
-    color: #051120;
+    color: var(--on-accent);
 }
 
 .btn-glass--primary::before {
@@ -213,8 +212,8 @@
 }
 
 .btn-glass--primary:hover {
-    background: linear-gradient(135deg, #0cc0ff, #0062b0);
-    color: #051120;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     border: none;
     box-shadow: 0 8px 28px rgba(12, 192, 255, 0.4);
 }
@@ -263,10 +262,10 @@
     gap: 10px;
     margin-top: 16px;
     padding: 12px;
-    border-radius: 16px;
 }
 
 .hero__services-link.btn-cta--ghost {
+    --icon-brightness: 2.4;
     border-color: rgba(12, 192, 255, .38);
     box-shadow: inset 0 0 0 2px rgba(12, 192, 255, .5), 0 6px 20px rgba(0, 98, 176, .08);
 }
@@ -498,6 +497,10 @@
         box-sizing: border-box;
     }
 
+    .hero__title-line {
+        margin-inline: auto;
+    }
+
     .hero__profile,
     .hero__lead {
         max-width: 720px;
@@ -518,6 +521,20 @@
 @media (max-width: 560px) {
     .home {
         padding: 12px 20px 0;
+    }
+
+    .hero {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero__lead,
+    .hero__meta {
+        order: 1;
+    }
+
+    .hero__lead {
+        margin: 20px 0 0;
     }
 
     .hero__cta {
@@ -565,22 +582,31 @@
     }
 
     .visual-card {
-        width: clamp(200px, 70vw, 260px);
-        padding-bottom: 0;
+        display: grid;
+        grid-template-columns: 76px auto;
+        column-gap: 14px;
+        width: auto;
+        padding: 0;
+        text-align: left;
     }
 
     .hero-logo {
-        width: 88%;
+        grid-row: span 2;
+        width: 76px;
     }
 
     .visual-logo-text {
-        font-size: clamp(1.8rem, 9vw, 2.5rem);
-        margin-top: 2px;
+        align-self: end;
+        justify-content: flex-start;
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.2;
     }
 
     .visual-caption {
-        margin-top: 6px;
-        font-size: 11.5px;
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0;
     }
 }
 

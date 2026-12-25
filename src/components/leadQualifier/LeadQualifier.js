@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import './LeadQualifier.css';
 
@@ -16,11 +16,10 @@ function isFirstVisit() {
     }
 }
 
-export default function LeadQualifier({ open, onOpen, onClose }) {
+export default function LeadQualifier({ open, tucked, openerRef, onOpen, onClose }) {
     const { t } = useTranslation();
     const [intro, setIntro] = useState(isFirstVisit);
     const [notice, setNotice] = useState('');
-    const launcherRef = useRef(null);
 
     useEffect(() => {
         if (!intro) return undefined;
@@ -37,27 +36,26 @@ export default function LeadQualifier({ open, onOpen, onClose }) {
         return () => clearTimeout(timer);
     }, [notice]);
 
-    const openModal = () => {
+    useEffect(() => {
+        if (!open) return;
         setIntro(false);
         setNotice('');
-        onOpen();
-    };
+    }, [open]);
 
     const closeModal = useCallback(({ savedMidway }) => {
         onClose();
         setNotice(savedMidway ? t('qualifier.launcher.saved') : '');
-        launcherRef.current?.focus();
-    }, [onClose, t]);
+        openerRef.current?.focus();
+    }, [onClose, openerRef, t]);
 
     return (
         <>
-            <div className="lq-launcher-wrap">
+            <div className={`lq-launcher-wrap lead-launcher${tucked && !notice ? ' is-tucked' : ''}`}>
                 <p className="lq-launcher__notice" role="status">{notice}</p>
                 <button
-                    ref={launcherRef}
                     type="button"
                     className={`lq-launcher${intro ? ' is-intro' : ''}`}
-                    onClick={openModal}
+                    onClick={(event) => onOpen({ opener: event.currentTarget })}
                     aria-haspopup="dialog"
                 >
                     <svg

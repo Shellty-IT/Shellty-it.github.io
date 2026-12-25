@@ -196,15 +196,15 @@
 
 /* Wariant primary (gradient) */
 .project-link--primary {
-    background: linear-gradient(135deg, #0cc0ff, #0062b0);
+    background: var(--accent-fill);
     border: none;
     padding: 11px 17px;
-    color: #051120;
+    color: var(--on-accent);
 }
 
 .project-link--primary:hover {
-    background: linear-gradient(135deg, #0cc0ff, #0062b0);
-    color: #051120;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     border: none;
     box-shadow: 0 8px 28px rgba(12, 192, 255, .4);
 }
@@ -220,7 +220,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(12, 192, 255, .06), rgba(139, 92, 246, .06));
+    background: linear-gradient(135deg, rgba(12, 192, 255, .06), rgba(0, 98, 176, .06));
     opacity: 0;
     transition: opacity 0.3s ease;
 }
@@ -230,6 +230,5 @@
 }
 
 .project-link--video:hover {
-    border-color: rgba(139, 92, 246, .5);
-    box-shadow: 0 0 15px rgba(139, 92, 246, .3), 0 0 5px rgba(12, 192, 255, .2);
+    box-shadow: 0 0 15px rgba(12, 192, 255, .3), 0 0 5px rgba(12, 192, 255, .2);
 }

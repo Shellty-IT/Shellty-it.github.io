@@ -1,7 +1,7 @@
 import { FaCheckCircle } from 'react-icons/fa';
 import { AnimalSpeciesIcon, TriviaPageIcon } from './featureIcons/animalsOnePage';
 import {
-    ContactButtonIcon, CustomThemeIcon, FieldEditorIcon, FocalPointIcon, RocketDeployIcon, SearchPreviewIcon,
+    CustomThemeIcon, FieldEditorIcon, RocketDeployIcon,
 } from './featureIcons/budmaxTheme';
 import { LayeredArchitectureIcon, MonorepoIcon, QrInvoiceIcon, TaxGatewayIcon } from './featureIcons/ksefMaster';
 import { EnglishThaiIcon, PolishEnglishIcon } from './featureIcons/languages';
@@ -167,7 +167,6 @@ const PROJECTS = [
         githubLink: null,
         videoLink: 'https://vimeo.com/1210625892?share=copy&fl=sv&fe=ci',
         highlightIcons: [CustomThemeIcon, PolishEnglishIcon, FieldEditorIcon, RocketDeployIcon],
-        highlightIconsEn: [PolishEnglishIcon, ContactButtonIcon, FocalPointIcon, SearchPreviewIcon, RocketDeployIcon],
         year: '2026',
     },
     {
@@ -197,7 +196,6 @@ const PROJECTS = [
         demoLink: 'https://pulse.shellty.pl',
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
         highlightIcons: [RequestShieldIcon, WorkingHoursIcon, InfrastructureCodeIcon, AutoDeployIcon],
-        highlightIconsEn: [InfrastructureCodeIcon, AutoDeployIcon],
         year: '2026',
     },
     {
@@ -291,9 +289,8 @@ const PROJECTS = [
 ];
 
 export function getProjects(t, language) {
-    return PROJECTS.map(({ imageEn, coverVideoEn, highlightIcons, highlightIconsEn, hasSetupNote, ...project }) => {
+    return PROJECTS.map(({ imageEn, coverVideoEn, highlightIcons, hasSetupNote, ...project }) => {
         const key = `portfolio.projects.${project.id}`;
-        const icons = language === 'en' && highlightIconsEn ? highlightIconsEn : highlightIcons;
         return {
             ...project,
             image: language === 'en' && imageEn ? imageEn : project.image,
@@ -304,7 +301,7 @@ export function getProjects(t, language) {
             goal: t(`${key}.goal`),
             technologies: t(`${key}.tech`, { returnObjects: true }),
             highlights: t(`${key}.highlights`, { returnObjects: true, defaultValue: [] })
-                .map((text, index) => ({ text, Icon: icons[index] ?? FaCheckCircle })),
+                .map((text, index) => ({ text, Icon: highlightIcons[index] ?? FaCheckCircle })),
             ...(hasSetupNote && {
                 setupNote: t(`${key}.setupNote`),
             }),

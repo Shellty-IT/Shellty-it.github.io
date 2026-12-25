@@ -1,13 +1,16 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react/pure';
 import '@testing-library/jest-dom';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import pl from '../../locales/pl/translation.json';
 import Contact from './Contact';
-import { submitLead } from '../../leads/leadApi';
+import { LeadApiError, submitLead } from '../../leads/leadApi';
 
-jest.mock('../../leads/leadApi', () => ({ submitLead: jest.fn() }));
+jest.mock('../../leads/leadApi', () => ({
+    ...jest.requireActual('../../leads/leadApi'),
+    submitLead: jest.fn(),
+}));
 
 const i18n = i18next.createInstance();
 i18n.use(initReactI18next).init({
@@ -17,6 +20,7 @@ i18n.use(initReactI18next).init({
 });
 
 const { contact } = pl;
+const sendErrors = pl.qualifier.contact.errors;
 const originalObserver = global.IntersectionObserver;
 
 const field = (key) => screen.getByRole('textbox', { name: new RegExp(`^${contact.fields[key]}`) });
@@ -30,6 +34,11 @@ beforeEach(() => {
         this.disconnect = jest.fn();
     });
     submitLead.mockReset().mockResolvedValue({ ok: true });
+});
+
+afterEach(() => {
+    for (const key of ['name', 'email', 'message']) fill(key, '');
+    cleanup();
 });
 
 afterEach(() => {
@@ -49,6 +58,23 @@ describe('Contact', () => {
         expect(field('message')).toHaveAccessibleDescription(contact.errors.message);
         expect(screen.getByText(contact.errors.fillAll)).toBeInTheDocument();
         expect(submitLead).not.toHaveBeenCalled();
+    });
+
+    it('keeps the typed text after leaving the page until the message is sent', async () => {
+        const { unmount } = renderContact();
+        fill('name', 'Jan');
+        fill('email', 'jan@example.org');
+        fill('message', 'Szkic wiadomości');
+        unmount();
+
+        const { unmount: leaveAgain } = renderContact();
+        expect(field('message')).toHaveValue('Szkic wiadomości');
+        submit();
+        expect(await screen.findByText(contact.status.ok)).toBeInTheDocument();
+        leaveAgain();
+
+        renderContact();
+        expect(field('message')).toHaveValue('');
     });
 
     it('sends trimmed values and clears the form', async () => {
@@ -73,15 +99,25 @@ describe('Contact', () => {
         }
     });
 
-    it('keeps the typed message when sending fails', async () => {
-        submitLead.mockRejectedValue(new Error('offline'));
+    it('focuses the first invalid field after a failed submit', () => {
+        renderContact();
+        fill('name', 'Jan');
+        submit();
+        expect(field('email')).toHaveFocus();
+    });
+
+    it.each([
+        [new Error('offline'), sendErrors.network],
+        [new LeadApiError(429, 'rate_limited'), sendErrors.rateLimited],
+    ])('keeps the typed message and explains the failure (%s)', async (error, text) => {
+        submitLead.mockRejectedValue(error);
         renderContact();
         fill('name', 'Jan');
         fill('email', 'jan@example.org');
         fill('message', 'Treść');
         submit();
 
-        expect(await screen.findByText(contact.status.network)).toBeInTheDocument();
+        expect(await screen.findByText(text)).toBeInTheDocument();
         expect(field('message')).toHaveValue('Treść');
     });
 
@@ -91,5 +127,20 @@ describe('Contact', () => {
         fireEvent.click(screen.getByRole('button', { name: starter.label }));
         expect(field('message')).toHaveValue(starter.template);
         await waitFor(() => expect(field('message')).toHaveFocus());
+    });
+
+    it('swaps an untouched starter but never drops typed text', () => {
+        renderContact();
+        const [first, second] = contact.starters.items;
+        const choose = ({ label }) => fireEvent.click(screen.getByRole('button', { name: label }));
+
+        choose(first);
+        choose(second);
+        expect(field('message')).toHaveValue(second.template);
+
+        fill('message', 'Moja treść');
+        choose(first);
+        choose(first);
+        expect(field('message')).toHaveValue(`Moja treść\n\n${first.template}`);
     });
 });

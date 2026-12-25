@@ -76,7 +76,7 @@
 
 .pp-modal__updated {
     font-size: 0.78rem;
-    color: #64748b;
+    color: var(--fg-mute);
     margin: 0;
     letter-spacing: 0.02em;
 }

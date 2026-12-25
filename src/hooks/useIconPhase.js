@@ -11,7 +11,7 @@ const pulseInterval = () => 6000 + Math.random() * 2000;
 
 /**
  * Fazy ikony nagłówka: hidden → (wejście w viewport) → nodes → forming → visible.
- * Po pojawieniu się ikona pulsuje klasą `pulseClass` co ~6–8 s.
+ * Po pojawieniu się ikona pulsuje klasą `pulseClass` co ~6-8 s.
  */
 export function useIconPhase(pulseClass) {
     const [iconPhase, setIconPhase] = useState('hidden');

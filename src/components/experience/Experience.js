@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import "./Experience.css";
 import {
     FaBuilding,
     FaCalendarAlt,
+    FaChevronDown,
     FaMapMarkerAlt,
     FaServer,
     FaNetworkWired,
@@ -20,6 +21,7 @@ import { SiNextdotjs } from "react-icons/si";
 import { useTranslation } from "react-i18next";
 import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 import experienceIcon from "../../assets/icons/experience/experience.webp";
 import experienceGlow from "../../assets/icons/experience/experience_glow.webp";
@@ -56,6 +58,9 @@ const JOBS = [
     { key: "eot",       bulletCount: 3, tags: [] },
 ];
 
+const PHONE_QUERY = "(max-width: 720px)";
+const RECENT_JOBS = 3;
+
 const NODE_POINTS = [
     { id: 0, x: "20%", y: "20%" },
     { id: 1, x: "50%", y: "10%" },
@@ -68,8 +73,98 @@ const NODE_POINTS = [
     { id: 8, x: "80%", y: "80%" },
 ];
 
+const JobItem = ({ job: { key, bulletCount, tags }, collapsible }) => {
+    const { t } = useTranslation();
+    const [expanded, setExpanded] = useState(false);
+    const collapsed = collapsible && !expanded;
+    const titleId = `job-${key}-title`;
+    const detailsId = `job-${key}-details`;
+
+    return (
+        <li className="exp__item">
+
+            <div className="exp__pin" aria-hidden="true" />
+
+            <div className={`exp__card${collapsed ? " exp__card--collapsed" : ""}`}>
+                {/* Corner brackets */}
+                <span className="corner tl" aria-hidden="true" />
+                <span className="corner br" aria-hidden="true" />
+
+                {/* Nagłówek karty */}
+                <div className="exp__top">
+                    <h2 className="exp__where">
+                        <FaBuilding />
+                        <span
+                            id={titleId}
+                            dangerouslySetInnerHTML={{
+                                __html: t(`experience.jobs.${key}.where`)
+                            }}
+                        />
+                    </h2>
+                    <div className="exp__meta">
+                        <span className="exp__meta-item">
+                            <FaCalendarAlt />
+                            {t(`experience.jobs.${key}.date`)}
+                        </span>
+                        <span className="exp__meta-item">
+                            <FaMapMarkerAlt />
+                            {t(`experience.jobs.${key}.loc`)}
+                        </span>
+                    </div>
+                    {collapsible && (
+                        <button
+                            type="button"
+                            className="exp__toggle"
+                            aria-expanded={expanded}
+                            aria-controls={detailsId}
+                            aria-labelledby={titleId}
+                            onClick={() => setExpanded(!expanded)}
+                        >
+                            <FaChevronDown aria-hidden="true" />
+                        </button>
+                    )}
+                </div>
+
+                <div id={detailsId} hidden={collapsed}>
+                    {/* Bullet points */}
+                    <ul className="exp__bullets">
+                        {Array.from({ length: bulletCount }, (_, i) => (
+                            <li key={i}>
+                                {t(`experience.jobs.${key}.bullets.${i}`)
+                                    .split('\n')
+                                    .map((line, idx) => (
+                                        <React.Fragment key={idx}>
+                                            {line}
+                                            <br />
+                                        </React.Fragment>
+                                    ))}
+                            </li>
+                        ))}
+                    </ul>
+
+                    {/* Tagi */}
+                    {tags.length > 0 && (
+                        <div className="exp__tags">
+                            {tags.map((tag) => {
+                                const Icon = TAG_ICONS[tag];
+                                return (
+                                    <span key={tag} className="tag">
+                                        <Icon />
+                                        {t(`experience.jobs.${key}.tags.${tag}`)}
+                                    </span>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </li>
+    );
+};
+
 const Experience = () => {
     const { t } = useTranslation();
+    const isPhone = useMediaQuery(PHONE_QUERY);
 
     return (
         <section id="experience" className="exp">
@@ -96,70 +191,8 @@ const Experience = () => {
 
                 {/* Timeline */}
                 <ol className="exp__timeline">
-                    {JOBS.map(({ key, bulletCount, tags }) => (
-                        <li key={key} className="exp__item">
-
-                            <div className="exp__pin" aria-hidden="true" />
-
-                            <div className="exp__card">
-                                {/* Corner brackets */}
-                                <span className="corner tl" aria-hidden="true" />
-                                <span className="corner br" aria-hidden="true" />
-
-                                {/* Nagłówek karty */}
-                                <div className="exp__top">
-                                    <div className="exp__where">
-                                        <FaBuilding />
-                                        <span
-                                            dangerouslySetInnerHTML={{
-                                                __html: t(`experience.jobs.${key}.where`)
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="exp__meta">
-                                        <span className="exp__meta-item">
-                                            <FaCalendarAlt />
-                                            {t(`experience.jobs.${key}.date`)}
-                                        </span>
-                                        <span className="exp__meta-item">
-                                            <FaMapMarkerAlt />
-                                            {t(`experience.jobs.${key}.loc`)}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Bullet points */}
-                                <ul className="exp__bullets">
-                                    {Array.from({ length: bulletCount }, (_, i) => (
-                                        <li key={i}>
-                                            {t(`experience.jobs.${key}.bullets.${i}`)
-                                                .split('\n')
-                                                .map((line, idx) => (
-                                                    <React.Fragment key={idx}>
-                                                        {line}
-                                                        <br />
-                                                    </React.Fragment>
-                                                ))}
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                {/* Tagi */}
-                                {tags.length > 0 && (
-                                    <div className="exp__tags">
-                                        {tags.map((tag) => {
-                                            const Icon = TAG_ICONS[tag];
-                                            return (
-                                                <span key={tag} className="tag">
-                                                    <Icon />
-                                                    {t(`experience.jobs.${key}.tags.${tag}`)}
-                                                </span>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-                        </li>
+                    {JOBS.map((job, index) => (
+                        <JobItem key={job.key} job={job} collapsible={isPhone && index >= RECENT_JOBS} />
                     ))}
                 </ol>
 

@@ -31,7 +31,7 @@ const setCanonical = (href) => {
 
 export default function SeoManager() {
     const location = useLocation();
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { language } = i18n;
 
     useEffect(() => {
@@ -41,6 +41,7 @@ export default function SeoManager() {
         document.documentElement.lang = language;
 
         if (!route) {
+            document.title = `${t("notFound.code")} | Shellty`;
             setMeta("name", "robots", "noindex, follow");
             document.head.querySelector('link[rel="canonical"]')?.remove();
             document.head.querySelector('meta[property="og:url"]')?.remove();
@@ -61,7 +62,7 @@ export default function SeoManager() {
         setMeta("property", "og:locale", locale);
         setMeta("name", "twitter:title", content.socialTitle);
         setMeta("name", "twitter:description", content.socialDescription);
-    }, [language, location.pathname]);
+    }, [language, location.pathname, t]);
 
     return null;
 }

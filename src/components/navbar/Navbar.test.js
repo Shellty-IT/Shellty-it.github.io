@@ -46,3 +46,18 @@ it.each(Object.keys(LOCALES))('names the menu controls in %s', (lang) => {
     expect(screen.getByRole('button', { name: nav.openMenu })).toHaveAttribute('aria-expanded', 'false');
     expect(document.body).not.toHaveStyle({ overflow: 'hidden' });
 });
+
+it('keeps keyboard focus in the open menu and closes it with Escape', () => {
+    const { nav, logo } = LOCALES.pl;
+    renderNavbar('pl');
+    const burger = screen.getByRole('button', { name: nav.openMenu });
+    fireEvent.click(burger);
+
+    burger.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByRole('link', { name: logo.ariaLabel })).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(burger).toHaveAttribute('aria-expanded', 'false');
+    expect(burger).toHaveFocus();
+});

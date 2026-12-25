@@ -3,19 +3,7 @@ import { setPageFrozen } from '../background/backgroundPause';
 
 const FOCUSABLE = 'button:not([disabled]), [href], iframe, input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])';
 
-export function useDialog(dialogRef, onClose, { initialFocusRef, active = true } = {}) {
-    useEffect(() => {
-        setPageFrozen(true);
-        return () => setPageFrozen(false);
-    }, []);
-
-    useEffect(() => {
-        if (!initialFocusRef) return undefined;
-        const previouslyFocused = document.activeElement;
-        initialFocusRef.current?.focus();
-        return () => previouslyFocused?.focus();
-    }, [initialFocusRef]);
-
+export function useDialogKeys(dialogRef, onClose, active = true) {
     useEffect(() => {
         if (!active) return undefined;
 
@@ -42,4 +30,20 @@ export function useDialog(dialogRef, onClose, { initialFocusRef, active = true }
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [dialogRef, onClose, active]);
+}
+
+export function useDialog(dialogRef, onClose, { initialFocusRef, active = true } = {}) {
+    useEffect(() => {
+        setPageFrozen(true);
+        return () => setPageFrozen(false);
+    }, []);
+
+    useEffect(() => {
+        if (!initialFocusRef) return undefined;
+        const previouslyFocused = document.activeElement;
+        initialFocusRef.current?.focus();
+        return () => previouslyFocused?.focus();
+    }, [initialFocusRef]);
+
+    useDialogKeys(dialogRef, onClose, active);
 }

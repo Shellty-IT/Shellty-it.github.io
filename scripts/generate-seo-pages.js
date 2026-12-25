@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const metadata = require("../src/seo/metadata.json");
+const shareImage = require("./share-image");
 
 const buildDir = path.resolve(__dirname, "..", "build");
 const templatePath = path.join(buildDir, "index.html");
@@ -134,6 +135,14 @@ const renderPage = (template, routePath, route) => {
     html = replaceMeta(html, "property", "og:locale", "pl_PL");
     html = replaceMeta(html, "name", "twitter:title", content.socialTitle);
     html = replaceMeta(html, "name", "twitter:description", content.socialDescription);
+    if (route.cover) {
+        const image = `${metadata.siteUrl}${shareImage(routePath)}`;
+        const alt = stripBrand(content.socialTitle);
+        html = replaceMeta(html, "property", "og:image", image);
+        html = replaceMeta(html, "property", "og:image:alt", alt);
+        html = replaceMeta(html, "name", "twitter:image", image);
+        html = replaceMeta(html, "name", "twitter:image:alt", alt);
+    }
     html = replaceRequired(
         html,
         /<div\s+id="root"><\/div>/i,
@@ -209,7 +218,7 @@ const localeFiles = JSON.stringify({
 
 const localePreloadScript = "<script>(function(files){var lang;"
     + "try{lang=localStorage.getItem(\"i18nextLng\")}catch(e){}"
-    + "if(lang!==\"pl\"&&lang!==\"en\")lang=(navigator.language||\"pl\").indexOf(\"en\")===0?\"en\":\"pl\";"
+    + "if(lang!==\"en\")lang=\"pl\";"
     + "var link=document.createElement(\"link\");link.rel=\"preload\";link.as=\"script\";link.href=files[lang];"
     + `document.head.appendChild(link)})(${localeFiles})</script>`;
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import PrivacyPolicyModal from "./PrivacyPolicyModal";
 import "./Contact.css";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
+import { submitErrorMessage } from "../leadQualifier/PhoneStep";
 import {
     FaEnvelope,
     FaFacebookF,
@@ -29,9 +30,19 @@ const ICON_NODES = [
     { id: 7, x: "70%", y: "75%" },
 ];
 
+const MAX_MESSAGE_LENGTH = 4000;
 const EMPTY_FORM = { name: "", email: "", message: "" };
 const UNTOUCHED = { name: false, email: false, message: false };
 const ALL_TOUCHED = { name: true, email: true, message: true };
+
+let draft = EMPTY_FORM;
+
+function addStarter(message, template, starters) {
+    const isUntouched = !message.trim() || starters.some((starter) => starter.template === message);
+    if (isUntouched) return template;
+    const extended = `${message.trimEnd()}\n\n${template}`;
+    return message.includes(template) || extended.length > MAX_MESSAGE_LENGTH ? message : extended;
+}
 
 function Field({ as: Control = "input", name, label, error, ...controlProps }) {
     const errorId = `err-${name}`;
@@ -40,6 +51,7 @@ function Field({ as: Control = "input", name, label, error, ...controlProps }) {
             <span className="field-label">{label}</span>
             <Control
                 name={name}
+                aria-required="true"
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
                 {...controlProps}
@@ -56,10 +68,14 @@ function Field({ as: Control = "input", name, label, error, ...controlProps }) {
 export default function Contact() {
     const { t, i18n } = useTranslation();
     const messageRef = useRef(null);
-    const [form, setForm] = useState(EMPTY_FORM);
+    const [form, setForm] = useState(draft);
     const [touched, setTouched] = useState(UNTOUCHED);
     const [status, setStatus] = useState({ loading: false, ok: null, text: "" });
     const [showPrivacy, setShowPrivacy] = useState(false);
+
+    useEffect(() => {
+        draft = form;
+    }, [form]);
 
     const validate = (values) => {
         const errors = {};
@@ -86,8 +102,10 @@ export default function Contact() {
         e.preventDefault();
         setTouched(ALL_TOUCHED);
 
-        if (Object.keys(errors).length) {
+        const [firstInvalid] = Object.keys(errors);
+        if (firstInvalid) {
             setStatus({ loading: false, ok: false, text: t("contact.errors.fillAll") });
+            e.currentTarget.elements[firstInvalid].focus();
             return;
         }
 
@@ -103,10 +121,11 @@ export default function Contact() {
                 lang: i18n.language,
             });
             setStatus({ loading: false, ok: true, text: t("contact.status.ok") });
+            draft = EMPTY_FORM;
             setForm(EMPTY_FORM);
             setTouched(UNTOUCHED);
-        } catch {
-            setStatus({ loading: false, ok: false, text: t("contact.status.network") });
+        } catch (error) {
+            setStatus({ loading: false, ok: false, text: submitErrorMessage(error, t) });
         }
     };
 
@@ -121,7 +140,7 @@ export default function Contact() {
     const starters = t("contact.starters.items", { returnObjects: true, defaultValue: [] });
 
     const applyStarter = (template) => {
-        setForm((prev) => ({ ...prev, message: template }));
+        setForm((prev) => ({ ...prev, message: addStarter(prev.message, template, starters) }));
         setTimeout(() => {
             const el = messageRef.current;
             if (el) {
@@ -160,9 +179,12 @@ export default function Contact() {
                     <div className="contact-card">
                         <form className="contact-form" onSubmit={handleSubmit} noValidate>
 
+                            <p className="contact-form__required">{t("contact.requiredNote")}</p>
+
                             <Field
                                 {...fieldProps("name")}
                                 label={t("contact.fields.name")}
+                                autoComplete="name"
                                 maxLength={60}
                                 placeholder={`// ${t("contact.fields.phName")}`}
                             />
@@ -171,6 +193,7 @@ export default function Contact() {
                                 {...fieldProps("email")}
                                 label={t("contact.fields.email")}
                                 type="email"
+                                autoComplete="email"
                                 maxLength={MAX_EMAIL_LENGTH}
                                 placeholder={`// ${t("contact.fields.phEmail")}`}
                             />
@@ -204,7 +227,7 @@ export default function Contact() {
                                 as="textarea"
                                 ref={messageRef}
                                 label={t("contact.fields.message")}
-                                maxLength={4000}
+                                maxLength={MAX_MESSAGE_LENGTH}
                                 rows="6"
                                 placeholder={`// ${t("contact.fields.phMessage")}`}
                             />

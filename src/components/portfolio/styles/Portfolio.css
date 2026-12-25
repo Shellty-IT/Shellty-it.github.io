@@ -2,7 +2,7 @@
 
 .portfolio-container {
     position: relative;
-    padding: clamp(64px, 9vh, 110px) 0;
+    padding: var(--page-top) 0 clamp(64px, 9vh, 110px);
     background-color: transparent;
     overflow: hidden;
 }
@@ -14,7 +14,7 @@
 .content-wrapper {
     position: relative;
     z-index: 1;
-    width: min(1200px, 92%);
+    width: min(var(--page-width), 100% - 40px);
     margin: 0 auto;
 }
 
@@ -95,6 +95,7 @@
 }
 
 .portfolio-filter {
+    position: relative;
     font-family: 'Orbitron', sans-serif;
     font-size: 10.5px;
     letter-spacing: .12em;
@@ -107,6 +108,12 @@
     font-weight: 500;
     cursor: pointer;
     transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .3s ease;
+}
+
+.portfolio-filter::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
 }
 
 .portfolio-filter:hover {
@@ -145,10 +152,6 @@
 @media (max-width: 720px) {
     .projects-grid {
         grid-template-columns: 1fr;
-    }
-
-    .portfolio-container {
-        padding-top: 30px;
     }
 }
 
