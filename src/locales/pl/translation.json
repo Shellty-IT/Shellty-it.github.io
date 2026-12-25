@@ -736,7 +736,7 @@
                   "Formularz kontaktowy: imię, adres e-mail i treść wiadomości - żeby odpowiedzieć na Twoje pytanie.",
                   "Moduł „Zgłoś sprawę” i czat z asystentem: numer telefonu lub adres e-mail (albo oba), odpowiedzi wybrane w kolejnych krokach, dobrowolne dopiski oraz pytania wpisane w czacie - żeby skontaktować się z Tobą w sprawie zgłoszenia.",
                   "Przy każdym zgłoszeniu zapisuję też treść i datę wyrażonej zgody, podstronę, z której wysłano zgłoszenie, oraz język strony.",
-                  "Statystyki odwiedzin: oglądane podstrony i sekcje, czas na nich spędzony, witryna, z której nastąpiło wejście, rodzaj urządzenia (telefon lub komputer) oraz etap, na którym przerwano lub wysłano formularz, moduł „Zgłoś sprawę” albo czat. W statystykach nie zapisuję wpisywanych treści, danych kontaktowych ani adresu IP. Służą mi do ulepszania strony."
+                  "Statystyki odwiedzin: oglądane podstrony i sekcje, czas na nich spędzony, kliknięte przyciski i linki, witryna lub link, z którego nastąpiło wejście, rodzaj urządzenia (telefon lub komputer) oraz etap, na którym przerwano lub wysłano formularz, moduł „Zgłoś sprawę” albo czat. W statystykach nie zapisuję wpisywanych treści, danych kontaktowych ani adresu IP. Służą mi do ulepszania strony."
               ],
               "after": [
                   "Gdy wpisujesz pytanie do asystenta, serwer otrzymuje je wraz z fragmentem rozmowy i podsumowaniem odpowiedzi wybranych wcześniej w rozmowie. Te informacje pomagają wygenerować odpowiedź także przed wysłaniem zgłoszenia. Przed przekazaniem treści do usługi AI serwer automatycznie maskuje rozpoznane numery telefonów i adresy e-mail."
