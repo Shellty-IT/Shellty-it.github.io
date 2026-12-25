@@ -265,7 +265,6 @@
 }
 
 .hero__services-link.btn-cta--ghost {
-    --icon-brightness: 2.4;
     border-color: rgba(12, 192, 255, .38);
     box-shadow: inset 0 0 0 2px rgba(12, 192, 255, .5), 0 6px 20px rgba(0, 98, 176, .08);
 }
