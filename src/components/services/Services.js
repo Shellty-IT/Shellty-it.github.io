@@ -22,7 +22,6 @@ import { withPulseGlow } from '../pulseGlow/PulseGlow';
 import servicesIcon from '../../assets/icons/services/services.webp';
 import servicesRotating from '../../assets/icons/services/services_rotating.webp';
 import servicesCenter from '../../assets/icons/services/services_center.webp';
-import contactIcon from '../../assets/icons/contact/contact_cta.webp';
 import contactGlow from '../../assets/icons/contact/contact_cta_glow.webp';
 import showreelThumbnail from '../../assets/thumbnails/services-video.webp';
 
@@ -314,8 +313,7 @@ const Services = () => {
                     </div>
                     <HashLink smooth to="/contact/#contact" className="btn btn--primary">
                         <span className="btn-icon" aria-hidden="true">
-                            <img src={contactIcon} alt="" className="btn-icon__base" width="30" height="30" />
-                            <img src={contactGlow} alt="" className="btn-icon__lit" width="30" height="30" />
+                            <img src={contactGlow} alt="" width="30" height="30" />
                         </span>
                         {t('services.ctaBtn')}
                     </HashLink>

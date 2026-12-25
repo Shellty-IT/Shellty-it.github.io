@@ -1,3 +1,4 @@
+import en from "../../src/locales/en/translation.json";
 import pl from "../../src/locales/pl/translation.json";
 
 const BATCH_SIZE = 20;
@@ -11,6 +12,29 @@ const sources = { qualifier: "Dobierz rozwiązanie", chat: "Czat", contact: "For
 const priorities = { hot: "pilne", warm: "standardowe", cold: "na później" };
 const contactFields = pl.qualifier.contact.fields;
 const extraLabels = { siteUrl: "Adres strony", callTime: contactFields.callTime, description: contactFields.description, message: contactFields.message };
+
+const confirmations = {
+  pl: {
+    subject: "Shellty - mam Twoje zgłoszenie",
+    greeting: "Cześć!",
+    promises: pl.qualifier.thanks.text,
+    reply: "Jeśli chcesz coś dodać, po prostu odpowiedz na tego maila.",
+    mistake: "Jeśli ta wiadomość trafiła do Ciebie przez pomyłkę, zignoruj ją.",
+  },
+  en: {
+    subject: "Shellty - I've got your request",
+    greeting: "Hi!",
+    promises: en.qualifier.thanks.text,
+    reply: "If you want to add anything, just reply to this email.",
+    mistake: "If you received this message by mistake, please ignore it.",
+  },
+};
+
+function formatClientConfirmation(lead) {
+  const { subject, greeting, promises, reply, mistake } = confirmations[lead.lang];
+  const promise = JSON.parse(lead.answers).service === "emergency" ? promises.emergency : promises.contact;
+  return { subject, text: [greeting, promise, reply, "Tomasz Skorupski\nShellty\nhttps://shellty.pl", mistake].join("\n\n") };
+}
 
 function formatLeadNotification(lead) {
   const source = sources[lead.source];
@@ -37,6 +61,13 @@ function formatLeadNotification(lead) {
   return { subject, text: message };
 }
 
+function buildEmail(env, lead) {
+  if (lead.to_client) {
+    return { to: [lead.email], reply_to: env.LEAD_MAIL_TO, ...formatClientConfirmation(lead) };
+  }
+  return { to: [env.LEAD_MAIL_TO], ...formatLeadNotification(lead), ...(lead.email && { reply_to: lead.email }) };
+}
+
 async function sendLeadEmail(env, lead, notificationId) {
   try {
     const response = await fetch(RESEND_ENDPOINT, {
@@ -46,12 +77,7 @@ async function sendLeadEmail(env, lead, notificationId) {
         "Content-Type": "application/json",
         "Idempotency-Key": `shellty/${lead.lead_id}/${notificationId}`,
       },
-      body: JSON.stringify({
-        from: env.LEAD_MAIL_FROM,
-        to: [env.LEAD_MAIL_TO],
-        ...formatLeadNotification(lead),
-        ...(lead.email && { reply_to: lead.email }),
-      }),
+      body: JSON.stringify({ from: env.LEAD_MAIL_FROM, ...buildEmail(env, lead) }),
       redirect: "manual",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -86,7 +112,8 @@ export async function deliverLeadNotifications(env) {
     if (!meta.changes) continue;
 
     const lead = await env.DB.prepare(
-      `SELECT leads.*, lead_notifications.note, lead_notifications.lead_id, lead_notifications.first_attempt_at
+      `SELECT leads.*, lead_notifications.note, lead_notifications.lead_id,
+         lead_notifications.to_client, lead_notifications.first_attempt_at
        FROM lead_notifications JOIN leads ON leads.id = lead_notifications.lead_id
        WHERE lead_notifications.id = ?1`,
     ).bind(id).first();

@@ -113,7 +113,10 @@
     color: #94a3b8;
 }
 
-.nf__cta {
+.nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     font-family: 'Inter', system-ui, sans-serif;
 }
 

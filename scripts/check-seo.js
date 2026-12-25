@@ -20,6 +20,9 @@ for (const [route, entry] of Object.entries(metadata.routes)) {
     assert.match(html, /<meta\b[^>]*name="robots"[^>]*content="index, follow"/i);
     assert.equal((html.match(/<title>/gi) || []).length, 1);
     assert.ok(html.includes('id="root"'));
+    const texts = html.match(/<main class="seo-fallback"[\s\S]*?<\/main>/)[0];
+    assert.ok((texts.match(/<(p|h2|ul)>/g) || []).length > 3, `${route}: page texts`);
+    assert.doesNotMatch(texts, /undefined|\{\{|&lt;/, `${route}: page texts markup`);
     const shareImage = html.match(/property="og:image" content="([^"]+)"/)[1];
     assert.ok(fs.existsSync(path.join(buildDir, shareImage.replace(metadata.siteUrl, ""))), `${route}: og:image`);
 }
@@ -28,5 +31,6 @@ const notFound = fs.readFileSync(path.join(buildDir, "404.html"), "utf8");
 assert.match(notFound, /name="robots"[^>]*content="noindex, follow"/i);
 assert.doesNotMatch(notFound, /rel="canonical"|l\.replace\(|location\.replace\(/i);
 assert.match(notFound, /<div id="root"><\/div>/i);
+assert.doesNotMatch(notFound, /<noscript>/i);
 assert.match(notFound, /<script\b[^>]*src="\/static\/js\//i);
 console.log(`SEO validation passed: ${expected.length} pages, matching sitemaps and non-redirecting 404.`);

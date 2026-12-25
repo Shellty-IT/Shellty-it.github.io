@@ -166,6 +166,9 @@ export async function handleLead(request, env) {
       consent, consent ? stored.createdAt : null, stored.consentText, stored.chatSummary, stored.createdAt,
     ),
     env.DB.prepare("INSERT INTO lead_notifications (lead_id) VALUES (?1)").bind(stored.id),
+    ...(stored.email
+      ? [env.DB.prepare("INSERT INTO lead_notifications (lead_id, to_client) VALUES (?1, 1)").bind(stored.id)]
+      : []),
   ]);
 
   logLead(env, stored);

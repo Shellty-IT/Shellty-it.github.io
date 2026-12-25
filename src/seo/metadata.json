@@ -94,6 +94,7 @@
     },
     "/portfolio/tomi-forno/": {
       "output": "portfolio/tomi-forno/index.html",
+      "project": "tomiForno",
       "cover": "tomi-forno-cover.webp",
       "pl": {
         "title": "Tomi Forno - strona pizzerii z kreatorem pizzy 3D | Shellty",
@@ -110,6 +111,7 @@
     },
     "/portfolio/pp-fasteners/": {
       "output": "portfolio/pp-fasteners/index.html",
+      "project": "ppFasteners",
       "cover": "pp-fasteners.webp",
       "pl": {
         "title": "P&P Fasteners - strona produktowa na WordPressie | Shellty",
@@ -126,6 +128,7 @@
     },
     "/portfolio/prompt-coach/": {
       "output": "portfolio/prompt-coach/index.html",
+      "project": "shelltyPromptCoach",
       "cover": "coach.webp",
       "pl": {
         "title": "Prompt Coach - narzędzie do pisania promptów AI | Shellty",
@@ -142,6 +145,7 @@
     },
     "/portfolio/smartquote/": {
       "output": "portfolio/smartquote/index.html",
+      "project": "smartQuoteAI",
       "cover": "smartquote-cover-pl.webp",
       "pl": {
         "title": "SmartQuote - CRM do ofert z AI | Shellty",
@@ -158,6 +162,7 @@
     },
     "/portfolio/shellty-lingo/": {
       "output": "portfolio/shellty-lingo/index.html",
+      "project": "shelltyLingo",
       "cover": "lingo.webp",
       "pl": {
         "title": "Shellty Lingo - aplikacja do nauki języków | Shellty",
@@ -174,6 +179,7 @@
     },
     "/portfolio/meenotly/": {
       "output": "portfolio/meenotly/index.html",
+      "project": "meenotly",
       "cover": "meenotly.webp",
       "pl": {
         "title": "Meenotly - asystent spotkań AI dla Windows | Shellty",
@@ -190,6 +196,7 @@
     },
     "/portfolio/shellty-cms/": {
       "output": "portfolio/shellty-cms/index.html",
+      "project": "shelltyCMS",
       "cover": "shellty_cms.webp",
       "pl": {
         "title": "Shellty CMS - lekka alternatywa dla WordPressa | Shellty",
@@ -206,6 +213,7 @@
     },
     "/portfolio/budmax-theme/": {
       "output": "portfolio/budmax-theme/index.html",
+      "project": "budmaxTheme",
       "cover": "wordpress_theme.webp",
       "pl": {
         "title": "BudMax Theme - motyw WordPress dla firmy budowlanej | Shellty",
@@ -222,6 +230,7 @@
     },
     "/portfolio/shellty-kanban/": {
       "output": "portfolio/shellty-kanban/index.html",
+      "project": "shelltyKanban",
       "cover": "kanban.webp",
       "pl": {
         "title": "Shellty.Kanban - tablica zadań w czasie rzeczywistym | Shellty",
@@ -238,6 +247,7 @@
     },
     "/portfolio/shellty-pulse/": {
       "output": "portfolio/shellty-pulse/index.html",
+      "project": "shelltyPulse",
       "cover": "shellty_pulse.webp",
       "pl": {
         "title": "Shellty Pulse - monitor dostępności usług | Shellty",
@@ -254,6 +264,7 @@
     },
     "/portfolio/ksef-master/": {
       "output": "portfolio/ksef-master/index.html",
+      "project": "ksefMaster",
       "cover": "ksef_master.webp",
       "pl": {
         "title": "KSeF Master - e-faktury i integracja z KSeF | Shellty",
@@ -270,6 +281,7 @@
     },
     "/portfolio/shellty-blog/": {
       "output": "portfolio/shellty-blog/index.html",
+      "project": "shelltyBlog",
       "cover": "shellty_blog.webp",
       "pl": {
         "title": "Shellty Blog - platforma blogowa ASP.NET Core MVC | Shellty",
@@ -286,6 +298,7 @@
     },
     "/portfolio/postlio/": {
       "output": "portfolio/postlio/index.html",
+      "project": "postlio",
       "cover": "postlio.webp",
       "pl": {
         "title": "Postlio - social media z pomocą AI | Shellty",
@@ -302,6 +315,7 @@
     },
     "/portfolio/wizytowka-groomerska/": {
       "output": "portfolio/wizytowka-groomerska/index.html",
+      "project": "mobiSalon",
       "cover": "mobisalon.webp",
       "pl": {
         "title": "Wizytówka salonu groomerskiego z CMS | Shellty",
@@ -318,6 +332,7 @@
     },
     "/portfolio/mobilna-ksiazka-kucharska/": {
       "output": "portfolio/mobilna-ksiazka-kucharska/index.html",
+      "project": "pwaCookbook",
       "cover": "mobile_cook.webp",
       "pl": {
         "title": "Mobilna Książka Kucharska - aplikacja PWA | Shellty",
@@ -334,6 +349,7 @@
     },
     "/portfolio/interesujace-zwierzeta/": {
       "output": "portfolio/interesujace-zwierzeta/index.html",
+      "project": "animalsOnePage",
       "cover": "one_page_animals.webp",
       "pl": {
         "title": "Interesujące Zwierzęta - strona one-page | Shellty",
