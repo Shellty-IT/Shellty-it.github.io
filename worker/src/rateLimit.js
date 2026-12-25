@@ -88,6 +88,13 @@ export async function enforceEventLimits(env, { ip, sessionId }, nowMs = Date.no
   await consume(env, checks, "event_limit");
 }
 
+export async function enforceVisitLimits(env, ip, nowMs = Date.now()) {
+  const checks = await limitChecks(env, {
+    ip, prefix: "visit-", ipLimitVar: "VISIT_LIMIT_PER_IP_PER_DAY",
+  }, nowMs);
+  await consume(env, checks, "rate_limited");
+}
+
 export async function enforceChatLimits(env, { ip, sessionId }, nowMs = Date.now()) {
   const checks = await limitChecks(env, {
     ip,

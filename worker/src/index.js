@@ -7,6 +7,8 @@ import { deliverLeadNotifications } from "./leadNotifications.js";
 import { purgeExpiredData, RETENTION_CRON } from "./retention.js";
 import { handleLeadSession, handleSession } from "./session.js";
 import { handleStats } from "./stats.js";
+import { handleVisit } from "./visit.js";
+import { REPORT_CRON, sendVisitReport } from "./visitReport.js";
 
 const routes = {
   "GET /health": () => json({ ok: true }),
@@ -16,6 +18,7 @@ const routes = {
   "POST /lead/note": handleLeadNote,
   "POST /chat": handleChat,
   "POST /event": handleEvent,
+  "POST /visit": handleVisit,
   "GET /leads": handleListLeads,
   "GET /stats": handleStats,
 };
@@ -46,6 +49,7 @@ async function route(request, env) {
 export default {
   scheduled(controller, env) {
     if (controller.cron === RETENTION_CRON) return purgeExpiredData(env, controller.scheduledTime);
+    if (controller.cron === REPORT_CRON) return sendVisitReport(env, controller.scheduledTime);
     return deliverLeadNotifications(env);
   },
 

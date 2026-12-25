@@ -8,6 +8,7 @@ import CloudBackground from "./background/CloudBackground";
 import SeoManager from "./seo/SeoManager";
 import ScrollReset from "./components/scrollReset/ScrollReset";
 import LeadFunnel from "./components/leadFunnel/LeadFunnel";
+import VisitTracker from "./analytics/VisitTracker";
 
 import './App.css';
 
@@ -53,6 +54,7 @@ function App() {
 
             <SeoManager />
             <ScrollReset />
+            <VisitTracker />
             <CloudBackground />
 
             <Suspense fallback={null}>

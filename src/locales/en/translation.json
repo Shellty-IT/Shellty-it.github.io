@@ -68,7 +68,7 @@
     "growthTitle": "Growth & Vision",
     "growth": "In parallel, I’m developing my competencies by delivering my own projects. While professionally I focus on your needs, privately I’m passionate about the development and practical use of AI agents in automation - which always translates into a better understanding of modern architectures.",
     "goalTitle": "Goal: Long-term Collaboration",
-    "goal": "I’m not just looking for \"another gig\". Above all, I’m seeking long-term collaboration with a Partner or Employer with whom I can build a relationship for years - a place where I can bring real value from day one and grow through ambitious projects. That said, I’m open to freelance work too, especially if it can be a stepping stone to something more.",
+    "goal": "I’m happy to take on both one-off projects and ongoing collaboration. What matters most to me is building relationships for years - with a client, partner or employer to whom I can bring real value from day one and with whom I can grow through ambitious projects. Even a small project can be a good start.",
     "cta": {
       "portfolioKicker": "Portfolio",
       "portfolioTitle": "View projects",
@@ -716,7 +716,7 @@
   "privacyPolicy": {
       "email": "kontakt@shellty.pl",
       "title": "Privacy Policy",
-      "updated": "Last updated: 19 November 2026",
+      "updated": "Last updated: 25 December 2026",
       "closeAria": "Close privacy policy",
       "closeBtn": "Close",
       "sections": [
@@ -730,12 +730,13 @@
           {
               "title": "2. What data I collect and why",
               "paragraphs": [
-                  "I only collect the data you provide yourself:"
+                  "I collect the data you provide yourself and simple visit statistics:"
               ],
               "items": [
                   "Contact form: first name, email address and message - to answer your question.",
                   "The \"Send a request\" module and the assistant chat: phone number or email address (or both), the answers you pick along the way, optional notes and questions typed in the chat - to contact you about your request.",
-                  "With every request I also store the text and date of your consent, the page it was sent from and the site language."
+                  "With every request I also store the text and date of your consent, the page it was sent from and the site language.",
+                  "Visit statistics: pages and sections viewed, time spent on them, the website you came from, device type (phone or computer) and the stage at which the form, the \"Send a request\" module or the chat was abandoned or sent. The statistics do not include anything you type, your contact details or your IP address. I use them to improve the site."
               ],
               "after": [
                   "When you type a question for the assistant, the server receives it along with part of the conversation and a summary of the answers you picked earlier in the conversation. This information helps generate a reply even before you submit an enquiry. The server automatically masks phone numbers and email addresses it detects before passing the content to the AI service."
@@ -746,6 +747,7 @@
               "items": [
                   "Requests from the \"Send a request\" module and chat - your consent (Art. 6(1)(a) GDPR) and steps taken at your request before entering into a contract (Art. 6(1)(b) GDPR).",
                   "Contact form - the legitimate interest of the controller, i.e. replying to your enquiry (Art. 6(1)(f) GDPR).",
+                  "Visit statistics - the legitimate interest of the controller, i.e. improving the site (Art. 6(1)(f) GDPR).",
                   "Protecting the site against spam and abuse - the legitimate interest of the controller (Art. 6(1)(f) GDPR)."
               ]
           },
@@ -754,6 +756,7 @@
               "items": [
                   "Requests from the \"Send a request\" module and chat - up to 12 months after sending, unless you ask for deletion or withdraw your consent earlier. If we start working together, data needed for the work is kept for as long as the law requires.",
                   "Contact form messages - for as long as needed to handle the enquiry.",
+                  "Visit statistics - up to 12 months.",
                   "Technical data protecting the site against abuse (an encrypted hash of the IP address that does not reveal the address itself, and request counters) - no longer than 12 months.",
                   "A copy of your chat history and your progress in the \"Send a request\" module stay in your browser session until you close the tab. When you submit an enquiry from the chat, I receive a shortened record of the questions you typed. You can also send follow-up notes."
               ]
@@ -764,8 +767,8 @@
                   "I use providers who process data on my behalf:"
               ],
               "items": [
-                  "Resend, Inc. (USA) - email notifications about enquiries from the contact form, the \"Send a request\" module and chat.",
-                  "Cloudflare, Inc. (USA) - the chat server and database for enquiries handled by the server. Cloudflare Turnstile may ask for verification when starting an assistant session.",
+                  "Resend, Inc. (USA) - email notifications about enquiries from the contact form, the \"Send a request\" module and chat, and a weekly statistics summary.",
+                  "Cloudflare, Inc. (USA) - the chat server and the database of enquiries and visit statistics. Cloudflare Turnstile may ask for verification when starting an assistant session.",
                   "Groq, Inc. (USA) and Google LLC (USA, Gemini API) - generating the AI assistant's replies from the information described in section 2."
               ],
               "after": [
@@ -804,7 +807,7 @@
           {
               "title": "7. Cookies and browser storage",
               "items": [
-                  "The site does not use analytics or advertising cookies.",
+                  "The site does not use analytics or advertising cookies. Visit statistics do not store anything in your browser.",
                   "Browser storage keeps the selected site language and information needed for the \"Send a request\" module and chat, e.g. whether the chat tip has already been shown.",
                   "Cloudflare Turnstile may store data needed to verify the assistant session."
               ]
