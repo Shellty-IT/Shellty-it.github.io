@@ -46,6 +46,25 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
+    it('keeps the selected social link when tabbing past other choices', () => {
+        renderContact();
+        const choose = name => screen.getByRole('button', { name });
+        const profile = name => screen.getByRole('link', { name: new RegExp(name) });
+        expect(choose('LinkedIn')).toHaveAttribute('aria-pressed', 'true');
+        expect(profile('LinkedIn')).toHaveAttribute('href', 'https://www.linkedin.com/in/tomasz-skorupski-shellty/');
+        fireEvent.click(choose('GitHub'));
+        fireEvent.focus(choose('Instagram'));
+        expect(choose('LinkedIn')).toHaveAttribute('aria-pressed', 'false');
+        expect(choose('GitHub')).toHaveAttribute('aria-pressed', 'true');
+        expect(profile('GitHub')).toHaveAttribute('href', 'https://github.com/Shellty-IT');
+        fireEvent.click(choose('Instagram'));
+        expect(profile('Instagram')).toHaveAttribute('href', 'https://www.instagram.com/skorupski.tomek/');
+        fireEvent.click(choose('Facebook'));
+        expect(profile('Facebook')).toHaveAttribute('href', 'https://www.facebook.com/profile.php?id=61591840655522');
+        expect(profile('Facebook')).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(submitLead).not.toHaveBeenCalled();
+    });
+
     it('describes missing and invalid fields only once they have an error', () => {
         renderContact();
         expect(field('name')).not.toHaveAttribute('aria-describedby');

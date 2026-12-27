@@ -8,14 +8,8 @@ import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import { recordVisit } from "../../analytics/visit";
 import { submitErrorMessage } from "../leadQualifier/PhoneStep";
-import {
-    FaEnvelope,
-    FaFacebookF,
-    FaGithub,
-    FaInstagram,
-    FaLinkedin,
-    FaPaperPlane,
-} from "react-icons/fa";
+import { FaEnvelope, FaPaperPlane } from "react-icons/fa";
+import SocialProfiles from "./SocialProfiles";
 
 import contactIcon from "../../assets/icons/contact/contact.webp";
 import contactGlow from "../../assets/icons/contact/contact_glow.webp";
@@ -291,60 +285,7 @@ export default function Contact() {
                             </div>
                         </a>
 
-                        {/* GitHub + LinkedIn - działające linki */}
-                        <div className="ct-socials-row">
-                            <a
-                                href="https://github.com/Shellty-IT"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="GitHub"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaGithub />
-                                </span>
-                                <span className="ct-channel__label">GitHub</span>
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/in/tomasz-skorupski-shellty/"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="LinkedIn"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaLinkedin />
-                                </span>
-                                <span className="ct-channel__label">LinkedIn</span>
-                            </a>
-                        </div>
-
-                        <div className="ct-socials-row">
-                            <a
-                                href="https://www.instagram.com/skorupski.tomek/"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaInstagram />
-                                </span>
-                                <span className="ct-channel__label">Instagram</span>
-                            </a>
-                            <a
-                                href="https://www.facebook.com/profile.php?id=61591840655522"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Facebook"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaFacebookF />
-                                </span>
-                                <span className="ct-channel__label">Facebook</span>
-                            </a>
-                        </div>
+                        <SocialProfiles />
 
                     </aside>
                 </div>

@@ -1,0 +1,153 @@
+.profiles {
+    --signal: #25d6ff;
+    --halo: color-mix(in srgb, var(--signal) 24%, transparent);
+    width: 100%;
+    border: 1px solid var(--hairline-2);
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 50% 32%, var(--halo), transparent 56%), #080f1bba;
+    overflow: hidden;
+    color: var(--fg);
+    font-family: 'Inter', sans-serif;
+}
+
+.profiles__stage {
+    position: relative;
+    margin: 0 auto;
+    max-width: 430px;
+    aspect-ratio: 5 / 3;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse 32% 7% at 50% 88%, var(--halo), transparent);
+}
+
+.profiles__stage::before,
+.profiles__stage::after {
+    content: "";
+    position: absolute;
+    bottom: 6%;
+    width: 56%;
+    height: 12%;
+    border: 1px solid var(--halo);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.profiles__stage::after {
+    bottom: 9%;
+    width: 36%;
+    height: 6%;
+    box-shadow: 0 0 14px var(--halo), inset 0 0 8px var(--halo);
+    border-bottom-color: var(--signal);
+}
+
+.profiles__stage canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px var(--halo));
+    touch-action: pan-y pinch-zoom;
+}
+
+.profiles__fallback {
+    width: 31%;
+    height: auto;
+    color: var(--signal);
+    margin-bottom: 7%;
+    filter: drop-shadow(0 0 20px var(--halo));
+}
+
+.profiles__stage canvas[data-ready] + .profiles__fallback {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .profiles__stage canvas[data-ready] {
+        animation: profile-float 4s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes profile-float {
+    to { translate: 0 -7px; }
+}
+
+.profiles__choices {
+    display: flex;
+    gap: clamp(6px, 2vw, 14px);
+    justify-content: center;
+    padding: 8px 0 22px;
+}
+
+.profiles__choices button {
+    display: grid;
+    place-items: center;
+    width: clamp(46px, 13vw, 52px);
+    aspect-ratio: 1;
+    color: #b7c8db;
+    font-size: 21px;
+    background: var(--surface);
+    border: 1px solid var(--hairline-2);
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.profiles__choices button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+.profiles__choices button[aria-pressed=true] {
+    color: var(--signal);
+    border-color: var(--signal);
+    background-color: var(--halo);
+    box-shadow: 0 0 22px var(--halo);
+}
+
+.profiles__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    gap: 12px;
+    border-top: 1px solid var(--hairline-2);
+    color: var(--fg);
+    text-decoration: none;
+    background: var(--surface);
+}
+
+.profiles__link strong {
+    font: 600 15px 'Orbitron', sans-serif;
+    letter-spacing: .04em;
+}
+
+.profiles__link span span {
+    display: block;
+    margin-top: 4px;
+    font: 12px 'JetBrains Mono', monospace;
+    color: #adbed4;
+}
+
+.profiles__open {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--signal);
+}
+
+.profiles__open svg {
+    font-size: 20px;
+}
+
+@media (max-width: 380px) {
+    .profiles__link { padding: 14px; }
+    .profiles__open { font-size: 12px; }
+}
+
+.profiles__link:hover {
+    background: var(--halo);
+}
+
+.profiles__link:focus-visible {
+    outline-offset: -4px;
+}

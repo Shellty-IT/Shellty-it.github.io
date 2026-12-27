@@ -653,6 +653,8 @@
     }
   },
   "contact": {
+    "profiles": "Choose a social profile",
+    "openProfile": "Open profile",
     "sub": "I reply within 24 hours",
     "title": "Contact form",
     "subtitle": "Have a question or a collaboration idea? Fill out the form or email me directly.",

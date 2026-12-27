@@ -653,6 +653,8 @@
     }
   },
   "contact": {
+    "profiles": "Wybierz profil społecznościowy",
+    "openProfile": "Otwórz profil",
     "sub": "Odpowiadam w ciągu 24 godzin",
     "title": "Formularz kontaktowy",
     "subtitle": "Masz pytanie lub propozycję współpracy? Wypełnij formularz lub napisz do mnie bezpośrednio.",
