@@ -1,7 +1,17 @@
-const COUNT = 2400;
-const SIDE = 144;
+const COUNT = 6200;
+const SIDE = 164;
+const WIDTH = 300;
+const HEIGHT = 240;
+const REST_YAW = -.16;
+const REST_PITCH = -.08;
 const TAU = Math.PI * 2;
-const palette = ['#007ce5', '#00baff', '#19dcff', '#68edff', '#d2fcff'];
+const palette = [
+    [0, 124, 229],
+    [0, 186, 255],
+    [25, 220, 255],
+    [104, 237, 255],
+    [210, 252, 255],
+];
 
 function sampleVolume(svg) {
     const mask = document.createElement('canvas');
@@ -28,7 +38,7 @@ function sampleVolume(svg) {
     }
     if (!pixels.length) return [];
     return Array.from({ length: COUNT }, (_, i) => {
-        const contour = i % 5 === 0;
+        const contour = i % 9 === 0;
         const pixel = contour
             ? edges[Math.floor(Math.random() * edges.length)]
             : pixels[Math.floor((i + Math.random()) * pixels.length / COUNT)];
@@ -40,27 +50,47 @@ function sampleVolume(svg) {
     });
 }
 
-function sprite(color) {
-    const dot = document.createElement('canvas');
-    dot.width = dot.height = 24;
-    const ctx = dot.getContext('2d');
-    const light = ctx.createRadialGradient(12, 12, 0, 12, 12, 12);
-    light.addColorStop(0, color);
-    light.addColorStop(.28, color);
-    light.addColorStop(.4, color + '42');
-    light.addColorStop(1, color + '00');
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, 24, 24);
-    return dot;
+function drawDot(frame, x, y, size, color, alpha) {
+    const { data, width, height } = frame;
+    const scale = width / WIDTH;
+    const cx = x * scale + width / 2;
+    const cy = y * scale + height / 2;
+    const radius = size * scale / 2;
+    const left = Math.max(0, Math.ceil(cx - radius));
+    const right = Math.min(width - 1, cx + radius);
+    const top = Math.max(0, Math.ceil(cy - radius));
+    const bottom = Math.min(height - 1, cy + radius);
+    const [red, green, blue] = palette[color];
+
+    for (let row = top; row <= bottom; row++) {
+        const dy = (row - cy) / radius;
+        for (let col = left; col <= right; col++) {
+            const dx = (col - cx) / radius;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance >= 1) continue;
+            const glow = distance < .4
+                ? Math.min(1, (.44 - distance) * 6.25)
+                : (1 - distance) * .42;
+            const offset = (row * width + col) * 4;
+            const opacity = 255 * alpha * glow;
+            if (opacity <= data[offset + 3]) continue;
+            data[offset] = red;
+            data[offset + 1] = green;
+            data[offset + 2] = blue;
+            data[offset + 3] = opacity;
+        }
+    }
 }
 
 function seed() {
     const phase = Math.random() * TAU;
-    const radius = 85 + Math.random() * 114;
+    const x = (Math.random() - .5) * WIDTH;
+    const spread = 8 + Math.random() ** 3 * 70;
+    const y = Math.sin(x / 40 + phase * .22) * 28 - x * .26 + Math.cos(phase) * spread;
     return {
-        x: Math.cos(phase) * radius, y: Math.sin(phase) * radius * .5, z: 0,
-        phase, radius, delay: Math.random() * .23,
-        size: 2.8 + Math.random() * 2.8,
+        x, y, z: 0, opacity: .42 * (1 - Math.abs(x) / (WIDTH / 2)),
+        phase, delay: Math.random() * .23,
+        size: 1.35 + Math.random() ** 2 * 2.3,
         dx: 0, dy: 0, brightness: 0,
     };
 }
@@ -72,15 +102,17 @@ export function createProfileParticles(canvas, icons) {
 
     const shapes = Array.from(icons, sampleVolume);
     if (!shapes.length || shapes.some(shape => !shape.length)) return null;
-    const dots = palette.map(sprite);
+    const pixels = ctx.createImageData(canvas.width, canvas.height);
     const points = Array.from({ length: COUNT }, seed);
     let frame = 0;
     let visible = false;
     let started = 0;
     let previous = 0;
     let pointer = null;
-    let yaw = -.19;
-    let pitch = -.09;
+    let trailX = 0, trailY = 0;
+    let forming = false;
+    let yaw = REST_YAW;
+    let pitch = REST_PITCH;
     let releaseTimer;
 
     function schedule() {
@@ -88,6 +120,8 @@ export function createProfileParticles(canvas, icons) {
     }
 
     function select(index) {
+        if (index === null) return;
+        forming = !points[0].target;
         points.forEach((p, i) => {
             p.fromX = p.x;
             p.fromY = p.y;
@@ -104,61 +138,64 @@ export function createProfileParticles(canvas, icons) {
         const dt = Math.max(1, Math.min(42, now - previous));
         previous = now;
         const elapsed = (now - started) / 1050;
-        const ease = 1 - Math.exp(-dt / 90);
-        const turn = pointer ? pointer.x * .0024 : -.19;
-        const tilt = pointer ? pointer.y * .002 : -.09;
+        const ease = 1 - Math.exp(-dt / 110);
+        const turn = pointer ? pointer.x * .002 : REST_YAW;
+        const tilt = pointer ? pointer.y * .0016 : REST_PITCH;
         yaw += (turn - yaw) * ease;
         pitch += (tilt - pitch) * ease;
         const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
         const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
-        let moving = elapsed < 1 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+        let moving = Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+        let dragX = 0, dragY = 0;
+        if (pointer) {
+            trailX += (pointer.x - trailX) * ease;
+            trailY += (pointer.y - trailY) * ease;
+            dragX = 22 * Math.tanh((pointer.x - trailX) / 36);
+            dragY = 22 * Math.tanh((pointer.y - trailY) / 36);
+        }
 
-        ctx.setTransform(2, 0, 0, 2, 400, 210);
-        ctx.clearRect(-200, -105, 400, 240);
-        for (let i = 0; i < COUNT; i++) {
-            const p = points[i];
+        pixels.data.fill(0);
+        for (const p of points) {
+            if (!p.target) {
+                drawDot(pixels, p.x, p.y, p.size, 2, p.opacity);
+                continue;
+            }
             const t = Math.min(1, Math.max(0, (elapsed - p.delay) / .77));
             const travel = t * t * (3 - 2 * t);
             const swirl = t === 1 ? 0 : Math.sin(t * Math.PI);
-            const angle = p.phase + travel * 3.8;
+            const angle = p.phase + travel * 2.5;
             const oldX = p.x + p.dx, oldY = p.y + p.dy;
-            p.x = p.fromX + (p.target.x - p.fromX) * travel + swirl * Math.cos(angle) * p.radius * .61;
-            p.y = p.fromY + (p.target.y - p.fromY) * travel + swirl * Math.sin(angle) * p.radius * .32;
-            p.z = p.fromZ + (p.target.z - p.fromZ) * travel + swirl * Math.sin(angle) * 55;
+            p.x = p.fromX + (p.target.x - p.fromX) * travel + swirl * Math.cos(angle) * 32;
+            p.y = p.fromY + (p.target.y - p.fromY) * travel + swirl * Math.sin(angle) * 26;
+            p.z = p.fromZ + (p.target.z - p.fromZ) * travel + swirl * Math.sin(angle) * 34;
 
             const depth = p.z * cosY - p.x * sinY;
             const zoom = 460 / (460 - depth * cosX - p.y * sinX);
             const x = (p.x * cosY + p.z * sinY) * zoom;
             const y = (p.y * cosX - depth * sinX) * zoom;
-            let pushX = 0, pushY = 0;
+            let pullX = 0, pullY = 0;
             if (pointer) {
-                const rx = x - pointer.x, ry = y - pointer.y;
-                const distance = Math.sqrt(rx * rx + ry * ry) + 1;
-                if (distance < 84) {
-                    const force = (1 - distance / 84) ** 2 * p.radius * .83;
-                    const spin = p.phase + now * .002;
-                    pushX = ((rx - ry * .55) / distance + Math.cos(spin) * .84) * force;
-                    pushY = ((ry + rx * .55) / distance + Math.sin(spin) * .84) * force;
-                }
+                const rx = trailX - x, ry = trailY - y;
+                const falloff = Math.max(0, 1 - (rx * rx + ry * ry) / (82 * 82));
+                const weight = falloff * falloff * (.85 + p.target.z * .02);
+                pullX = (dragX + rx * .36 - ry * .12) * weight;
+                pullY = (dragY + ry * .36 + rx * .12) * weight;
             }
-            p.dx += (pushX - p.dx) * ease;
-            p.dy += (pushY - p.dy) * ease;
+            p.dx += (pullX - p.dx) * ease;
+            p.dy += (pullY - p.dy) * ease;
             const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
             p.brightness = Math.max(Math.min(1, speed * 3), p.brightness * (1 - ease));
-            if (p.brightness > .012) moving = true;
+            if (t < 1 || p.brightness > .012) moving = true;
 
-            const size = p.size * zoom * (1 + p.brightness * .45);
+            const size = p.size * zoom * (1 + p.brightness * .28);
             const color = Math.min(4, p.target.color + Math.round(2 * p.brightness));
             const px = x + p.dx, py = y + p.dy;
-            const edge = Math.min(200 - Math.abs(px), 120 - Math.abs(py - 15));
+            const edge = Math.min(WIDTH / 2 - Math.abs(px), HEIGHT / 2 - Math.abs(py));
             const alpha = Math.min(1, Math.max(.32, .68 + p.z * .018 + p.brightness * .2));
-            ctx.globalAlpha = alpha * Math.min(1, Math.max(0, edge / 18));
-            ctx.drawImage(dots[color], px - size / 2, py - size / 2, size, size);
-            if (i % 7 === 0) {
-                ctx.globalAlpha = .14;
-                ctx.drawImage(dots[2], x * 1.5, 107 - y * .13, size, size * .5);
-            }
+            const opacity = forming ? p.opacity + (alpha - p.opacity) * travel : alpha;
+            drawDot(pixels, px, py, size, color, opacity * Math.min(1, Math.max(0, edge / 18)));
         }
+        ctx.putImageData(pixels, 0, 0);
         if (!canvas.dataset.ready) canvas.dataset.ready = 'true';
         if (moving) schedule();
     }
@@ -173,10 +210,13 @@ export function createProfileParticles(canvas, icons) {
     function move(event) {
         clearTimeout(releaseTimer);
         const box = canvas.getBoundingClientRect();
-        pointer = {
-            x: (event.clientX - box.left) * 400 / box.width - 200,
-            y: (event.clientY - box.top) * 240 / box.height - 105,
-        };
+        const x = ((event.clientX - box.left) / box.width - .5) * WIDTH;
+        const y = ((event.clientY - box.top) / box.height - .5) * HEIGHT;
+        if (!pointer) {
+            trailX = x;
+            trailY = y;
+        }
+        pointer = { x, y };
         schedule();
     }
 

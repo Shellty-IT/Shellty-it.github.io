@@ -27,7 +27,8 @@ const profiles = [
 
 export default function SocialProfiles() {
     const { t } = useTranslation();
-    const [active, setActive] = useState(0);
+    const [preview, setPreview] = useState(null);
+    const active = preview ?? 0;
     const canvas = useRef(null);
     const controls = useRef(null);
     const particles = useRef(null);
@@ -52,13 +53,13 @@ export default function SocialProfiles() {
     }, [reduced]);
 
     useEffect(() => {
-        particles.current?.select(active);
-    }, [active, reduced]);
+        particles.current?.select(preview);
+    }, [preview, reduced]);
 
     return (
         <div className="profiles" id="social">
-            <div className="profiles__stage" aria-hidden="true">
-                {!reduced && <canvas width="800" height="480" ref={canvas} />}
+            <div className="profiles__stage" aria-hidden="true" onPointerEnter={() => setPreview(active)}>
+                {!reduced && <canvas width="900" height="720" ref={canvas} />}
                 <Icon className="profiles__fallback" />
             </div>
             <div className="profiles__choices" ref={controls} role="group" aria-label={t('contact.profiles')}>
@@ -70,11 +71,11 @@ export default function SocialProfiles() {
                         aria-pressed={active === index}
                         onPointerEnter={event => {
                             if (event.pointerType === 'mouse') {
-                                hoverTimer.current = setTimeout(() => setActive(index), 85);
+                                hoverTimer.current = setTimeout(() => setPreview(index), 85);
                             }
                         }}
                         onPointerLeave={() => clearTimeout(hoverTimer.current)}
-                        onClick={() => setActive(index)}
+                        onClick={() => setPreview(index)}
                     >
                         <Symbol aria-hidden="true" />
                     </button>

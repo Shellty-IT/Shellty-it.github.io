@@ -47,7 +47,6 @@
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
     gap: 22px;
-    align-items: start;
 }
 
 /* ─── Karta formularza ─── */
@@ -272,7 +271,6 @@
     border-radius: 8px;
     font-style: italic;
     text-align: center;
-    white-space: nowrap;
 }
 
 .privacy-note__link {
@@ -412,6 +410,12 @@
 }
 
 /* ─── Responsive ─── */
+@media (max-width: 1360px) {
+    .contact-section {
+        padding-bottom: 106px;
+    }
+}
+
 @media (max-width: 960px) {
     .contact-grid {
         grid-template-columns: 1fr;
@@ -422,12 +426,6 @@
     .ct-icon {
         width: 180px;
         height: 180px;
-    }
-}
-
-@media (max-width: 720px) {
-    .privacy-note {
-        white-space: normal;
     }
 }
 
