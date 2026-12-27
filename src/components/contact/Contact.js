@@ -8,7 +8,8 @@ import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import { recordVisit } from "../../analytics/visit";
 import { submitErrorMessage } from "../leadQualifier/PhoneStep";
-import { FaEnvelope, FaPaperPlane } from "react-icons/fa";
+import { FaPaperPlane } from "react-icons/fa";
+import { FiMail } from "react-icons/fi";
 import SocialProfiles from "./SocialProfiles";
 
 import contactIcon from "../../assets/icons/contact/contact.webp";
@@ -266,27 +267,14 @@ export default function Contact() {
                         )}
                     </div>
 
-                    {/* Sidebar - kanały kontaktu */}
                     <aside className="contact-side">
-
-                        {/* Email - klikalny link */}
-                        <a
-                            href="mailto:kontakt@shellty.pl"
-                            className="ct-channel"
-                        >
-                            <span className="corner tl" />
-                            <span className="corner br" />
-                            <span className="ct-channel__icon">
-                                <FaEnvelope />
+                        <a href="mailto:kontakt@shellty.pl" className="ct-channel">
+                            <span className="ct-channel__label">{t("contact.or")}</span>
+                            <span className="ct-channel__value">
+                                <FiMail aria-hidden="true" /> kontakt@shellty.pl
                             </span>
-                            <div className="ct-channel__body">
-                                <h4>{t("contact.or")}</h4>
-                                <span className="ct-channel__value">kontakt@shellty.pl</span>
-                            </div>
                         </a>
-
                         <SocialProfiles />
-
                     </aside>
                 </div>
 

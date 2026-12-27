@@ -56,37 +56,57 @@ export default function SocialProfiles() {
         particles.current?.select(preview);
     }, [preview, reduced]);
 
+    function chooseWithArrow(event, index) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        clearTimeout(hoverTimer.current);
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        const next = (index + step + profiles.length) % profiles.length;
+        controls.current.children[next].focus();
+        setPreview(next);
+    }
+
     return (
         <div className="profiles" id="social">
             <div className="profiles__stage" aria-hidden="true" onPointerEnter={() => setPreview(active)}>
                 {!reduced && <canvas width="900" height="720" ref={canvas} />}
                 <Icon className="profiles__fallback" />
             </div>
-            <div className="profiles__choices" ref={controls} role="group" aria-label={t('contact.profiles')}>
-                {profiles.map(({ name: label, Icon: Symbol }, index) => (
+            <div
+                className="profiles__choices"
+                ref={controls}
+                role="group"
+                aria-label={t('contact.profiles')}
+                style={{ '--selected': active, '--count': profiles.length }}
+            >
+                {profiles.map(({ name: label, Icon: ProfileIcon }, index) => (
                     <button
                         type="button"
                         key={label}
-                        aria-label={label}
                         aria-pressed={active === index}
+                        onKeyDown={event => chooseWithArrow(event, index)}
                         onPointerEnter={event => {
                             if (event.pointerType === 'mouse') {
-                                hoverTimer.current = setTimeout(() => setPreview(index), 85);
+                                hoverTimer.current = setTimeout(() => setPreview(index), 110);
                             }
                         }}
                         onPointerLeave={() => clearTimeout(hoverTimer.current)}
                         onClick={() => setPreview(index)}
                     >
-                        <Symbol aria-hidden="true" />
+                        <ProfileIcon aria-hidden="true" />
+                        {label}
                     </button>
                 ))}
             </div>
-            <a className="profiles__link" href={href} target="_blank" rel="noopener noreferrer">
-                <span aria-live="polite" aria-atomic="true">
-                    <strong>{name}</strong>
-                    <span>{handle}</span>
-                </span>
-                <span className="profiles__open">{t('contact.openProfile')} <FiArrowUpRight aria-hidden="true" /></span>
+            <a
+                className="profiles__link"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t('contact.openProfile')} ${name} · ${handle}`}
+            >
+                <span aria-live="polite" aria-atomic="true">{handle}</span>
+                <FiArrowUpRight aria-hidden="true" />
             </a>
         </div>
     );

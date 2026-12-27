@@ -85,11 +85,12 @@ function drawDot(frame, x, y, size, color, alpha) {
 function seed() {
     const phase = Math.random() * TAU;
     const x = (Math.random() - .5) * WIDTH;
-    const spread = 8 + Math.random() ** 3 * 70;
-    const y = Math.sin(x / 40 + phase * .22) * 28 - x * .26 + Math.cos(phase) * spread;
+    const spread = 3 + Math.random() ** 3 * 62;
+    const wave = Math.sin(x / 42 + Math.floor(phase) * .32);
+    const y = wave * 30 - x * .24 + Math.cos(phase) * spread;
     return {
-        x, y, z: 0, opacity: .42 * (1 - Math.abs(x) / (WIDTH / 2)),
-        phase, delay: Math.random() * .23,
+        x, y, z: 0, opacity: .64 * (1 - Math.abs(x) / (WIDTH / 2)),
+        phase, delay: Math.random() * .23, drift: Math.random() ** 3,
         size: 1.35 + Math.random() ** 2 * 2.3,
         dx: 0, dy: 0, brightness: 0,
     };
@@ -139,20 +140,23 @@ export function createProfileParticles(canvas, icons) {
         previous = now;
         const elapsed = (now - started) / 1050;
         const ease = 1 - Math.exp(-dt / 110);
-        const turn = pointer ? pointer.x * .002 : REST_YAW;
-        const tilt = pointer ? pointer.y * .0016 : REST_PITCH;
-        yaw += (turn - yaw) * ease;
-        pitch += (tilt - pitch) * ease;
-        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
-        let moving = Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
         let dragX = 0, dragY = 0;
         if (pointer) {
             trailX += (pointer.x - trailX) * ease;
             trailY += (pointer.y - trailY) * ease;
-            dragX = 22 * Math.tanh((pointer.x - trailX) / 36);
-            dragY = 22 * Math.tanh((pointer.y - trailY) / 36);
+            const dx = pointer.x - trailX, dy = pointer.y - trailY;
+            const scale = 17 / Math.hypot(26, dx, dy);
+            dragX = dx * scale;
+            dragY = dy * scale;
         }
+        const motion = Math.hypot(dragX, dragY) / 17;
+        const turn = REST_YAW + dragX * .012;
+        const tilt = REST_PITCH + dragY * .009;
+        yaw += (turn - yaw) * ease;
+        pitch += (tilt - pitch) * ease;
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+        let moving = motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
 
         pixels.data.fill(0);
         for (const p of points) {
@@ -174,21 +178,25 @@ export function createProfileParticles(canvas, icons) {
             const x = (p.x * cosY + p.z * sinY) * zoom;
             const y = (p.y * cosX - depth * sinX) * zoom;
             let pullX = 0, pullY = 0;
-            if (pointer) {
+            if (motion > .003) {
                 const rx = trailX - x, ry = trailY - y;
                 const falloff = Math.max(0, 1 - (rx * rx + ry * ry) / (82 * 82));
                 const weight = falloff * falloff * (.85 + p.target.z * .02);
-                pullX = (dragX + rx * .36 - ry * .12) * weight;
-                pullY = (dragY + ry * .36 + rx * .12) * weight;
+                const spin = p.phase + now * .004;
+                const scatter = motion * p.drift * 17;
+                const follow = 1 - .7 * p.drift;
+                pullX = (dragX * follow + Math.cos(spin) * scatter - ry * .25 * motion) * weight;
+                pullY = (dragY * follow + Math.sin(spin) * scatter + rx * .25 * motion) * weight;
             }
-            p.dx += (pullX - p.dx) * ease;
-            p.dy += (pullY - p.dy) * ease;
+            const response = ease * (1.35 - p.drift * .62);
+            p.dx += (pullX - p.dx) * response;
+            p.dy += (pullY - p.dy) * response;
             const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
-            p.brightness = Math.max(Math.min(1, speed * 3), p.brightness * (1 - ease));
+            p.brightness = Math.max(Math.min(1, speed * 5), p.brightness * (1 - ease));
             if (t < 1 || p.brightness > .012) moving = true;
 
             const size = p.size * zoom * (1 + p.brightness * .28);
-            const color = Math.min(4, p.target.color + Math.round(2 * p.brightness));
+            const color = Math.min(4, p.target.color + Math.round(3 * p.brightness));
             const px = x + p.dx, py = y + p.dy;
             const edge = Math.min(WIDTH / 2 - Math.abs(px), HEIGHT / 2 - Math.abs(py));
             const alpha = Math.min(1, Math.max(.32, .68 + p.z * .018 + p.brightness * .2));
@@ -213,7 +221,7 @@ export function createProfileParticles(canvas, icons) {
         const x = ((event.clientX - box.left) / box.width - .5) * WIDTH;
         const y = ((event.clientY - box.top) / box.height - .5) * HEIGHT;
         if (!pointer) {
-            trailX = x;
+            trailX = event.pointerType === 'touch' ? x - 24 : x;
             trailY = y;
         }
         pointer = { x, y };

@@ -61,86 +61,118 @@
 }
 
 .profiles__choices {
-    display: flex;
-    gap: clamp(6px, 2vw, 14px);
-    justify-content: center;
-    padding: 8px 0 26px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    width: min(100%, 404px);
+    margin: 0 auto 24px;
+    border-bottom: 1px solid var(--hairline-2);
+}
+
+.profiles__choices::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: calc(100% / var(--count));
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--signal) 26% 74%, transparent);
+    filter: drop-shadow(0 0 6px var(--signal));
+    transform: translateX(calc(var(--selected) * 100%));
+    pointer-events: none;
 }
 
 .profiles__choices button {
     display: grid;
-    place-items: center;
-    width: clamp(46px, 14cqw, 56px);
-    aspect-ratio: 1;
-    color: #b7c8db;
-    font-size: 23px;
-    background: var(--surface);
-    border: 1px solid var(--hairline-2);
-    border-radius: 14px;
+    justify-items: center;
+    gap: 9px;
+    padding: 12px 0 15px;
+    font: 500 clamp(11px, 3.4cqw, 13px) 'Inter', sans-serif;
+    color: #a6bace;
+    background: transparent;
+    border: 0;
     cursor: pointer;
 }
 
-.profiles__choices button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
+.profiles__choices svg {
+    font-size: clamp(20px, 6cqw, 24px);
+}
+
+.profiles__choices button:is(:hover, :focus-visible) {
+    color: white;
 }
 
 .profiles__choices button[aria-pressed=true] {
     color: var(--signal);
-    border-color: var(--signal);
-    background-color: var(--halo);
-    box-shadow: 0 0 22px var(--halo);
+    background: radial-gradient(ellipse at 50% 108%, #00bfff24, transparent 72%);
+}
+
+.profiles__choices [aria-pressed=true] svg {
+    filter: drop-shadow(0 0 9px #0cc0ff99);
+    transform: translateY(-2px);
 }
 
 .profiles__link {
-    display: flex;
+    display: inline-flex;
+    align-self: center;
+    width: min(100%, 236px);
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px;
-    gap: 12px;
-    border-radius: 14px;
+    gap: 8px;
+    padding: 6px 6px 6px 12px;
+    border-radius: 100px;
+    border: 1px solid #23caff70;
+    background: linear-gradient(105deg, #00aaff14, #00cfff0a);
     color: var(--fg);
+    font: 500 clamp(13px, 4cqw, 15px) 'JetBrains Mono', monospace;
     text-decoration: none;
-    background: rgba(255, 255, 255, .035);
 }
 
-.profiles__link strong {
-    font: 600 18px 'Orbitron', sans-serif;
-    letter-spacing: .04em;
+.profiles__link span {
+    flex: 1;
+    text-align: center;
 }
 
-.profiles__link span span {
-    display: block;
-    margin-top: 6px;
-    font: 14px 'JetBrains Mono', monospace;
-    color: #adbed4;
+.profiles__link svg {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+    border-radius: 50%;
+    color: #05131e;
+    background: var(--signal);
 }
 
-.profiles__open {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--signal);
+.profiles__link:is(:hover, :focus-visible) {
+    border-color: var(--signal);
+    background-color: #00cfff1a;
+    box-shadow: 0 0 24px #00cfff24;
 }
 
-.profiles__open svg {
-    font-size: 22px;
+.profiles__link:is(:hover, :focus-visible) svg {
+    background: #adf7ff;
 }
 
-@container (max-width: 355px) {
-    .profiles__link { padding: 16px 12px; gap: 6px; }
-    .profiles__link strong { font-size: 16px; }
-    .profiles__link span span { font-size: 12px; }
-    .profiles__open { font-size: 13px; gap: 4px; }
-    .profiles__open svg { font-size: 18px; }
-}
+@media (prefers-reduced-motion: no-preference) {
+    .profiles__choices::after {
+        transition: transform .36s cubic-bezier(.22, 1, .36, 1);
+    }
 
-.profiles__link:hover {
-    background: var(--halo);
-}
+    .profiles__choices button {
+        transition: color .22s;
+    }
 
-.profiles__link:focus-visible {
-    outline-offset: -4px;
+    .profiles__choices svg {
+        transition: transform .22s, filter .22s;
+    }
+
+    .profiles__link {
+        transition: background-color .22s, border-color .22s, box-shadow .22s;
+    }
+
+    .profiles__link svg {
+        transition: transform .22s, background-color .22s;
+    }
+
+    .profiles__link:is(:hover, :focus-visible) svg {
+        transform: rotate(8deg) scale(1.08);
+    }
 }

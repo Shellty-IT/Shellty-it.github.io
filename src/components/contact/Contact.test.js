@@ -62,6 +62,12 @@ describe('Contact', () => {
         fireEvent.click(choose('Facebook'));
         expect(profile('Facebook')).toHaveAttribute('href', 'https://www.facebook.com/profile.php?id=61591840655522');
         expect(profile('Facebook')).toHaveAttribute('rel', 'noopener noreferrer');
+        fireEvent.keyDown(choose('Facebook'), { key: 'ArrowRight' });
+        expect(choose('LinkedIn')).toHaveFocus();
+        expect(profile('LinkedIn')).toHaveTextContent('Tomasz Skorupski');
+        fireEvent.keyDown(choose('LinkedIn'), { key: 'ArrowLeft' });
+        expect(choose('Facebook')).toHaveFocus();
+        expect(profile('Facebook')).toHaveTextContent('Shellty');
         expect(submitLead).not.toHaveBeenCalled();
     });
 
