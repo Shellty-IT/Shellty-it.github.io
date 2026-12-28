@@ -1,136 +1,745 @@
-const COUNT = 6200;
 const SIDE = 164;
-const WIDTH = 300;
-const HEIGHT = 240;
-const REST_YAW = -.16;
-const REST_PITCH = -.08;
+const MASK = 328;
+const FILL = .84;
+const DENSITY = .16;
+const GLOW = .11;
+const MIN_COUNT = 9000;
+const MAX_COUNT = 30000;
+const REST_YAW = -.06;
+const REST_PITCH = -.045;
+const MODEL_PITCH = -.14;
+const SPIN_PERIOD = 26000;
+const CAMERA = 920;
+const GRAB_RADIUS = 31;
+const MAX_SPEED = 1.64;
+const SCATTER = .16;
+const PULL_BACK = .000014;
+const FRICTION = .0045;
+const BOUNCE = .5;
+const GLASS_SEGMENTS = 96;
+const GLASS_MARGIN = 6;
+const GLASS_RATIO = 1.28;
+const OPEN_RADIUS = 118;
+const OPEN_HEIGHT = 100;
+const THROW = 1.65 / 110;
+const CAP_CELLS = 8;
+const HIT_BINS = 16;
 const TAU = Math.PI * 2;
-const palette = [
-    [0, 124, 229],
-    [0, 186, 255],
-    [25, 220, 255],
-    [104, 237, 255],
-    [210, 252, 255],
-];
+const FIRST = { duration: 2100, stagger: .5, swirl: 0 };
+const BURST = { duration: 1380, stagger: .38, swirl: .54, turns: 1 };
+const CHANGE = { duration: 1050, stagger: .23, swirl: 1 };
+const MORPH = { duration: 3000, stagger: .34, swirl: 1.15, turns: 2, dissolved: .26, swap: .42, settling: .58 };
+const REVEAL_RATIO = .55;
+const REVEAL_DELAY = 350;
+const PIXEL_RATIO = 2;
+const STRIDE = 11;
+const SURFACE_STRIDE = 6;
+const PULSE_PERIOD = SPIN_PERIOD / 4;
+const AURA_SPRITES = 90;
+const AURA_POWER = 2.2;
+const AURA_SIZE = 4.2;
+const OPEN_VIEW = [0, TAU];
 
-function sampleVolume(svg) {
+const VERTEX = `#version 300 es
+const float PI = 3.14159265;
+in vec3 a_position;
+in vec3 a_offset;
+in vec4 a_look;
+in float a_flow;
+in vec3 a_normal;
+in vec2 a_view;
+in float a_reach;
+uniform vec2 u_extent;
+uniform vec2 u_size;
+uniform vec4 u_rotation;
+uniform float u_scale;
+uniform float u_time;
+uniform float u_glow;
+uniform float u_solid;
+uniform float u_twofold;
+uniform float u_pulse;
+uniform vec2 u_aura;
+out float v_light;
+out float v_alpha;
+void main() {
+    float heat = a_look.w;
+    float logo = step(.07, a_reach) * step(a_reach, 1.) * u_solid;
+    float spill = step(1.01, a_reach) * exp(1.1 - 1.1 * a_reach) * u_solid;
+    float since = u_pulse - .3 - a_reach * .5;
+    float wave = exp(-since * since * 42.);
+    float ember = smoothstep(0., .22, since) * exp(-1.15 * since);
+    ember *= .82 + .18 * sin(u_pulse * 17.) * sin(u_pulse * 7.3);
+    float power = logo * (wave + .6 * ember) + spill * wave * .75;
+    float aura = logo * (.14 + .06 * sin(u_time) + ember + .35 * wave);
+    aura *= gl_VertexID % int(u_aura.y) == 0 ? ${AURA_POWER / AURA_SPRITES} : 0.;
+    heat *= gl_VertexID % 11 == 0 ? step(.035, heat) : 0.;
+    if (u_glow > 0. && heat + aura == 0.) {
+        gl_Position = vec4(2., 2., 0., 1.);
+        gl_PointSize = 1.;
+        return;
+    }
+    float layer = float(gl_InstanceID);
+    float phase = float(gl_VertexID) * (2.39996 + layer * 1.41421);
+    vec3 p = a_position;
+    float streamX = sin(p.y * .128 + u_time * 2.5 + p.z * .06);
+    float streamY = cos(p.x * .105 - u_time * 2.1 + streamX);
+    float eddy = phase + streamX + streamY + mix(4.1, -3.4, layer) * u_time;
+    float depthFlow = sin(phase + u_time * 3.2 + p.x * .085);
+    p.xy += vec2(cos(eddy), sin(eddy)) * (1.5 + .85 * depthFlow) * a_flow;
+    p.xy += vec2(streamX, streamY) * 1.65 * a_flow;
+    p.z += depthFlow * 4.8 * a_flow;
+    mat2 turn = mat2(u_rotation.x, -u_rotation.y, u_rotation.y, u_rotation.x);
+    mat2 tilt = mat2(u_rotation.z, u_rotation.w, -u_rotation.w, u_rotation.z);
+    vec3 normal = a_normal;
+    normal.xz = turn * normal.xz;
+    float faced = step(.5, dot(normal, normal));
+    float side = u_twofold > 0. && normal.z < 0. ? -1. : 1.;
+    normal.xz *= side;
+    normal.yz = tilt * normal.yz;
+    float thickness = side * p.z * u_rotation.x;
+    p.xz = turn * p.xz * side;
+    p.yz = tilt * p.yz;
+    p += a_offset;
+    p.xz *= min(1., u_size.x / max(length(p.xz), .001));
+    p.y = clamp(p.y, -u_size.y, u_size.y);
+    float zoom = ${CAMERA}. / (${CAMERA}. - p.z);
+    vec2 position = p.xy * zoom;
+    vec2 room = u_extent - abs(position);
+    float gleam = sin(p.y * .105 + p.x * .058 - u_time * 2.8 + streamY);
+    v_light = a_look.y + .19 * gleam + .005 * p.z + .12 * depthFlow;
+    float shine = pow(max(0., dot(normal, vec3(-.24, -.3, .923))), 22.);
+    v_light += faced * u_solid * (.3 * dot(normal, vec3(-.35, -.62, .7)) - .2 + .34 * shine);
+    float spark = pow(.5 + .5 * sin(u_time * 1.7 + phase * 5.), 40.);
+    v_light += logo * (.1 + .8 * spark) + power * .8;
+    float volume = clamp(a_look.z + thickness * .023, min(.19, a_look.z), 1.);
+    float heading = atan(u_rotation.y, u_rotation.x) + (side < 0. ? PI : 0.);
+    float away = abs(mod(heading - a_view.x + PI, 2. * PI) - PI);
+    float surface = a_look.z * 1.5 * mix(1., smoothstep(.02, .22, normal.z), faced);
+    surface *= smoothstep(-.12, .12, a_view.y - away);
+    surface *= mix(.3, 1., smoothstep(-46., 4., p.z));
+    v_alpha = mix(volume, min(1., surface), u_solid) * clamp(min(room.x, room.y) / 5., 0., 1.);
+    gl_Position = vec4(position.x / u_extent.x, -position.y / u_extent.y, 0., 1.);
+    gl_PointSize = max(2.7, a_look.x * zoom * u_scale) * (1. + .15 * power);
+    if (u_glow > 0.) {
+        gl_PointSize = max(15. + heat * 27., aura > 0. ? u_aura.x : 0.) * u_scale;
+        v_alpha = heat * heat * u_glow + aura * v_alpha;
+        v_light = step(aura, heat * heat * u_glow);
+    }
+}`;
+
+const FRAGMENT = `#version 300 es
+precision mediump float;
+uniform highp float u_glow;
+in float v_light;
+in float v_alpha;
+out vec4 color;
+void main() {
+    float distance = length(gl_PointCoord - .5) * 2.;
+    if (u_glow > 0.) {
+        float glow = v_alpha * exp(-4. * distance * distance) * (1. - smoothstep(.7, 1., distance));
+        color = vec4(mix(vec3(.04, .5, 1.), vec3(.53, .88, 1.), v_light) * glow, glow);
+        return;
+    }
+    float dot = max(1. - smoothstep(.4, .75, distance), max(0., 1. - distance) * .4);
+    vec3 tint = mix(vec3(0., .38, .82), vec3(.05, .78, 1.), smoothstep(0., .55, v_light));
+    tint = mix(tint, vec3(.42, .93, 1.), smoothstep(.55, 1., v_light));
+    tint = mix(tint, vec3(.87, .99, 1.), smoothstep(1., 1.7, v_light));
+    float alpha = dot * v_alpha;
+    color = vec4(tint * alpha, alpha);
+}`;
+
+const GLASS_VERTEX = `#version 300 es
+uniform vec2 u_extent;
+uniform vec2 u_size;
+uniform vec4 u_hits[${HIT_BINS}];
+out vec2 v_position;
+out vec2 v_surface;
+out vec4 v_hits;
+void main() {
+    float turn = float(gl_VertexID / 2) / ${GLASS_SEGMENTS}. - .5;
+    float angle = turn * ${TAU};
+    float height = float(gl_VertexID % 2) * 2. - 1.;
+    float depth = cos(angle) * u_size.x;
+    float zoom = ${CAMERA}. / (${CAMERA}. - depth);
+    v_position = vec2(sin(angle), height) * u_size * zoom;
+    v_surface = vec2(angle * u_size.x, height * u_size.y);
+    float bin = fract(turn) * ${HIT_BINS}.;
+    int low = int(bin);
+    v_hits = mix(u_hits[low], u_hits[(low + 1) % ${HIT_BINS}], fract(bin));
+    gl_Position = vec4(v_position.x / u_extent.x, -v_position.y / u_extent.y, 0., 1.);
+}`;
+
+const GLASS_MESH = `
+float mesh(vec2 surface) {
+    vec2 grid = vec2(1., 1.732);
+    vec2 uv = surface / 3.2;
+    vec2 a = mod(uv, grid) - grid * .5;
+    vec2 b = mod(uv + grid * .5, grid) - grid * .5;
+    vec2 cell = abs(dot(a, a) < dot(b, b) ? a : b);
+    return smoothstep(.38, .5, max(cell.x, dot(cell, vec2(.5, .866))));
+}`;
+
+const CAP_VERTEX = `#version 300 es
+uniform vec2 u_extent;
+uniform vec2 u_size;
+uniform float u_side;
+out vec2 v_position;
+out vec2 v_plane;
+void main() {
+    float angle = float(gl_VertexID - 1) / ${GLASS_SEGMENTS}. * ${TAU};
+    v_plane = gl_VertexID == 0 ? vec2(0.) : vec2(sin(angle), cos(angle));
+    float depth = v_plane.y * u_size.x;
+    float w = (${CAMERA}. - depth) / ${CAMERA}.;
+    vec2 position = vec2(v_plane.x * u_size.x, u_side * u_size.y);
+    v_position = position / w;
+    gl_Position = vec4(position.x / u_extent.x, -position.y / u_extent.y, 0., w);
+}`;
+
+const CAP_FRAGMENT = `#version 300 es
+precision highp float;
+${GLASS_MESH}
+uniform vec2 u_size;
+uniform vec2 u_cursor;
+uniform float u_reveal;
+uniform float u_hits[${CAP_CELLS * CAP_CELLS}];
+in vec2 v_position;
+in vec2 v_plane;
+out vec4 color;
+float cell(ivec2 at) {
+    at = clamp(at, 0, ${CAP_CELLS - 1});
+    return u_hits[at.y * ${CAP_CELLS} + at.x];
+}
+void main() {
+    vec2 at = (v_plane * .5 + .5) * ${CAP_CELLS}. - .5;
+    ivec2 low = ivec2(floor(at));
+    vec2 blend = smoothstep(0., 1., fract(at));
+    float hit = mix(
+        mix(cell(low), cell(low + ivec2(1, 0)), blend.x),
+        mix(cell(low + ivec2(0, 1)), cell(low + ivec2(1, 1)), blend.x), blend.y);
+    float rim = smoothstep(.8, 1., length(v_plane));
+    float near = 1. - smoothstep(0., 56., distance(v_position, u_cursor));
+    float light = hit + u_reveal * near;
+    float line = mesh(v_plane * u_size.x);
+    float alpha = light * (.03 + .09 * line + .16 * rim) + hit * (.42 + .22 * line + .36 * rim);
+    color = vec4(mix(vec3(.18, .68, 1.), vec3(.63, .98, 1.), hit) * alpha, alpha);
+}`;
+
+const GLASS_FRAGMENT = `#version 300 es
+precision highp float;
+${GLASS_MESH}
+uniform vec2 u_size;
+uniform vec2 u_cursor;
+uniform float u_reveal;
+in vec2 v_position;
+in vec2 v_surface;
+in vec4 v_hits;
+out vec4 color;
+void main() {
+    float depth = cos(v_surface.x / u_size.x);
+    float height = clamp((v_surface.y / u_size.y + 1.) * 1.5, 0., 3.);
+    int row = int(height);
+    float hit = mix(v_hits[row], v_hits[min(row + 1, 3)], fract(height));
+    float near = 1. - smoothstep(0., 56., distance(v_position, u_cursor));
+    float edge = 1. - smoothstep(0., .54, abs(depth - u_size.x / ${CAMERA}.));
+    float rim = smoothstep(.87, 1., abs(v_surface.y / u_size.y));
+    float reflection = smoothstep(.26, .95, abs(v_position.x) / u_size.x);
+    float lip = smoothstep(.97, 1., abs(v_surface.y / u_size.y)) * reflection;
+    float light = hit + u_reveal * (.18 * edge + near * smoothstep(-.4, .25, depth));
+    float sheen = .01 + .075 * edge + .025 * rim + .075 * lip;
+    if (light < .005) {
+        color = vec4(vec3(.18, .68, 1.) * sheen, sheen);
+        return;
+    }
+    float line = mesh(v_surface);
+    float alpha = sheen + light * (.028 + .22 * edge + .065 * line);
+    alpha += hit * (.18 + .4 * edge + .25 * rim);
+    color = vec4(mix(vec3(.18, .68, 1.), vec3(.63, .98, 1.), hit) * alpha, alpha);
+}`;
+
+function createProgram(gl, vertex, fragment) {
+    const program = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
+
+function sampleVolume(svg, count) {
     const mask = document.createElement('canvas');
-    mask.width = mask.height = SIDE;
+    mask.width = mask.height = MASK;
     const ctx = mask.getContext('2d', { willReadFrequently: true });
     if (!ctx) return [];
     const { width, height } = svg.viewBox.baseVal;
-    const scale = SIDE / Math.max(width, height);
-    ctx.translate((SIDE - width * scale) / 2, (SIDE - height * scale) / 2);
+    const scale = MASK / Math.max(width, height);
+    ctx.translate((MASK - width * scale) / 2, (MASK - height * scale) / 2);
     ctx.scale(scale, scale);
     for (const path of svg.querySelectorAll('path')) ctx.fill(new Path2D(path.getAttribute('d')));
 
-    const data = ctx.getImageData(0, 0, SIDE, SIDE).data;
+    const data = ctx.getImageData(0, 0, MASK, MASK).data;
     const pixels = [];
     const edges = [];
     const inside = i => data[i * 4 + 3] > 128;
-    for (let i = 0; i < SIDE * SIDE; i++) {
+    for (let i = 0; i < MASK * MASK; i++) {
         if (!inside(i)) continue;
         pixels.push(i);
-        if (i % SIDE === 0 || i % SIDE === SIDE - 1 ||
-            !inside(i - 1) || !inside(i + 1) || !inside(i - SIDE) || !inside(i + SIDE)) {
+        if (i % MASK === 0 || i % MASK === MASK - 1 ||
+            !inside(i - 1) || !inside(i + 1) || !inside(i - MASK) || !inside(i + MASK)) {
             edges.push(i);
         }
     }
     if (!pixels.length) return [];
-    return Array.from({ length: COUNT }, (_, i) => {
-        const contour = i % 9 === 0;
+    return Array.from({ length: count }, (_, i) => {
+        const contour = i % 7 === 0;
         const pixel = contour
             ? edges[Math.floor(Math.random() * edges.length)]
-            : pixels[Math.floor((i + Math.random()) * pixels.length / COUNT)];
-        const x = pixel % SIDE - SIDE / 2 + Math.random();
-        const y = Math.floor(pixel / SIDE) - SIDE / 2 + Math.random();
-        const z = contour ? Math.random() * 24 - 12 : 12 - Math.random() ** 2 * 24;
-        const light = (z - y * .44 - x * .2 + Math.random() * 19) / 16;
-        return { x, y, z, color: Math.max(0, Math.min(4, Math.floor(1.7 + light))) };
+            : pixels[Math.floor((i + Math.random()) * pixels.length / count)];
+        const x = (pixel % MASK + Math.random()) * SIDE / MASK - SIDE / 2;
+        const y = (Math.floor(pixel / MASK) + Math.random()) * SIDE / MASK - SIDE / 2;
+        const z = contour ? Math.random() * 28 - 14 : 14 - Math.random() ** 2 * 28;
+        const light = (z * .65 - y * .44 - x * .2 + Math.random() * 19) / 16;
+        return {
+            x, y, z, normal: [Math.random() * .8 - .4, 0, 1],
+            light: Math.max(0, Math.min(1, (1.4 + light) / 4)), size: 1, flow: 1,
+        };
     });
 }
 
-function drawDot(frame, x, y, size, color, alpha) {
-    const { data, width, height } = frame;
-    const scale = width / WIDTH;
-    const cx = x * scale + width / 2;
-    const cy = y * scale + height / 2;
-    const radius = size * scale / 2;
-    const left = Math.max(0, Math.ceil(cx - radius));
-    const right = Math.min(width - 1, cx + radius);
-    const top = Math.max(0, Math.ceil(cy - radius));
-    const bottom = Math.min(height - 1, cy + radius);
-    const [red, green, blue] = palette[color];
+const smooth = value => {
+    const t = Math.min(1, Math.max(0, value));
+    return t * t * (3 - 2 * t);
+};
 
-    for (let row = top; row <= bottom; row++) {
-        const dy = (row - cy) / radius;
-        for (let col = left; col <= right; col++) {
-            const dx = (col - cx) / radius;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            if (distance >= 1) continue;
-            const glow = distance < .4
-                ? Math.min(1, (.44 - distance) * 6.25)
-                : (1 - distance) * .42;
-            const offset = (row * width + col) * 4;
-            const opacity = 255 * alpha * glow;
-            if (opacity <= data[offset + 3]) continue;
-            data[offset] = red;
-            data[offset + 1] = green;
-            data[offset + 2] = blue;
-            data[offset + 3] = opacity;
-        }
-    }
-}
-
-function seed() {
+function seed({ x: across }, halfWidth, wall) {
     const phase = Math.random() * TAU;
-    const x = (Math.random() - .5) * WIDTH;
+    const x = (across / SIDE + (Math.random() - .5) * .12) * halfWidth * 1.8;
     const spread = 3 + Math.random() ** 3 * 62;
     const wave = Math.sin(x / 42 + Math.floor(phase) * .32);
     const y = wave * 30 - x * .24 + Math.cos(phase) * spread;
     return {
-        x, y, z: 0, opacity: .64 * (1 - Math.abs(x) / (WIDTH / 2)),
-        phase, delay: Math.random() * .23, drift: Math.random() ** 3,
-        size: 1.35 + Math.random() ** 2 * 2.3,
-        dx: 0, dy: 0, brightness: 0,
+        x, y, z: 0, opacity: .64 * Math.max(0, 1 - Math.abs(x) / halfWidth),
+        phase, wall, delay: 0, drift: Math.random() ** 3,
+        stretch: .45 + Math.random() * .75,
+        size: 1.15 + Math.random() ** 2 * 1.15,
+        dx: 0, dy: 0, dz: 0, vx: 0, vy: 0, vz: 0, brightness: 0, heat: 0,
     };
 }
 
-export function createProfileParticles(canvas, icons) {
-    if (!window.Path2D || !window.CanvasRenderingContext2D) return null;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
+export function createProfileParticles(canvas, icons, {
+    glass = true, fill = FILL, density = DENSITY, glow = GLOW, sample = sampleVolume,
+    twofold = [],
+} = {}) {
+    if (!window.Path2D || !window.WebGL2RenderingContext) return null;
+    const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
+    const program = gl && createProgram(gl, VERTEX, FRAGMENT);
+    const glassProgram = gl && createProgram(gl, GLASS_VERTEX, GLASS_FRAGMENT);
+    const capProgram = gl && createProgram(gl, CAP_VERTEX, CAP_FRAGMENT);
+    if (!program || !glassProgram || !capProgram) return null;
 
-    const shapes = Array.from(icons, sampleVolume);
+    const stage = canvas.parentElement;
+    const extent = { x: 0, y: 0, scale: 1 };
+    const solid = !glass;
+    const restPitch = solid ? MODEL_PITCH : REST_PITCH;
+    let radius, halfHeight;
+    const locate = (owner, names) => Object.fromEntries(
+        names.map(name => [name, gl.getUniformLocation(owner, `u_${name}`)]),
+    );
+    const uniforms = locate(program, ['extent', 'scale', 'time', 'size', 'rotation', 'glow', 'solid', 'twofold', 'pulse', 'aura']);
+    const glassUniforms = locate(glassProgram, ['extent', 'size', 'cursor', 'reveal', 'hits']);
+    const capUniforms = locate(capProgram, ['extent', 'size', 'side', 'cursor', 'reveal', 'hits']);
+    const cloud = gl.createVertexArray();
+    const buffer = gl.createBuffer();
+    const surfaceBuffer = gl.createBuffer();
+
+    function resize() {
+        const { clientWidth: width, clientHeight: height } = canvas;
+        const scale = Math.min(stage.clientWidth, stage.clientHeight) * fill / SIDE;
+        if (!scale) return;
+        canvas.width = Math.round(width * PIXEL_RATIO);
+        canvas.height = Math.round(height * PIXEL_RATIO);
+        extent.x = width / scale / 2;
+        extent.y = height / scale / 2;
+        extent.scale = scale;
+        const inner = size => (size / 2 - GLASS_MARGIN) / scale;
+        const widthLimit = inner(stage.clientWidth);
+        radius = Math.min(widthLimit / Math.hypot(1, widthLimit / CAMERA), SIDE * GLASS_RATIO / 2);
+        halfHeight = Math.min(inner(stage.clientHeight) * (1 - radius / CAMERA), SIDE * .64);
+        if (solid) {
+            radius = Math.min(OPEN_RADIUS, extent.x - GLASS_MARGIN);
+            halfHeight = Math.min(OPEN_HEIGHT, extent.y - GLASS_MARGIN);
+        }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(program);
+        gl.uniform2f(uniforms.extent, extent.x, extent.y);
+        gl.uniform1f(uniforms.scale, scale * PIXEL_RATIO);
+        gl.uniform2f(uniforms.size, radius, halfHeight);
+        for (const [owner, { extent: area, size }] of [[glassProgram, glassUniforms], [capProgram, capUniforms]]) {
+            gl.useProgram(owner);
+            gl.uniform2f(area, extent.x, extent.y);
+            gl.uniform2f(size, radius, halfHeight);
+        }
+    }
+
+    resize();
+    if (!radius) return null;
+    const area = (SIDE * extent.scale) ** 2;
+    const wanted = Math.round(Math.max(MIN_COUNT, Math.min(MAX_COUNT, area * density)));
+    const shapes = Array.from(icons, icon => sample(icon, wanted));
     if (!shapes.length || shapes.some(shape => !shape.length)) return null;
-    const pixels = ctx.createImageData(canvas.width, canvas.height);
-    const points = Array.from({ length: COUNT }, seed);
+    const count = shapes[0].length;
+    const points = shapes[0].map(target => seed(target, radius, solid ? .78 + Math.random() * .22 : 1));
+    const vertices = new Float32Array(count * STRIDE);
+
+    gl.bindVertexArray(cloud);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices.byteLength, gl.DYNAMIC_DRAW);
+    [['a_position', 3, 0], ['a_offset', 3, 3], ['a_look', 4, 6], ['a_flow', 1, 10]].forEach(([name, size, offset]) => {
+        const location = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, STRIDE * 4, offset * 4);
+    });
+    let hasLogo = false;
+    const surfaces = new Float32Array(count * SURFACE_STRIDE);
+    setSurfaces(shapes[0]);
+    [['a_normal', 3, 0], ['a_view', 2, 3], ['a_reach', 1, 5]].forEach(([name, size, offset]) => {
+        const location = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, SURFACE_STRIDE * 4, offset * 4);
+    });
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+
+    let hasGlow = false;
+    let pulseStart = 0;
     let frame = 0;
     let visible = false;
+    let moving = true;
+    let selected = 0;
+    let motionStyle = null;
     let started = 0;
     let previous = 0;
+    const created = performance.now();
+    let spinStart = Infinity;
     let pointer = null;
     let trailX = 0, trailY = 0;
-    let forming = false;
+    let reveal = 0;
+    const hits = new Float32Array(HIT_BINS * 4);
+    const caps = [-1, 1].map(side => ({ side, hits: new Float32Array(CAP_CELLS * CAP_CELLS) }));
+    let rotation = 0;
+    let initialRotation = 0;
     let yaw = REST_YAW;
-    let pitch = REST_PITCH;
+    let pitch = restPitch;
+    let spread = solid ? 1 : 0;
+    let spreadStart = 0;
+    let mirrored = isTwofold(0);
+    let swapped = true;
     let releaseTimer;
+    let revealTimer;
+
+    function isTwofold(index) {
+        return twofold[index] !== false;
+    }
+
+    function setSurfaces(targets) {
+        const logo = targets.filter(target => target.logo);
+        const span = axis => {
+            const values = logo.map(target => target[axis]);
+            const low = values.reduce((a, b) => Math.min(a, b), Infinity);
+            const high = values.reduce((a, b) => Math.max(a, b), -Infinity);
+            return { middle: (low + high) / 2, half: (high - low) / 2 };
+        };
+        hasLogo = logo.length > 0;
+        const across = span('x'), down = span('y');
+        for (let i = 0; i < count; i++) {
+            const { x, y, normal, view = OPEN_VIEW, logo: ring } = targets[i];
+            const at = i * SURFACE_STRIDE;
+            surfaces.set(normal, at);
+            surfaces.set(view, at + 3);
+            surfaces[at + 5] = !hasLogo ? 0
+                : ring || Math.max(1.02, Math.hypot(x - across.middle, y - down.middle) / down.half);
+        }
+        gl.useProgram(program);
+        if (hasLogo) gl.uniform2f(uniforms.aura, across.half * AURA_SIZE, Math.ceil(logo.length / AURA_SPRITES));
+        gl.bindBuffer(gl.ARRAY_BUFFER, surfaceBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, surfaces, gl.DYNAMIC_DRAW);
+    }
+
+    function isTurned(normalX, normalZ, cosY, sinY) {
+        return normalZ * cosY < normalX * sinY;
+    }
+
+    function turnAround(target) {
+        const { x, z, normal: [nx, ny, nz], view: [center, reach] = OPEN_VIEW } = target;
+        return { ...target, x: -x, z: -z, normal: [-nx, ny, -nz], view: [center + Math.PI, reach] };
+    }
+
+    function unfold(now) {
+        if (!mirrored) return;
+        const heading = rotation + idleHeading(now);
+        const cosY = Math.cos(heading), sinY = Math.sin(heading);
+        const targets = points.map((p, i) => {
+            const at = i * SURFACE_STRIDE;
+            const target = p.target ?? shapes[selected][i];
+            if (!isTurned(surfaces[at], surfaces[at + 2], cosY, sinY)) return target;
+            p.x = -p.x;
+            p.z = -p.z;
+            return turnAround(target);
+        });
+        setSurfaces(targets);
+        mirrored = false;
+    }
+
+    function morph(index) {
+        const now = performance.now();
+        unfold(now);
+        selected = index;
+        rotation += spinAngle(now);
+        spinStart = now + MORPH.duration;
+        form(MORPH);
+        if (isTwofold(index)) {
+            const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            for (const p of points) {
+                const [normalX, , normalZ] = p.target.normal;
+                if (isTurned(normalX, normalZ, cosY, sinY)) p.target = turnAround(p.target);
+            }
+        }
+        spreadStart = spread;
+        swapped = false;
+    }
 
     function schedule() {
         if (visible && !frame) frame = requestAnimationFrame(draw);
     }
 
-    function select(index) {
-        if (index === null) return;
-        forming = !points[0].target;
+    function form(style) {
+        motionStyle = style;
+        initialRotation = rotation % TAU;
+        if (initialRotation > Math.PI) initialRotation -= TAU;
         points.forEach((p, i) => {
             p.fromX = p.x;
             p.fromY = p.y;
             p.fromZ = p.z;
-            p.target = shapes[index][i];
+            p.target = shapes[selected][i];
+            const order = style === FIRST ? (p.target.x / SIDE + .5) * .85 + Math.random() * .15 : Math.random();
+            const start = style === BURST ? .2 : 0;
+            p.delay = start + order * (style.stagger - start);
+            if (style === BURST) {
+                const angle = p.phase + p.x * .015 + p.y * .01;
+                const speed = .025 + p.stretch * .074;
+                p.vx = Math.cos(angle) * speed - p.y * .0011;
+                p.vy = Math.sin(angle) * speed + p.x * .0011;
+                p.vz = (Math.random() - .5) * .5;
+            }
         });
         started = performance.now();
+        if (spinStart === Infinity) spinStart = started + FIRST.duration;
+        moving = true;
         schedule();
+    }
+
+    function select(index, burst = false) {
+        if (solid) {
+            clearTimeout(revealTimer);
+            morph(index);
+            return;
+        }
+        if (index === selected && !burst) return;
+        selected = index;
+        if (burst) {
+            clearTimeout(revealTimer);
+            form(BURST);
+        } else if (motionStyle) {
+            form(CHANGE);
+        }
+    }
+
+    function write(i, p, size, light, alpha, flow) {
+        const at = i * STRIDE;
+        vertices[at] = p.x;
+        vertices[at + 1] = p.y;
+        vertices[at + 2] = p.z;
+        vertices[at + 3] = p.dx;
+        vertices[at + 4] = p.dy;
+        vertices[at + 5] = p.dz;
+        vertices[at + 6] = size;
+        vertices[at + 7] = light;
+        vertices[at + 8] = alpha;
+        vertices[at + 9] = p.heat;
+        vertices[at + 10] = flow;
+    }
+
+    function hit(nx, nz, height, strength) {
+        if (strength < .04) return;
+        const angle = Math.atan2(nx, nz) / TAU;
+        const bin = Math.round((angle + 1) * HIT_BINS) % HIT_BINS;
+        const row = Math.round(Math.max(0, Math.min(3, (height + 1) * 1.5)));
+        const at = bin * 4 + row;
+        hits[at] = Math.min(1, hits[at] + strength * .045);
+    }
+
+    function hitCap(cap, x, z, strength) {
+        if (strength < .04) return;
+        const cell = value => Math.max(0, Math.min(CAP_CELLS - 1, Math.floor((value / radius + 1) / 2 * CAP_CELLS)));
+        const column = cell(x), row = cell(z);
+        for (let v = Math.max(0, row - 2); v <= Math.min(CAP_CELLS - 1, row + 2); v++) {
+            for (let u = Math.max(0, column - 2); u <= Math.min(CAP_CELLS - 1, column + 2); u++) {
+                const at = v * CAP_CELLS + u;
+                const share = Math.exp(-.7 * ((u - column) ** 2 + (v - row) ** 2));
+                cap.hits[at] += Math.max(0, share - cap.hits[at]) * Math.min(1, strength * .3);
+            }
+        }
+    }
+
+    function spinAngle(now) {
+        const spin = Math.max(0, now - spinStart) / SPIN_PERIOD * TAU;
+        return spin - .3 * Math.sin(spin * 2);
+    }
+
+    function idleHeading(now) {
+        return yaw + spinAngle(now);
+    }
+
+    function orient(now) {
+        const time = (now - created) / 1000;
+        const heading = rotation + idleHeading(now);
+        const tilt = pitch + .115 * Math.sin(time * 1.14);
+        const cosY = Math.cos(heading), sinY = Math.sin(heading);
+        const cosX = Math.cos(tilt), sinX = Math.sin(tilt);
+        gl.uniform4f(uniforms.rotation, cosY, sinY, cosX, sinX);
+        return { cosY, sinY, cosX, sinX };
+    }
+
+    function update(now, dt) {
+        const elapsed = motionStyle ? Math.max(0, Math.min(1, (now - started) / motionStyle.duration)) : 0;
+        const ease = 1 - Math.exp(-dt / 110);
+        const settling = motionStyle === BURST ? Math.max(0, Math.min(1, (elapsed - .22) / .32, (1 - elapsed) / .14)) : 0;
+        const pull = PULL_BACK + settling * .00009;
+        const friction = Math.exp(-dt * (FRICTION + settling * .012));
+        const grip = 1 - Math.exp(-dt / 32);
+        let dragX = 0, dragY = 0;
+        let pushX = 0, pushY = 0;
+        if (pointer) {
+            trailX += (pointer.x - trailX) * ease;
+            trailY += (pointer.y - trailY) * ease;
+            const dx = pointer.x - trailX, dy = pointer.y - trailY;
+            const reach = Math.hypot(26, dx, dy);
+            dragX = dx / reach;
+            dragY = dy / reach;
+            const limit = Math.min(THROW, MAX_SPEED / Math.max(1, Math.hypot(dx, dy)));
+            pushX = dx * limit;
+            pushY = dy * limit;
+        }
+        const motion = Math.hypot(dragX, dragY);
+        const turn = REST_YAW + dragX * .2;
+        const tilt = restPitch + dragY * .15;
+        yaw += (turn - yaw) * ease;
+        pitch += (tilt - pitch) * ease;
+        const turnProgress = elapsed * elapsed * (3 - 2 * elapsed);
+        const endRotation = (motionStyle?.turns ?? 0) * TAU;
+        rotation = initialRotation + (endRotation - initialRotation) * turnProgress;
+        if (motionStyle === MORPH) {
+            const formed = smooth((elapsed - MORPH.settling) / (1 - MORPH.settling));
+            const dissolved = smooth(elapsed / MORPH.dissolved);
+            spread = Math.max(spreadStart * (1 - formed), dissolved * (1 - formed));
+            if (!swapped && elapsed >= MORPH.swap) {
+                setSurfaces(points.map(p => p.target));
+                swapped = true;
+            }
+            if (elapsed === 1) mirrored = isTwofold(selected);
+        } else if (motionStyle) {
+            spread = 1 - smooth(elapsed * 2 - 1);
+        }
+        const { cosY, sinY, cosX, sinX } = orient(now);
+        const cooling = Math.exp(-dt / 205);
+        hasGlow = false;
+        moving = motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+
+        for (let i = 0; i < count; i++) {
+            const p = points[i];
+            if (!p.target) {
+                write(i, p, p.size, .5, p.opacity, 1);
+                continue;
+            }
+            const t = Math.min(1, Math.max(0, (elapsed - p.delay) / (1 - motionStyle.stagger)));
+            const travel = smooth(t);
+            const swirl = t === 1 ? 0 : Math.sin(t * Math.PI) * motionStyle.swirl;
+            const angle = p.phase + travel * 2.5;
+            const oldX = p.x + p.dx, oldY = p.y + p.dy;
+            p.x = p.fromX + (p.target.x - p.fromX) * travel + swirl * Math.cos(angle) * 32;
+            p.y = p.fromY + (p.target.y - p.fromY) * travel + swirl * Math.sin(angle) * 26;
+            p.z = p.fromZ + (p.target.z - p.fromZ) * travel + swirl * Math.sin(angle) * 34;
+            const at = i * SURFACE_STRIDE;
+            const side = mirrored && isTurned(surfaces[at], surfaces[at + 2], cosY, sinY) ? -1 : 1;
+
+            const depth = side * (p.z * cosY - p.x * sinY);
+            const x = side * (p.x * cosY + p.z * sinY);
+            const y = p.y * cosX - depth * sinX;
+            const z = depth * cosX + p.y * sinX;
+            p.vx = (p.vx - p.dx * pull * dt) * friction;
+            p.vy = (p.vy - p.dy * pull * dt) * friction;
+            p.vz = (p.vz - p.dz * pull * dt) * friction;
+            if (motion > .003) {
+                const plane = 1 - (z + p.dz) / CAMERA;
+                const rx = trailX * plane - x - p.dx, ry = trailY * plane - y - p.dy;
+                const near = 1 - (rx * rx + ry * ry) / GRAB_RADIUS ** 2;
+                if (near > 0) {
+                    const hold = near * motion * grip * (1 - .94 * p.drift);
+                    p.heat = Math.max(p.heat, near * motion * .85);
+                    const spin = p.phase + now * .004;
+                    const scatter = p.drift * SCATTER * motion;
+                    p.vx += (pushX * p.stretch + Math.cos(spin) * scatter - p.vx) * hold;
+                    p.vz += (scatter * Math.sin(spin * 2) - p.vz) * hold;
+                    p.vy += (pushY * p.stretch + Math.sin(spin) * scatter - p.vy) * hold;
+                }
+            }
+            p.dx += p.vx * dt;
+            p.dy += p.vy * dt;
+            p.dz += p.vz * dt;
+
+            const px = x + p.dx, pz = z + p.dz;
+            const distanceSq = px * px + pz * pz;
+            let impact = 0;
+            const wall = radius * p.wall, limit = halfHeight * p.wall;
+            if (distanceSq > wall * wall) {
+                const distance = Math.sqrt(distanceSq);
+                const nx = px / distance, nz = pz / distance;
+                impact = Math.max(0, p.vx * nx + p.vz * nz);
+                p.dx = nx * wall - x;
+                p.dz = nz * wall - z;
+                const rebound = (1 + BOUNCE * p.stretch) * impact;
+                p.vx -= rebound * nx;
+                p.vz -= rebound * nz;
+                hit(nx, nz, (y + p.dy) / halfHeight, impact);
+            }
+            if (Math.abs(y + p.dy) > limit) {
+                const end = Math.sign(y + p.dy);
+                const vertical = Math.max(0, p.vy * end);
+                impact = Math.max(impact, vertical);
+                p.dy = end * limit - y;
+                p.vy -= end * vertical * (1 + BOUNCE * p.stretch);
+                hitCap(caps[end < 0 ? 0 : 1], x + p.dx, z + p.dz, vertical);
+            }
+            const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
+            p.brightness = Math.max(Math.min(1, speed * 2.4 + impact * 3), p.brightness * (1 - ease));
+            const velocity = Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vz);
+            const energy = Math.max(0, velocity - .14) * 2.35 + impact * 3;
+            p.heat = Math.min(1, Math.max(p.heat * cooling, energy));
+            if (p.heat > .035) hasGlow = true;
+            const displaced = Math.abs(p.dx) + Math.abs(p.dy) + Math.abs(p.dz) > .05;
+            if (t < 1 || p.brightness > .012 || hasGlow || displaced) moving = true;
+
+            const size = p.size * (1 + (p.target.size - 1) * travel) * (1 + p.brightness * .28);
+            const shape = Math.min(1, Math.max(.19, .62 + p.brightness * .28));
+            const alpha = motionStyle === FIRST ? p.opacity + (shape - p.opacity) * travel : shape;
+            const flow = 1 + (p.target.flow - 1) * travel * (1 - p.brightness);
+            write(i, p, size, p.target.light + p.brightness * .75 + p.heat * 1.05, alpha, flow);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
     }
 
     function draw(now) {
@@ -138,127 +747,126 @@ export function createProfileParticles(canvas, icons) {
         if (!visible) return;
         const dt = Math.max(1, Math.min(42, now - previous));
         previous = now;
-        const elapsed = (now - started) / 1050;
-        const ease = 1 - Math.exp(-dt / 110);
-        let dragX = 0, dragY = 0;
-        if (pointer) {
-            trailX += (pointer.x - trailX) * ease;
-            trailY += (pointer.y - trailY) * ease;
-            const dx = pointer.x - trailX, dy = pointer.y - trailY;
-            const scale = 17 / Math.hypot(26, dx, dy);
-            dragX = dx * scale;
-            dragY = dy * scale;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.bindVertexArray(cloud);
+        if (moving) update(now, dt);
+        else orient(now);
+        gl.uniform1f(uniforms.solid, solid ? 1 - spread : 0);
+        gl.uniform1f(uniforms.twofold, mirrored ? 1 : 0);
+        gl.uniform1f(uniforms.time, now / 1000 % (TAU * 10));
+        if (spread > 0) pulseStart = now;
+        const lit = now - pulseStart;
+        const pulse = lit < PULSE_PERIOD / 2 ? lit : (lit - PULSE_PERIOD / 2) % PULSE_PERIOD;
+        gl.uniform1f(uniforms.pulse, pulse / 1000);
+        gl.drawArraysInstanced(gl.POINTS, 0, count, 2);
+        if (hasGlow || hasLogo) {
+            gl.blendEquation(gl.FUNC_ADD);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            gl.uniform1f(uniforms.glow, glow);
+            gl.drawArrays(gl.POINTS, 0, count);
+            gl.uniform1f(uniforms.glow, 0);
+            gl.blendEquation(gl.MAX);
         }
-        const motion = Math.hypot(dragX, dragY) / 17;
-        const turn = REST_YAW + dragX * .012;
-        const tilt = REST_PITCH + dragY * .009;
-        yaw += (turn - yaw) * ease;
-        pitch += (tilt - pitch) * ease;
-        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
-        let moving = motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+        if (glass) drawGlass(dt);
+        schedule();
+    }
 
-        pixels.data.fill(0);
-        for (const p of points) {
-            if (!p.target) {
-                drawDot(pixels, p.x, p.y, p.size, 2, p.opacity);
-                continue;
-            }
-            const t = Math.min(1, Math.max(0, (elapsed - p.delay) / .77));
-            const travel = t * t * (3 - 2 * t);
-            const swirl = t === 1 ? 0 : Math.sin(t * Math.PI);
-            const angle = p.phase + travel * 2.5;
-            const oldX = p.x + p.dx, oldY = p.y + p.dy;
-            p.x = p.fromX + (p.target.x - p.fromX) * travel + swirl * Math.cos(angle) * 32;
-            p.y = p.fromY + (p.target.y - p.fromY) * travel + swirl * Math.sin(angle) * 26;
-            p.z = p.fromZ + (p.target.z - p.fromZ) * travel + swirl * Math.sin(angle) * 34;
-
-            const depth = p.z * cosY - p.x * sinY;
-            const zoom = 460 / (460 - depth * cosX - p.y * sinX);
-            const x = (p.x * cosY + p.z * sinY) * zoom;
-            const y = (p.y * cosX - depth * sinX) * zoom;
-            let pullX = 0, pullY = 0;
-            if (motion > .003) {
-                const rx = trailX - x, ry = trailY - y;
-                const falloff = Math.max(0, 1 - (rx * rx + ry * ry) / (82 * 82));
-                const weight = falloff * falloff * (.85 + p.target.z * .02);
-                const spin = p.phase + now * .004;
-                const scatter = motion * p.drift * 17;
-                const follow = 1 - .7 * p.drift;
-                pullX = (dragX * follow + Math.cos(spin) * scatter - ry * .25 * motion) * weight;
-                pullY = (dragY * follow + Math.sin(spin) * scatter + rx * .25 * motion) * weight;
-            }
-            const response = ease * (1.35 - p.drift * .62);
-            p.dx += (pullX - p.dx) * response;
-            p.dy += (pullY - p.dy) * response;
-            const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
-            p.brightness = Math.max(Math.min(1, speed * 5), p.brightness * (1 - ease));
-            if (t < 1 || p.brightness > .012) moving = true;
-
-            const size = p.size * zoom * (1 + p.brightness * .28);
-            const color = Math.min(4, p.target.color + Math.round(3 * p.brightness));
-            const px = x + p.dx, py = y + p.dy;
-            const edge = Math.min(WIDTH / 2 - Math.abs(px), HEIGHT / 2 - Math.abs(py));
-            const alpha = Math.min(1, Math.max(.32, .68 + p.z * .018 + p.brightness * .2));
-            const opacity = forming ? p.opacity + (alpha - p.opacity) * travel : alpha;
-            drawDot(pixels, px, py, size, color, opacity * Math.min(1, Math.max(0, edge / 18)));
+    function drawGlass(dt) {
+        reveal += ((pointer ? 1 : 0) - reveal) * (1 - Math.exp(-dt / 180));
+        const fade = Math.exp(-dt / 320);
+        for (const surface of [hits, ...caps.map(cap => cap.hits)]) {
+            for (let i = 0; i < surface.length; i++) surface[i] *= fade;
         }
-        ctx.putImageData(pixels, 0, 0);
-        if (!canvas.dataset.ready) canvas.dataset.ready = 'true';
-        if (moving) schedule();
+        if (!motionStyle) return;
+        gl.useProgram(glassProgram);
+        gl.bindVertexArray(null);
+        gl.uniform2f(glassUniforms.cursor, trailX, trailY);
+        gl.uniform1f(glassUniforms.reveal, reveal);
+        gl.uniform4fv(glassUniforms.hits, hits);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, (GLASS_SEGMENTS + 1) * 2);
+        gl.useProgram(capProgram);
+        gl.uniform2f(capUniforms.cursor, trailX, trailY);
+        gl.uniform1f(capUniforms.reveal, reveal);
+        for (const cap of caps) {
+            gl.uniform1f(capUniforms.side, cap.side);
+            gl.uniform1fv(capUniforms.hits, cap.hits);
+            gl.drawArrays(gl.TRIANGLE_FAN, 0, GLASS_SEGMENTS + 2);
+        }
     }
 
     const observer = new IntersectionObserver(entries => {
-        visible = entries[entries.length - 1].isIntersecting;
-        if (!canvas.dataset.ready) started = performance.now();
+        const entry = entries[entries.length - 1];
+        visible = entry.isIntersecting;
+        clearTimeout(revealTimer);
+        if (!motionStyle && entry.intersectionRatio >= REVEAL_RATIO) {
+            revealTimer = setTimeout(() => form(FIRST), REVEAL_DELAY);
+        }
         schedule();
-    });
-    observer.observe(canvas);
+    }, { threshold: [0, REVEAL_RATIO] });
+    observer.observe(stage);
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(stage);
+
+    function wake(next) {
+        pointer = next;
+        moving = true;
+        schedule();
+    }
 
     function move(event) {
         clearTimeout(releaseTimer);
-        const box = canvas.getBoundingClientRect();
-        const x = ((event.clientX - box.left) / box.width - .5) * WIDTH;
-        const y = ((event.clientY - box.top) / box.height - .5) * HEIGHT;
+        const area = canvas.getBoundingClientRect();
+        const x = (event.clientX - area.left - area.width / 2) / extent.scale;
+        const y = (event.clientY - area.top - area.height / 2) / extent.scale;
         if (!pointer) {
             trailX = event.pointerType === 'touch' ? x - 24 : x;
             trailY = y;
         }
-        pointer = { x, y };
-        schedule();
+        wake({ x, y });
     }
 
     function reset(event) {
         clearTimeout(releaseTimer);
-        const release = () => {
-            pointer = null;
-            schedule();
-        };
-        if (event.pointerType === 'touch') releaseTimer = setTimeout(release, 180);
-        else release();
+        if (event.pointerType === 'touch') releaseTimer = setTimeout(wake, 180, null);
+        else wake(null);
     }
 
     function releaseTouch(event) {
         if (event.pointerType === 'touch') reset(event);
     }
 
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerdown', move);
-    canvas.addEventListener('pointerup', releaseTouch);
-    canvas.addEventListener('pointerleave', reset);
-    canvas.addEventListener('pointercancel', reset);
+    function stop() {
+        clearTimeout(releaseTimer);
+        clearTimeout(revealTimer);
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        sizeObserver.disconnect();
+        listeners.abort();
+        visible = false;
+        delete canvas.dataset.ready;
+    }
+
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    stage.addEventListener('pointermove', move, options);
+    stage.addEventListener('pointerdown', move, options);
+    stage.addEventListener('pointerup', releaseTouch, options);
+    stage.addEventListener('pointerleave', reset, options);
+    stage.addEventListener('pointercancel', reset, options);
+    canvas.addEventListener('webglcontextlost', stop, options);
+    canvas.dataset.ready = 'true';
+
     return {
         select,
+        add(icon) {
+            shapes.push(sample(icon, count));
+        },
         destroy() {
-            clearTimeout(releaseTimer);
-            cancelAnimationFrame(frame);
-            observer.disconnect();
-            canvas.removeEventListener('pointermove', move);
-            canvas.removeEventListener('pointerdown', move);
-            canvas.removeEventListener('pointerup', releaseTouch);
-            canvas.removeEventListener('pointerleave', reset);
-            canvas.removeEventListener('pointercancel', reset);
-            delete canvas.dataset.ready;
+            stop();
+            for (const used of [buffer, surfaceBuffer]) gl.deleteBuffer(used);
+            gl.deleteVertexArray(cloud);
+            for (const used of [program, glassProgram, capProgram]) gl.deleteProgram(used);
         },
     };
 }

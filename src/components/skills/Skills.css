@@ -334,6 +334,11 @@
     .sk-icon-wrap {
         width: 130px;
         height: 130px;
+        margin: 14px 0 6px;
+    }
+
+    .sk-icon-wrap .particle-icon__stage {
+        bottom: -2%;
     }
 }
 

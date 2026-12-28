@@ -11,11 +11,17 @@ import cardImage from './cardImage';
 
 import portfolioIcon from '../../assets/icons/portfolio/portfolio.webp';
 import portfolioGlow from '../../assets/icons/portfolio/portfolio_glow.webp';
+import briefcaseModel from '../../assets/icons/portfolio/branded.bin';
+import monitorModel from '../../assets/icons/portfolio/monitor.bin';
 
-import SectionIcon from '../sectionIcon/SectionIcon';
+import ParticleIcon from '../sectionIcon/ParticleIcon';
 import SectionTitle from '../sectionTitle/SectionTitle';
 import PulseGlow from '../pulseGlow/PulseGlow';
 
+const ICON_MODELS = [
+    { url: briefcaseModel },
+    { url: monitorModel, twofold: false },
+];
 const ICON_NODES = [
     { id: 0, x: "15%", y: "15%" },
     { id: 1, x: "50%", y: "8%" },
@@ -43,6 +49,8 @@ const TechList = ({ technologies, limit }) => {
     );
 };
 
+const projectImage = project => process.env.NODE_ENV === 'production' ? cardImage(project.image) : project.image;
+
 const TileCover = ({ project, first }) => {
     const ref = useRef(null);
     const [nearby, setNearby] = useState(first);
@@ -57,10 +65,9 @@ const TileCover = ({ project, first }) => {
         return () => observer.disconnect();
     }, [visible]);
 
-    const image = process.env.NODE_ENV === 'production' ? cardImage(project.image) : project.image;
     return (
         <div className="project-tile__thumb" ref={ref}>
-            {visible && <ProjectCover project={project} alt="" image={image} />}
+            {visible && <ProjectCover project={project} alt="" image={projectImage(project)} />}
         </div>
     );
 };
@@ -112,12 +119,14 @@ const Portfolio = () => {
             <div className="gradient-background" aria-hidden="true"></div>
             <div className="content-wrapper">
                 <header className="portfolio-header animate-fade-in">
-                    <SectionIcon
+                    <ParticleIcon
                         className="pf-icon"
+                        label={t('portfolio.animateIconAria')}
                         nodes={ICON_NODES}
                         icon={portfolioIcon}
                         glow={portfolioGlow}
                         size="200"
+                        models={ICON_MODELS}
                     />
 
                     <div className="sec-head-area">

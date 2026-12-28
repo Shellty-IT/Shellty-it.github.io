@@ -8,6 +8,10 @@
     "contact": "Contact",
     "services": "Services",
     "languageAria": "Language selection",
+    "sound": "Background music",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "soundError": "Unable to play music.",
     "mainAria": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -55,6 +59,7 @@
     "ariaLabel": "Go to homepage"
   },
   "about": {
+    "animateIconAria": "Show DNA animation",
     "sub": "Who I am and how I work",
     "title": "Bio",
     "p1": "Hi! I’m Tomasz Skorupski. For years, I ensured that IT systems ran smoothly by managing servers (Windows/Linux), networks, and databases. However, I realized that I wanted to do more than just fix and maintain things-I wanted to create them. Today, I use my solid technical background to build and improve digital solutions.",
@@ -146,6 +151,7 @@
     }
   },
   "experience": {
+    "animateIconAria": "Show the experience badge",
     "sub": "Career path",
     "title": "Experience",
     "jobs": {
@@ -291,7 +297,7 @@
     "intro": "I build websites and web applications and provide IT support for individuals and small businesses. I combine the roles of <b>developer and systems administrator</b> - so you get a solution that not only looks great, but is also stable, secure, and ready to go. To quickly get an estimated cost, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">complete the short quote form</a>. I work remotely (from the Szczecin/Stargard area), with direct, straightforward communication - no middlemen, no agency markups.",
     "forWhomLabel": "For whom:",
     "ask": "Ask about this service",
-    "spinIconAria": "Spin the services icon",
+    "animateIconAria": "Animate the services icon",
     "showreel": {
       "kicker": "Presentation • 40 s",
       "title": "See what working with me looks like",
@@ -369,6 +375,7 @@
     "ctaBtn": "Write to me"
   },
   "skills": {
+    "animateIconAria": "Show next skills animation",
     "sub": "Technologies and tools",
     "title": "Skills",
     "groups": {
@@ -384,6 +391,7 @@
     }
   },
   "portfolio": {
+    "animateIconAria": "Transform the briefcase into a monitor with the Shellty logo",
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
     "introHtml": "Here I show projects built on <b>my own concept</b>: my own apps and websites designed from scratch for clients, <b>published with their consent</b>.",
@@ -653,7 +661,9 @@
     }
   },
   "contact": {
+    "animateIconAria": "Turn the envelope into a conversation",
     "profiles": "Choose a social profile",
+    "nextProfile": "Next profile (currently {{name}})",
     "openProfile": "Open profile",
     "sub": "I reply within 24 hours",
     "title": "Contact form",

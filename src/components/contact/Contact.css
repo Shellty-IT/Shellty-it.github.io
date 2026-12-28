@@ -36,6 +36,10 @@
     margin-bottom: -34px;
 }
 
+.ct-icon .particle-icon__stage {
+    bottom: 15%;
+}
+
 .ct-icon .section-icon__img {
     filter: drop-shadow(0 0 22px rgba(12, 192, 255, 0.45));
 }
@@ -45,8 +49,15 @@
     width: 100%;
     max-width: var(--page-width);
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
+}
+
+.contact-main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
 }
 
 /* ─── Karta formularza ─── */
@@ -316,22 +327,26 @@
     border-color: rgba(252, 165, 165, 0.22);
 }
 
-/* ─── Sidebar: kanały kontaktu ─── */
+/* ─── Kanały kontaktu ─── */
 .contact-side {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    min-width: 0;
 }
 
 .ct-channel {
-    display: grid;
-    gap: 12px;
-    padding: 14px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 16px;
+    padding: 8px 0;
     color: var(--fg);
     text-decoration: none;
 }
 
 .ct-channel__label {
+    flex: 1 1 180px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -341,16 +356,11 @@
     text-transform: uppercase;
 }
 
-.ct-channel__label::before,
 .ct-channel__label::after {
     content: "";
     height: 1px;
     flex: 1;
-    background: linear-gradient(90deg, transparent, #2fc8ff60);
-}
-
-.ct-channel__label::after {
-    transform: scaleX(-1);
+    background: linear-gradient(90deg, #2fc8ff60, transparent);
 }
 
 .ct-channel__value {
@@ -390,6 +400,7 @@
     .ct-icon {
         width: 180px;
         height: 180px;
+        margin-top: 32px;
     }
 }
 
@@ -428,8 +439,8 @@
 
 @media (max-width: 380px) {
     .ct-icon {
-        width: 90px;
-        height: 90px;
+        width: 130px;
+        height: 130px;
         margin-bottom: -25px;
     }
 }

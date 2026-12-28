@@ -1,0 +1,69 @@
+.nav-sound {
+    position: relative;
+}
+
+.nav-sound__switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: #a4bdd2;
+    cursor: pointer;
+    transition: color .2s;
+}
+
+.nav-sound__switch:is(:hover, :focus-visible, [aria-checked="true"]) {
+    color: #25d6ff;
+}
+
+.nav-sound__switch svg {
+    width: 19px;
+    height: 19px;
+}
+
+.nav-sound__wave {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.nav-sound__wave span {
+    width: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleY(.35);
+}
+
+.nav-sound__switch[aria-checked="true"] .nav-sound__wave span {
+    transform: scaleY(1);
+    box-shadow: 0 0 6px #0cc0ff99;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav-sound__switch[aria-checked="true"][aria-busy="false"] .nav-sound__wave span {
+        animation: sound-pulse .86s ease-in-out infinite alternate;
+    }
+
+    @keyframes sound-pulse {
+        0% { transform: scaleY(.23); }
+        45% { transform: scaleY(1); }
+        70% { transform: scaleY(.42); }
+        100% { transform: scaleY(.8); }
+    }
+}
+
+.nav-sound__error {
+    position: absolute;
+    right: 0;
+    width: max-content;
+    max-width: min(220px, 65vw);
+    padding: 8px 12px;
+    background: #0a1020;
+    color: #ffd2d2;
+    font-size: 13px;
+}

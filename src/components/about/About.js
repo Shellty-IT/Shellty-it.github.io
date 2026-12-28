@@ -11,7 +11,7 @@ import {
 } from "react-icons/fa";
 import { useTranslation, Trans } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
-import SectionIcon from "../sectionIcon/SectionIcon";
+import ParticleIcon from "../sectionIcon/ParticleIcon";
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { setBackgroundPaused } from "../../background/backgroundPause";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -19,6 +19,8 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import bioPhoto from "../../assets/avatar/tomek_bio.webp";
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
+import portraitModel from "../../assets/icons/about/portrait.bin";
+import helixModel from "../../assets/icons/about/helix.bin";
 import portfolioIcon from "../../assets/icons/about/portfolio_cta.webp";
 import portfolioGlow from "../../assets/icons/about/portfolio_cta_glow.webp";
 import contactIcon from "../../assets/icons/contact/contact_cta.webp";
@@ -44,6 +46,11 @@ const TRAITS_DATA = [
     { key: "independence",   icon: independenceIcon,   glow: independenceGlow },
     { key: "creativity",     icon: creativityIcon,     glow: creativityGlow },
     { key: "flexibility",    icon: flexibilityIcon,    glow: flexibilityGlow },
+];
+
+const ICON_MODELS = [
+    { url: portraitModel, twofold: false },
+    { url: helixModel },
 ];
 
 const DNA_STARS = [
@@ -187,12 +194,14 @@ const About = () => {
                 {/* ── Header sekcji ── */}
                 <header className="about__header">
 
-                    <SectionIcon
+                    <ParticleIcon
                         className="dna"
+                        label={t('about.animateIconAria')}
                         nodes={DNA_STARS}
                         icon={aboutIcon}
                         glow={aboutGlow}
                         size="200"
+                        models={ICON_MODELS}
                     />
 
                     {/* Tytuł sekcji */}

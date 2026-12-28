@@ -247,9 +247,15 @@
 
 .nav__lang--drawer button.is-active { color: #fff; }
 
-.nav__lang {
+.nav__tools {
     grid-column: 3;
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav__lang {
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
     padding: 4px;
@@ -370,7 +376,7 @@
 
 /* ─── Responsive ─── */
 
-@media (max-width: 1280px) {
+@media (max-width: 1300px) {
     .nav__link {
         --pad-x: 10px;
         letter-spacing: .12em;
@@ -379,21 +385,36 @@
 }
 
 @media (max-width: 1100px) {
+    .nav__logo .logo-glow-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .nav__tools {
+        gap: 4px;
+    }
+
     .nav__link {
-        --pad-x: 8px;
+        --pad-x: 7px;
         letter-spacing: .08em;
+    }
+}
+
+@media (min-width: 961px) and (max-width: 1100px) {
+    .nav {
+        padding: 0 14px;
+        gap: 8px;
     }
 }
 
 /* Mobile - szuflada */
 @media (max-width: 960px) {
-    .nav {
-        grid-template-columns: auto 1fr auto;
+    .nav__tools {
+        grid-column: 2;
     }
 
-    .nav__logo .logo-glow-icon {
-        width: 36px;
-        height: 36px;
+    .nav {
+        grid-template-columns: auto 1fr auto;
     }
 
     /* Rail staje się szufladą (position: fixed - poza gridem) */

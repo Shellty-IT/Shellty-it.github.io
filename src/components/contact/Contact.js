@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from "react";
 import PrivacyPolicyModal from "./PrivacyPolicyModal";
 import "./Contact.css";
 import { useTranslation } from "react-i18next";
-import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
@@ -11,20 +10,7 @@ import { submitErrorMessage } from "../leadQualifier/PhoneStep";
 import { FaPaperPlane } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
 import SocialProfiles from "./SocialProfiles";
-
-import contactIcon from "../../assets/icons/contact/contact.webp";
-import contactGlow from "../../assets/icons/contact/contact_glow.webp";
-
-const ICON_NODES = [
-    { id: 0, x: "25%", y: "15%" },
-    { id: 1, x: "75%", y: "15%" },
-    { id: 2, x: "12%", y: "45%" },
-    { id: 3, x: "50%", y: "38%" },
-    { id: 4, x: "88%", y: "45%" },
-    { id: 5, x: "30%", y: "75%" },
-    { id: 6, x: "50%", y: "90%" },
-    { id: 7, x: "70%", y: "75%" },
-];
+import ContactEnvelope from "./ContactEnvelope";
 
 const MAX_MESSAGE_LENGTH = 4000;
 const EMPTY_FORM = { name: "", email: "", message: "" };
@@ -157,12 +143,7 @@ export default function Contact() {
 
                 {/* Header */}
                 <header className="contact-header">
-                    <SectionIcon
-                        className="ct-icon"
-                        nodes={ICON_NODES}
-                        icon={contactIcon}
-                        glow={contactGlow}
-                    />
+                    <ContactEnvelope />
 
                     <div className="sec-head-area">
                         <SectionTitle
@@ -176,104 +157,107 @@ export default function Contact() {
                 {/* Grid: formularz + sidebar */}
                 <div className="contact-grid">
 
-                    {/* Formularz */}
-                    <div className="contact-card">
-                        <form className="contact-form" onSubmit={handleSubmit} noValidate>
-
-                            <p className="contact-form__required">{t("contact.requiredNote")}</p>
-
-                            <Field
-                                {...fieldProps("name")}
-                                label={t("contact.fields.name")}
-                                autoComplete="name"
-                                maxLength={60}
-                                placeholder={`// ${t("contact.fields.phName")}`}
-                            />
-
-                            <Field
-                                {...fieldProps("email")}
-                                label={t("contact.fields.email")}
-                                type="email"
-                                autoComplete="email"
-                                maxLength={MAX_EMAIL_LENGTH}
-                                placeholder={`// ${t("contact.fields.phEmail")}`}
-                            />
-
-                            {Array.isArray(starters) && starters.length > 0 && (
-                                <div
-                                    className="msg-starters"
-                                    role="group"
-                                    aria-label={t("contact.starters.aria")}
-                                >
-                                    <span className="msg-starters__label">
-                                        {t("contact.starters.label")}
-                                    </span>
-                                    <div className="msg-starters__chips">
-                                        {starters.map((s, i) => (
-                                            <button
-                                                key={i}
-                                                type="button"
-                                                className="msg-starter"
-                                                onClick={() => applyStarter(s.template)}
-                                            >
-                                                {s.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            <Field
-                                {...fieldProps("message")}
-                                as="textarea"
-                                ref={messageRef}
-                                label={t("contact.fields.message")}
-                                maxLength={MAX_MESSAGE_LENGTH}
-                                rows="6"
-                                placeholder={`// ${t("contact.fields.phMessage")}`}
-                            />
-
-                            <div className="contact-send">
-                                <button type="submit" disabled={status.loading}>
-                                    <FaPaperPlane />
-                                    {status.loading
-                                        ? t("contact.buttons.sending")
-                                        : t("contact.buttons.send")}
-                                </button>
-
-                                <p className="privacy-note">
-                                    {t("contact.privacyNote.text")}{" "}
-                                    <button
-                                        type="button"
-                                        className="privacy-note__link"
-                                        onClick={() => setShowPrivacy(true)}
-                                    >
-                                        {t("contact.privacyNote.link")}
-                                    </button>
-                                    .
-                                </p>
-                            </div>
-
-                        </form>
-
-                        {status.text && (
-                            <div
-                                className={`form-status ${status.ok ? "ok" : "error"}`}
-                                role="status"
-                                aria-live="polite"
-                            >
-                                {status.text}
-                            </div>
-                        )}
-                    </div>
-
-                    <aside className="contact-side">
+                    <div className="contact-main">
                         <a href="mailto:kontakt@shellty.pl" className="ct-channel">
                             <span className="ct-channel__label">{t("contact.or")}</span>
                             <span className="ct-channel__value">
                                 <FiMail aria-hidden="true" /> kontakt@shellty.pl
                             </span>
                         </a>
+
+                        {/* Formularz */}
+                        <div className="contact-card">
+                            <form className="contact-form" onSubmit={handleSubmit} noValidate>
+
+                                <p className="contact-form__required">{t("contact.requiredNote")}</p>
+
+                                <Field
+                                    {...fieldProps("name")}
+                                    label={t("contact.fields.name")}
+                                    autoComplete="name"
+                                    maxLength={60}
+                                    placeholder={`// ${t("contact.fields.phName")}`}
+                                />
+
+                                <Field
+                                    {...fieldProps("email")}
+                                    label={t("contact.fields.email")}
+                                    type="email"
+                                    autoComplete="email"
+                                    maxLength={MAX_EMAIL_LENGTH}
+                                    placeholder={`// ${t("contact.fields.phEmail")}`}
+                                />
+
+                                {Array.isArray(starters) && starters.length > 0 && (
+                                    <div
+                                        className="msg-starters"
+                                        role="group"
+                                        aria-label={t("contact.starters.aria")}
+                                    >
+                                        <span className="msg-starters__label">
+                                            {t("contact.starters.label")}
+                                        </span>
+                                        <div className="msg-starters__chips">
+                                            {starters.map((s, i) => (
+                                                <button
+                                                    key={i}
+                                                    type="button"
+                                                    className="msg-starter"
+                                                    onClick={() => applyStarter(s.template)}
+                                                >
+                                                    {s.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <Field
+                                    {...fieldProps("message")}
+                                    as="textarea"
+                                    ref={messageRef}
+                                    label={t("contact.fields.message")}
+                                    maxLength={MAX_MESSAGE_LENGTH}
+                                    rows="6"
+                                    placeholder={`// ${t("contact.fields.phMessage")}`}
+                                />
+
+                                <div className="contact-send">
+                                    <button type="submit" disabled={status.loading}>
+                                        <FaPaperPlane />
+                                        {status.loading
+                                            ? t("contact.buttons.sending")
+                                            : t("contact.buttons.send")}
+                                    </button>
+
+                                    <p className="privacy-note">
+                                        {t("contact.privacyNote.text")}{" "}
+                                        <button
+                                            type="button"
+                                            className="privacy-note__link"
+                                            onClick={() => setShowPrivacy(true)}
+                                        >
+                                            {t("contact.privacyNote.link")}
+                                        </button>
+                                        .
+                                    </p>
+                                </div>
+
+                            </form>
+
+                            {status.text && (
+                                <div
+                                    className={`form-status ${status.ok ? "ok" : "error"}`}
+                                    role="status"
+                                    aria-live="polite"
+                                >
+                                    {status.text}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <aside className="contact-side">
                         <SocialProfiles />
                     </aside>
                 </div>

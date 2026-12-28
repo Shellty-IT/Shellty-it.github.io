@@ -305,6 +305,11 @@
         height: 110px;
     }
 
+    .exp-icon .particle-icon__stage {
+        bottom: 2%;
+        height: 118%;
+    }
+
     .exp__item {
         padding-left: 48px;
     }

@@ -613,6 +613,11 @@ html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-
         width: 140px;
         height: 140px;
     }
+
+    .dna .particle-icon__stage {
+        bottom: 2%;
+        height: 118%;
+    }
 }
 
 @media (max-width: 480px) {

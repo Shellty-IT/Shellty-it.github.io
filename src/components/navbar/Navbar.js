@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './Navbar.css';
+import SoundToggle from './SoundToggle';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { changeLanguage } from '../../i18n';
 import { useDialogKeys } from '../../hooks/useDialog';
@@ -141,13 +142,15 @@ const Navbar = () => {
                     />
                 </div>
 
-                {/* Language switcher - prawa krawędź */}
-                <LanguageSwitcher
-                    className="nav__lang"
-                    label={t('nav.languageAria')}
-                    language={i18n.language}
-                    onChange={handleLangChange}
-                />
+                <div className="nav__tools">
+                    <SoundToggle />
+                    <LanguageSwitcher
+                        className="nav__lang"
+                        label={t('nav.languageAria')}
+                        language={i18n.language}
+                        onChange={handleLangChange}
+                    />
+                </div>
 
                 {/* Hamburger */}
                 <button

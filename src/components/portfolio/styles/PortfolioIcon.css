@@ -4,16 +4,26 @@
     margin-bottom: -38px;
 }
 
-.section-icon.pf-icon {
+.pf-icon .section-icon {
     will-change: auto;
     animation-duration: 3s;
+}
+
+.pf-icon .particle-icon__stage {
+    bottom: 17%;
+    height: 118%;
 }
 
 @media (max-width: 720px) {
     .pf-icon {
         width: 160px;
         height: 160px;
-        margin-bottom: -30px;
+        margin-top: 22px;
+        margin-bottom: -15px;
+    }
+
+    .pf-icon .particle-icon__stage {
+        bottom: 11%;
     }
 }
 

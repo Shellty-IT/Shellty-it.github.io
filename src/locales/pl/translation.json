@@ -8,6 +8,10 @@
     "contact": "Kontakt",
     "services": "Usługi",
     "languageAria": "Wybór języka",
+    "sound": "Muzyka w tle",
+    "soundOn": "Włącz dźwięk",
+    "soundOff": "Wyłącz dźwięk",
+    "soundError": "Nie udało się odtworzyć muzyki.",
     "mainAria": "Nawigacja główna",
     "openMenu": "Otwórz menu",
     "closeMenu": "Zamknij menu",
@@ -55,6 +59,7 @@
     "ariaLabel": "Przejdź do strony głównej"
   },
   "about": {
+    "animateIconAria": "Pokaż animację DNA",
     "sub": "Kim jestem i jak pracuję",
     "title": "Bio",
     "p1": "Cześć! Tu Tomasz Skorupski. Przez lata dbałem o to, by systemy informatyczne działały bezawaryjnie - administrując serwerami (Windows/Linux), sieciami i bazami danych. Zrozumiałem jednak, że chcę nie tylko naprawiać, utrzymywać i zmieniać, ale przede wszystkim tworzyć. Dziś wykorzystuję to solidne, techniczne zaplecze do budowania i usprawniania rozwiązań.",
@@ -151,7 +156,7 @@
     "intro": "Tworzę strony i aplikacje internetowe oraz zapewniam wsparcie IT dla osób prywatnych i małych firm. W jednej osobie łączę <b>programistę i administratora systemów</b> - dzięki temu dostajesz rozwiązanie nie tylko dobrze wyglądające, ale też stabilne, bezpieczne i gotowe do działania. Jeśli chcesz szybko poznać orientacyjny koszt, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">wypełnij krótki formularz wyceny</a>. Pracuję zdalnie (z okolic Szczecina i Stargardu), z bezpośrednim, prostym kontaktem - bez pośredników i agencyjnych narzutów.",
     "forWhomLabel": "Dla kogo:",
     "ask": "Zapytaj o tę usługę",
-    "spinIconAria": "Zakręć ikoną usług",
+    "animateIconAria": "Uruchom animację ikony usług",
     "showreel": {
       "kicker": "Prezentacja - 40 s",
       "title": "Zobacz, kim jestem i co mogę dla Ciebie zrobić",
@@ -229,6 +234,7 @@
     "ctaBtn": "Napisz do mnie"
   },
   "skills": {
+    "animateIconAria": "Pokaż kolejną animację umiejętności",
     "sub": "Technologie i narzędzia",
     "title": "Umiejętności",
     "groups": {
@@ -244,6 +250,7 @@
     }
   },
   "portfolio": {
+    "animateIconAria": "Zamień walizkę w monitor z logo Shellty",
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
     "introHtml": "Pokazuję tu projekty, które powstały <b>z mojej koncepcji</b>: własne aplikacje oraz strony zaprojektowane od podstaw dla klientów, <b>publikowane za ich zgodą</b>.",
@@ -513,6 +520,7 @@
     }
   },
   "experience": {
+    "animateIconAria": "Pokaż odznakę doświadczenia",
     "sub": "Ścieżka zawodowa",
     "title": "Doświadczenie",
     "jobs": {
@@ -653,7 +661,9 @@
     }
   },
   "contact": {
+    "animateIconAria": "Zamień kopertę w rozmowę",
     "profiles": "Wybierz profil społecznościowy",
+    "nextProfile": "Następny profil (teraz {{name}})",
     "openProfile": "Otwórz profil",
     "sub": "Odpowiadam w ciągu 24 godzin",
     "title": "Formularz kontaktowy",

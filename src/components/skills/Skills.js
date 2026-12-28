@@ -36,12 +36,20 @@ import {
 import { TbBrandAzure, TbApi } from "react-icons/tb";
 import { MdSecurity } from "react-icons/md";
 import { useTranslation } from "react-i18next";
-import SectionIcon from '../sectionIcon/SectionIcon';
+import ParticleIcon from '../sectionIcon/ParticleIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 
 import skillsIcon from "../../assets/icons/skills/skills.webp";
 import skillsGlow from "../../assets/icons/skills/skills_glow.webp";
+import treeModel from "../../assets/icons/skills/branded.bin";
+import networkModel from "../../assets/icons/skills/network.bin";
+import atomModel from "../../assets/icons/skills/atom.bin";
 
+const ICON_MODELS = [
+    { url: treeModel },
+    { url: networkModel },
+    { url: atomModel },
+];
 const ICON_NODES = [
     { id: 0, x: "20%", y: "12%" },
     { id: 1, x: "80%", y: "12%" },
@@ -161,11 +169,13 @@ const Skills = () => {
 
                 {/* Header */}
                 <header className="skills__header">
-                    <SectionIcon
+                    <ParticleIcon
                         className="sk-icon-wrap"
+                        label={t('skills.animateIconAria')}
                         nodes={ICON_NODES}
                         icon={skillsIcon}
                         glow={skillsGlow}
+                        models={ICON_MODELS}
                     />
 
                     <div className="sec-head-area">

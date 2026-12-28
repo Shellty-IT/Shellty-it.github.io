@@ -1,0 +1,76 @@
+.particle-icon {
+    position: relative;
+}
+
+.particle-icon__stage {
+    position: absolute;
+    bottom: 4%;
+    left: -42%;
+    width: 184%;
+    height: 128%;
+    z-index: 4;
+    cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+}
+
+.particle-icon__stage:not(:has([data-ready])) {
+    pointer-events: none;
+}
+
+.particle-icon__trigger {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    cursor: inherit;
+}
+
+.particle-icon__stage:not(:has([data-ready])) .particle-icon__trigger {
+    visibility: hidden;
+}
+
+.particle-icon canvas {
+    position: absolute;
+    inset: -70px;
+    width: calc(100% + 140px);
+    height: calc(100% + 140px);
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+    .particle-icon canvas {
+        inset: -70px -20px;
+        width: calc(100% + 40px);
+    }
+}
+
+.particle-icon canvas:not([data-ready]) {
+    visibility: hidden;
+}
+
+.particle-icon canvas[data-ready] {
+    animation: sectionIconFloat 4.5s ease-in-out infinite, particle-icon-flash 1.6s 2.2s ease-in-out;
+}
+
+.particle-icon__stage:has([data-ready]) + .particle-icon__fallback {
+    display: none;
+}
+
+.particle-icon__fallback {
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .particle-icon .particle-icon__fallback .section-icon__img--base {
+        opacity: 1;
+    }
+
+    .particle-icon .particle-icon__fallback :is(.section-icon__img--lit, .section-icon__nodes) {
+        display: none;
+    }
+}
+
+@keyframes particle-icon-flash {
+    45% { filter: brightness(1.15) drop-shadow(0 0 14px #0cc0ff99); }
+}

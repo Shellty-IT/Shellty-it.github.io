@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIconPhase } from '../../hooks/useIconPhase';
+import React, { useMemo, useState } from 'react';
 import { HashLink } from 'react-router-hash-link';
 import { useTranslation } from 'react-i18next';
 import {
@@ -18,10 +17,11 @@ import VideoModal from '../video/VideoModal';
 import SectionTitle from '../sectionTitle/SectionTitle';
 import RequestButton from '../requestButton/RequestButton';
 import { withPulseGlow } from '../pulseGlow/PulseGlow';
+import ParticleIcon from '../sectionIcon/ParticleIcon';
 
 import servicesIcon from '../../assets/icons/services/services.webp';
-import servicesRotating from '../../assets/icons/services/services_rotating.webp';
-import servicesCenter from '../../assets/icons/services/services_center.webp';
+import toolsModel from '../../assets/icons/services/tools.bin';
+import gearModel from '../../assets/icons/services/gear.bin';
 import contactGlow from '../../assets/icons/contact/contact_cta_glow.webp';
 import showreelThumbnail from '../../assets/thumbnails/services-video.webp';
 
@@ -50,7 +50,10 @@ const CARDS = [
     { Icon: FaHeadset, service: 'it' },
 ];
 const WHY_ICONS = [FaLayerGroup, FaComments, CompassIcon, FaSliders];
-const ICON_KICK_DURATION_MS = 1700;
+const ICON_MODELS = [
+    { url: toolsModel, twofold: false },
+    { url: gearModel, twofold: false },
+];
 
 const SERVICES_VIMEO_URL = 'https://vimeo.com/1211675729';
 
@@ -87,36 +90,8 @@ const ServicesShowreel = ({ t, onPlay }) => {
 const Services = () => {
     const { t } = useTranslation();
     const [videoOpen, setVideoOpen] = useState(false);
-    const [iconKicked, setIconKicked] = useState(false);
-    const iconKickTimeoutRef = useRef(null);
-    const iconKickRafRef = useRef(null);
-    const { iconRef, iconPhase } = useIconPhase('svc-icon-wrap--pulse');
     const intro = t('services.intro');
     const introHtml = useMemo(() => withPulseGlow(intro), [intro]);
-
-    const cancelIconKick = useCallback(() => {
-        clearTimeout(iconKickTimeoutRef.current);
-        cancelAnimationFrame(iconKickRafRef.current);
-    }, []);
-
-    useEffect(() => cancelIconKick, [cancelIconKick]);
-
-    const handleIconKick = () => {
-        cancelIconKick();
-        setIconKicked(false);
-
-        iconKickRafRef.current = requestAnimationFrame(() => {
-            setIconKicked(true);
-            iconKickTimeoutRef.current = setTimeout(() => setIconKicked(false), ICON_KICK_DURATION_MS);
-        });
-    };
-
-    const handleIconKickKeyDown = (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            handleIconKick();
-        }
-    };
 
     const cards = CARDS.map(({ Icon, service }, i) => {
         const key = `services.card${i + 1}`;
@@ -150,54 +125,14 @@ const Services = () => {
             <div className="svc__container">
                 <header className="svc__header">
                     <div className="sec-head-area">
-                        <div
-                            ref={iconRef}
-                            className={`svc-icon-wrap svc-icon-wrap--${iconPhase}${iconKicked ? ' svc-icon-wrap--kick' : ''}`}
-                            role="button"
-                            tabIndex={0}
-                            aria-label={t('services.spinIconAria')}
-                            onPointerDown={handleIconKick}
-                            onKeyDown={handleIconKickKeyDown}
-                        >
-                            <div className="svc-icon-wrap__nodes" aria-hidden="true">
-                                {NODE_POINTS.map((n) => (
-                                    <span
-                                        key={n.id}
-                                        className="svc-icon-wrap__node"
-                                        style={{ left: n.x, top: n.y }}
-                                    />
-                                ))}
-                            </div>
-
-                            <img
-                                src={servicesIcon}
-                                alt=""
-                                className="svc-icon-wrap__base"
-                                draggable="false"
-                                width="240"
-                                height="240"
-                            />
-
-                            <div className="svc-icon-wrap__rotating-shell" aria-hidden="true">
-                                <img
-                                    src={servicesRotating}
-                                    alt=""
-                                    className="svc-icon-wrap__rotating"
-                                    draggable="false"
-                                    width="240"
-                                    height="240"
-                                />
-                            </div>
-
-                            <img
-                                src={servicesCenter}
-                                alt=""
-                                className="svc-icon-wrap__center"
-                                draggable="false"
-                                width="240"
-                                height="240"
-                            />
-                        </div>
+                        <ParticleIcon
+                            className="svc-icon-wrap"
+                            nodes={NODE_POINTS}
+                            icon={servicesIcon}
+                            glow={servicesIcon}
+                            models={ICON_MODELS}
+                            label={t('services.animateIconAria')}
+                        />
 
                         <SectionTitle
                             num="03"

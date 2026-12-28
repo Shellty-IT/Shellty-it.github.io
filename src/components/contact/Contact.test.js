@@ -46,6 +46,17 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
+    it('cycles the large icon and keeps the selected link in sync', () => {
+        renderContact();
+        const stage = screen.getByRole('button', { name: /Następny profil/ });
+        for (const name of ['GitHub', 'Instagram', 'Facebook', 'LinkedIn']) {
+            fireEvent.click(stage);
+            expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+            expect(screen.getByRole('link', { name: new RegExp(name) })).toBeInTheDocument();
+        }
+        expect(submitLead).not.toHaveBeenCalled();
+    });
+
     it('keeps the selected social link when tabbing past other choices', () => {
         renderContact();
         const choose = name => screen.getByRole('button', { name });
@@ -64,10 +75,10 @@ describe('Contact', () => {
         expect(profile('Facebook')).toHaveAttribute('rel', 'noopener noreferrer');
         fireEvent.keyDown(choose('Facebook'), { key: 'ArrowRight' });
         expect(choose('LinkedIn')).toHaveFocus();
-        expect(profile('LinkedIn')).toHaveTextContent('Tomasz Skorupski');
+        expect(screen.getByText('Tomasz Skorupski')).toBeInTheDocument();
         fireEvent.keyDown(choose('LinkedIn'), { key: 'ArrowLeft' });
         expect(choose('Facebook')).toHaveFocus();
-        expect(profile('Facebook')).toHaveTextContent('Shellty');
+        expect(screen.getByText('Shellty')).toBeInTheDocument();
         expect(submitLead).not.toHaveBeenCalled();
     });
 
