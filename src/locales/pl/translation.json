@@ -345,9 +345,9 @@
         "tech": ["React Native", "Expo", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "Next.js", "TanStack Query", "Zustand", "i18next"]
       },
       "shelltyCMS": {
-        "title": "Shellty CMS",
-        "goal": "Gotowa podstawa strony firmowej z panelem treści, lżejsza niż WordPress: treści zmienia się w panelu, bez pisania kodu.",
-        "description": "Next.js i Payload jako lekka alternatywa dla WordPressa. Pełna kontrola nad kodem i treścią bez zbędnego balastu.",
+        "title": "TransEuro Logistics",
+        "goal": "Uniwersalny szablon strony internetowej z CMS na przykładzie firmy logistycznej.",
+        "description": "TransEuro Logistics to dwujęzyczna strona demonstracyjna firmy transportowej, zbudowana na uniwersalnym szablonie Next.js i Payload CMS. Demo prezentuje ofertę usług i interaktywną mapę tras, a treści w wersji polskiej i angielskiej można edytować w panelu bez pisania kodu.",
         "highlights": [
           "Szybkie wdrożenie: 12 gotowych kolekcji, wymiana treści w CMS zamiast pisania kodu od zera",
           "Dwujęzyczność PL/EN: Payload localization, [locale] routing i helpery URL out of the box",
@@ -487,16 +487,16 @@
         "tech": ["HTML", "CSS", "JavaScript"]
       },
       "budmaxTheme": {
-        "title": "BudMax Theme",
-        "goal": "Motyw WordPress dla firmy budowlanej: całą treść strony edytuje się w panelu, bez ciężkich kreatorów stron.",
-        "description": "Autorski motyw WordPress dla branży budowlanej, stawiający na czysty kod i wysoką wydajność. Pełna edycja treści przez ACF bez użycia ciężkich i nieprzewidywalnych page builderów.",
+        "title": "BudMax",
+        "goal": "Uniwersalny szablon strony internetowej w Next.js na przykładzie firmy budowlanej.",
+        "description": "BudMax pokazuje, jak uniwersalny szablon Next.js można dopasować do firmy budowlanej. Demo łączy animowaną opowieść o budowie i interaktywny dom 3D z ofertą, galerią realizacji i dziennikiem. Cała strona jest dostępna po polsku i angielsku.",
         "highlights": [
-          "Autorski motyw PHP: Zoptymalizowany motyw bez block editora, zapewniający pełną kontrolę nad strukturą i szybkością ładowania strony",
-          "Dwujęzyczność bez wtyczek: System wielojęzyczności (PL/EN) działający bez narzutu ciężkich wtyczek typu WPML czy WooCommerce Multilingual",
-          "Edycja w panelu ACF: Zaawansowana konfiguracja pól (Focal point, SEO, Open Graph) umożliwiająca kompletną edycję wizualną z poziomu panelu admina",
-          "Wdrożenia na Pantheon: Profesjonalny workflow wdrożeniowy oparty na Git z lokalnym środowiskiem DDEV i automatycznym cache bustingiem przez filemtime()"
+          "Etapy budowy: Przewijanie strony prowadzi przez animowaną historię od fundamentów po wykończony dom.",
+          "Interaktywny dom 3D: Model można obracać, a pomieszczenia w przekroju prowadzą do powiązanych sekcji witryny.",
+          "Wersje PL i EN: Menu, treści i metadane mają osobne wersje językowe.",
+          "Statyczny eksport Next.js: Projekt generuje gotowe strony HTML do publikacji w Cloudflare Pages."
         ],
-        "tech": ["WordPress", "PHP 8.2", "ACF", "Pantheon", "DDEV", "AJAX", "JavaScript", "SEO"]
+        "tech": ["Next.js", "React", "TypeScript", "WebGL", "Cloudflare Pages"]
       },
       "tomiForno": {
         "title": "Tomi Forno",

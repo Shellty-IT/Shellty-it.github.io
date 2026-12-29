@@ -194,38 +194,38 @@
         "socialDescription": "Meeting recordings, transcripts and reports with decisions and tasks."
       }
     },
-    "/portfolio/shellty-cms/": {
-      "output": "portfolio/shellty-cms/index.html",
+    "/portfolio/transeuro-logistics/": {
+      "output": "portfolio/transeuro-logistics/index.html",
       "project": "shelltyCMS",
       "cover": "shellty_cms.webp",
       "pl": {
-        "title": "Shellty CMS - lekka alternatywa dla WordPressa | Shellty",
-        "description": "Gotowa podstawa strony firmowej na Next.js i Payload: treści zmienia się w panelu, strona działa po polsku i angielsku. Lżejsza niż WordPress.",
-        "socialTitle": "Shellty CMS - alternatywa dla WordPressa | Shellty",
-        "socialDescription": "Strona firmowa z panelem treści na Next.js i Payload."
+        "title": "TransEuro Logistics - szablon strony z CMS | Shellty",
+        "description": "Dwujęzyczne demo strony firmy transportowej z interaktywną mapą tras. Uniwersalny szablon strony na Next.js i Payload CMS.",
+        "socialTitle": "TransEuro Logistics - szablon strony z CMS | Shellty",
+        "socialDescription": "Demo strony firmy logistycznej z mapą tras i edycją treści w Payload CMS."
       },
       "en": {
-        "title": "Shellty CMS - a lightweight WordPress alternative | Shellty",
-        "description": "A ready-made business website foundation built on Next.js and Payload: content is edited in the panel, in Polish and English. Lighter than WordPress.",
-        "socialTitle": "Shellty CMS - WordPress alternative | Shellty",
-        "socialDescription": "A business website with a content panel built on Next.js and Payload."
+        "title": "TransEuro Logistics - Website template with a CMS | Shellty",
+        "description": "A bilingual transport company demo with an interactive route map, built on a universal Next.js and Payload CMS website template.",
+        "socialTitle": "TransEuro Logistics - Website template with a CMS | Shellty",
+        "socialDescription": "A logistics website demo with a route map and content editing in Payload CMS."
       }
     },
     "/portfolio/budmax-theme/": {
       "output": "portfolio/budmax-theme/index.html",
       "project": "budmaxTheme",
-      "cover": "wordpress_theme.webp",
+      "cover": "budmax.webp",
       "pl": {
-        "title": "BudMax Theme - motyw WordPress dla firmy budowlanej | Shellty",
-        "description": "Autorski motyw WordPress dla branży budowlanej: pełna edycja treści przez ACF, wersja PL/EN i szybkie ładowanie bez page builderów.",
-        "socialTitle": "BudMax Theme - motyw WordPress | Shellty",
-        "socialDescription": "Motyw WordPress dla firmy budowlanej z pełną edycją treści w panelu."
+        "title": "BudMax - uniwersalny szablon strony w Next.js | Shellty",
+        "description": "Demo strony firmy budowlanej w Next.js z animacją etapów budowy, interaktywnym domem 3D, galerią realizacji i wersjami PL/EN.",
+        "socialTitle": "BudMax - uniwersalny szablon strony w Next.js | Shellty",
+        "socialDescription": "Dwujęzyczne demo strony firmy budowlanej z animacją budowy i interaktywnym domem 3D."
       },
       "en": {
-        "title": "BudMax Theme - WordPress theme for construction | Shellty",
-        "description": "A custom WordPress theme for the construction industry: full content editing with ACF, Polish and English versions and fast loading without page builders.",
-        "socialTitle": "BudMax Theme - WordPress theme | Shellty",
-        "socialDescription": "A construction company WordPress theme with full content editing."
+        "title": "BudMax - Universal Next.js website template | Shellty",
+        "description": "A bilingual construction company demo built in Next.js with an animated construction story, an interactive 3D house, and a project gallery.",
+        "socialTitle": "BudMax - Universal Next.js website template | Shellty",
+        "socialDescription": "A bilingual construction website demo with an animated build sequence and an interactive 3D house."
       }
     },
     "/portfolio/shellty-kanban/": {

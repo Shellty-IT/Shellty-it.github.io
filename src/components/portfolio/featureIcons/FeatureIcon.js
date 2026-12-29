@@ -32,6 +32,6 @@ export const FeatureIconDefs = () => (
     </svg>
 );
 
-export const FeatureIcon = ({ children }) => (
-    <svg className="feature-icon" viewBox="0 0 96 96" aria-hidden="true">{children}</svg>
+export const FeatureIcon = ({ children, className }) => (
+    <svg className={className ? `feature-icon ${className}` : 'feature-icon'} viewBox="0 0 96 96" aria-hidden="true">{children}</svg>
 );

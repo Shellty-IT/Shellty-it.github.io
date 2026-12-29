@@ -1,7 +1,7 @@
 import { FaCheckCircle } from 'react-icons/fa';
 import { AnimalSpeciesIcon, TriviaPageIcon } from './featureIcons/animalsOnePage';
 import {
-    CustomThemeIcon, FieldEditorIcon, RocketDeployIcon,
+    BudMaxBuildIcon, BudMaxExportIcon, BudMaxHouseIcon, BudMaxLanguagesIcon,
 } from './featureIcons/budmaxTheme';
 import { LayeredArchitectureIcon, MonorepoIcon, QrInvoiceIcon, TaxGatewayIcon } from './featureIcons/ksefMaster';
 import { EnglishThaiIcon, PolishEnglishIcon } from './featureIcons/languages';
@@ -44,7 +44,8 @@ import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
 import kanbanRotation from '../../assets/thumbnails/kanban-rotation.mp4';
 import shelltyCmsThumbnail from '../../assets/thumbnails/shellty_cms.webp';
 import shelltyCmsThumbnailAng from '../../assets/thumbnails/shellty_cms_en.webp';
-import budmaxThumbnail from '../../assets/thumbnails/wordpress_theme.webp';
+import budmaxThumbnail from '../../assets/thumbnails/budmax.webp';
+import budmaxThumbnailEn from '../../assets/thumbnails/budmax_en.webp';
 import tomiFornoPoster from '../../assets/thumbnails/tomi-forno-cover.webp';
 import tomiFornoCoverVideo from '../../assets/thumbnails/tomi-forno-cover.mp4';
 import tomiFornoPosterEn from '../../assets/thumbnails/tomi-forno-cover-en.webp';
@@ -148,7 +149,7 @@ const PROJECTS = [
     },
     {
         id: "shelltyCMS",
-        slug: 'shellty-cms',
+        slug: 'transeuro-logistics',
         categories: ['sites', 'ai', 'wordpress'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
@@ -161,12 +162,12 @@ const PROJECTS = [
     {
         id: "budmaxTheme",
         slug: 'budmax-theme',
-        categories: ['sites', 'wordpress'],
+        categories: ['sites'],
         image: budmaxThumbnail,
-        demoLink: 'https://dev-customer-test.pantheonsite.io/',
+        imageEn: budmaxThumbnailEn,
+        demoLink: 'https://budmax.shellty.pl/',
         githubLink: null,
-        videoLink: 'https://vimeo.com/1210625892?share=copy&fl=sv&fe=ci',
-        highlightIcons: [CustomThemeIcon, PolishEnglishIcon, FieldEditorIcon, RocketDeployIcon],
+        highlightIcons: [BudMaxBuildIcon, BudMaxHouseIcon, BudMaxLanguagesIcon, BudMaxExportIcon],
         year: '2026',
     },
     {
