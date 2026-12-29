@@ -108,21 +108,3 @@
         transition: none;
     }
 }
-
-.feature-icon--budmax {
-    --feature-accent: #d4a843;
-    stroke: #e8c36b;
-}
-
-.feature-icon--budmax .feature-icon__body {
-    fill: #0d1b2a;
-}
-
-.feature-icon--budmax .feature-icon__shape {
-    fill: #1b3454;
-}
-
-.feature-icon--budmax .feature-icon__accent {
-    fill: var(--feature-accent);
-    stroke: #e8c36b;
-}

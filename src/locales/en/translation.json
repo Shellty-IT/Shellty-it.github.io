@@ -489,13 +489,13 @@
         "goal": "A universal website template with a CMS, demonstrated through a logistics company website.",
         "description": "TransEuro Logistics is a bilingual demo website for a transport company, built on a universal Next.js and Payload CMS template. It showcases the company's services and an interactive route map. Both the Polish and English content can be edited in the admin panel without writing code.",
         "highlights": [
-          "Clone & Deploy: 12 ready-made collections, replace content in CMS instead of writing code from scratch",
-          "i18n PL/EN: Payload localization, [locale] routing and URL helpers out of the box",
-          "Cloudinary Plugin: Automatic upload and auto-delete of media on free tier",
-          "Security: Upstash rate limit, SHA-256 IP hashing, CSRF and honeypot",
-          "AI Lead Agent: Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
+          "Ready-to-use template and CMS: Edit pages, services and posts in Payload CMS without changing the code.",
+          "Interactive route map: Choose a route on the 3D globe and open a request for a freight quote.",
+          "Polish and English: Navigation, page URLs and content are available in both languages.",
+          "Media library: Files uploaded through the admin panel are stored in Cloudinary.",
+          "AI assistant: A Groq-powered chat answers questions about the services and can pass on a contact request."
         ],
-        "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
+        "tech": ["Next.js 16", "Payload CMS 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Three.js", "Framer Motion", "Vercel AI SDK", "Groq"]
       },
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
@@ -631,8 +631,8 @@
         "goal": "A universal Next.js website template demonstrated through a construction company website.",
         "description": "BudMax shows how a universal Next.js template can be adapted to a construction company. The demo brings together an animated construction story, an interactive 3D house, a service offering, a project gallery, and a journal. The full site is available in Polish and English.",
         "highlights": [
-          "Construction stages: Scroll through an animated story from the foundations to the finished house.",
-          "Interactive 3D house: Rotate the model and select rooms in the cutaway to explore related parts of the site.",
+          "Storytelling: Scroll through an animated story from the foundations to the finished house.",
+          "Interactive 3D model: Rotate the house and select rooms in the cutaway to explore related parts of the site.",
           "Polish and English: Navigation, content, and metadata are available in both languages.",
           "Static Next.js export: The project generates HTML pages ready to publish on Cloudflare Pages."
         ],

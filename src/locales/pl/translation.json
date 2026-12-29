@@ -349,13 +349,13 @@
         "goal": "Uniwersalny szablon strony internetowej z CMS na przykładzie firmy logistycznej.",
         "description": "TransEuro Logistics to dwujęzyczna strona demonstracyjna firmy transportowej, zbudowana na uniwersalnym szablonie Next.js i Payload CMS. Demo prezentuje ofertę usług i interaktywną mapę tras, a treści w wersji polskiej i angielskiej można edytować w panelu bez pisania kodu.",
         "highlights": [
-          "Szybkie wdrożenie: 12 gotowych kolekcji, wymiana treści w CMS zamiast pisania kodu od zera",
-          "Dwujęzyczność PL/EN: Payload localization, [locale] routing i helpery URL out of the box",
-          "Integracja z Cloudinary: Automatyczny upload i auto-delete mediów na darmowym tierze",
-          "Bezpieczeństwo: Rate limit Upstash, IP hashing SHA-256, CSRF i honeypot",
-          "Asystent AI dla klientów: Widget czatu oparty na Gemini 2.5 Flash i Vercel AI SDK"
+          "Gotowy szablon i CMS: Strony, usługi i wpisy można edytować w panelu Payload CMS bez zmiany kodu.",
+          "Interaktywna mapa tras: Na globusie 3D można wybrać trasę i przejść do zapytania o wycenę przewozu.",
+          "Wersje PL i EN: Menu, adresy podstron i treści są obsługiwane w obu językach.",
+          "Biblioteka mediów: Pliki dodane w panelu trafiają do Cloudinary.",
+          "Asystent AI: Czat korzystający z Groq odpowiada na pytania o ofertę i może przekazać prośbę o kontakt."
         ],
-        "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
+        "tech": ["Next.js 16", "Payload CMS 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Three.js", "Framer Motion", "Vercel AI SDK", "Groq"]
       },
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
@@ -491,8 +491,8 @@
         "goal": "Uniwersalny szablon strony internetowej w Next.js na przykładzie firmy budowlanej.",
         "description": "BudMax pokazuje, jak uniwersalny szablon Next.js można dopasować do firmy budowlanej. Demo łączy animowaną opowieść o budowie i interaktywny dom 3D z ofertą, galerią realizacji i dziennikiem. Cała strona jest dostępna po polsku i angielsku.",
         "highlights": [
-          "Etapy budowy: Przewijanie strony prowadzi przez animowaną historię od fundamentów po wykończony dom.",
-          "Interaktywny dom 3D: Model można obracać, a pomieszczenia w przekroju prowadzą do powiązanych sekcji witryny.",
+          "Storytelling: Przewijanie strony prowadzi przez animowaną historię od fundamentów po wykończony dom.",
+          "Interaktywny model 3D: Model można obracać, a pomieszczenia w przekroju prowadzą do powiązanych sekcji witryny.",
           "Wersje PL i EN: Menu, treści i metadane mają osobne wersje językowe.",
           "Statyczny eksport Next.js: Projekt generuje gotowe strony HTML do publikacji w Cloudflare Pages."
         ],

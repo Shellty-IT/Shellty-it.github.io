@@ -14,7 +14,7 @@ import {
 } from './featureIcons/promptCoach';
 import { CookingTimerIcon, IngredientPotIcon, OfflinePhoneIcon } from './featureIcons/pwaCookbook';
 import { AdminVoteIcon, ContainerIcon, ImageUploadIcon, MvcStructureIcon } from './featureIcons/shelltyBlog';
-import { CloudMediaIcon, QuickLaunchIcon, RateLimitShieldIcon, SiteAssistantIcon } from './featureIcons/shelltyCMS';
+import { CloudMediaIcon, QuickLaunchIcon, RouteGlobeIcon, SiteAssistantIcon } from './featureIcons/shelltyCMS';
 import { LiveBoardIcon, PipelineIcon, PushNotificationIcon, TokenRotationIcon } from './featureIcons/shelltyKanban';
 import {
     ConversationQualityIcon, CoursePathIcon, ProductEcosystemIcon, SpacedRepetitionIcon,
@@ -83,6 +83,7 @@ const PROJECTS = [
         image: ppFastenersThumbnail,
         imageEn: ppFastenersThumbnailEn,
         demoLink: 'https://ppfasteners.pl/',
+        demoLinkEn: 'https://ppfasteners.pl/en/',
         highlightIcons: [WorkshopThemeIcon, NailGunModelIcon, ProductAdvisorIcon],
         year: '2026',
     },
@@ -150,13 +151,14 @@ const PROJECTS = [
     {
         id: "shelltyCMS",
         slug: 'transeuro-logistics',
-        categories: ['sites', 'ai', 'wordpress'],
+        categories: ['sites', 'ai'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
         demoLink: 'https://cms.shellty.pl/',
+        demoLinkEn: 'https://cms.shellty.pl/en',
         githubLink: null,
         videoLink: 'https://vimeo.com/1213704067',
-        highlightIcons: [QuickLaunchIcon, PolishEnglishIcon, CloudMediaIcon, RateLimitShieldIcon, SiteAssistantIcon],
+        highlightIcons: [QuickLaunchIcon, RouteGlobeIcon, PolishEnglishIcon, CloudMediaIcon, SiteAssistantIcon],
         year: '2026',
     },
     {
@@ -166,6 +168,7 @@ const PROJECTS = [
         image: budmaxThumbnail,
         imageEn: budmaxThumbnailEn,
         demoLink: 'https://budmax.shellty.pl/',
+        demoLinkEn: 'https://budmax.shellty.pl/en/',
         githubLink: null,
         highlightIcons: [BudMaxBuildIcon, BudMaxHouseIcon, BudMaxLanguagesIcon, BudMaxExportIcon],
         year: '2026',
@@ -290,12 +293,13 @@ const PROJECTS = [
 ];
 
 export function getProjects(t, language) {
-    return PROJECTS.map(({ imageEn, coverVideoEn, highlightIcons, hasSetupNote, ...project }) => {
+    return PROJECTS.map(({ imageEn, coverVideoEn, demoLinkEn, highlightIcons, hasSetupNote, ...project }) => {
         const key = `portfolio.projects.${project.id}`;
         return {
             ...project,
             image: language === 'en' && imageEn ? imageEn : project.image,
             coverVideo: language === 'en' ? coverVideoEn : project.coverVideo,
+            demoLink: language === 'en' && demoLinkEn ? demoLinkEn : project.demoLink,
             title: t(`${key}.title`),
             status: t(`${key}.status`, { defaultValue: '' }),
             description: t(`${key}.description`),

@@ -22,14 +22,17 @@ export const CloudMediaIcon = () => (
     </FeatureIcon>
 );
 
-export const RateLimitShieldIcon = () => (
+export const RouteGlobeIcon = () => (
     <FeatureIcon>
-        <path className="feature-icon__body" d="M48 3l38 13v28c0 23-15 39-38 49C25 83 10 67 10 44V16z" />
-        <path className="feature-icon__shape" d="M66.3 37.6A28 28 0 0 1 76 58H67.5A19.5 19.5 0 0 0 60.7 44.1z" />
+        <circle className="feature-icon__body" cx="48" cy="48" r="41" />
+        <ellipse className="feature-icon__trace" cx="48" cy="48" rx="19" ry="41" />
+        <path className="feature-icon__trace" d="M9 48h78M17 25q31 17 62 0M17 71q31-17 62 0" />
         <circle className="feature-icon__glow" cx="48" cy="48" r="36" />
-        <path className="feature-icon__accent" d="M20 58A28 28 0 0 1 60.7 33.1L56.9 40.7A19.5 19.5 0 0 0 28.5 58z" />
-        <path className="feature-icon__accent-line" d="M48 60l8.5-13" />
-        <circle className="feature-icon__accent" cx="48" cy="60" r="6" />
+        <path className="feature-icon__accent-line" d="M22 56Q30 28 49 33T77 46M49 33Q66 44 59 69" />
+        <circle className="feature-icon__accent" cx="22" cy="56" r="4" />
+        <circle className="feature-icon__accent" cx="49" cy="33" r="5" />
+        <circle className="feature-icon__accent" cx="77" cy="46" r="4" />
+        <circle className="feature-icon__accent" cx="59" cy="69" r="4" />
     </FeatureIcon>
 );
 
