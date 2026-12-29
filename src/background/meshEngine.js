@@ -99,6 +99,7 @@ class MeshEngine {
         this.visible = true;
         this.hidden = false;
         this.cells = [];
+        this.fusionCells = [];
         this.candidates = [];
         this.gridCount = 0;
         this._spawn = [];
@@ -169,6 +170,7 @@ class MeshEngine {
         this.gW = Math.max(1, Math.ceil((this.W + 240) / this.P.linkDist));
         this.gH = Math.max(1, Math.ceil((this.H + 240) / this.P.linkDist));
         this.cells = Array.from({ length: this.gW * this.gH }, () => []);
+        this.fusionCells.length = 0;
         this.gridCount = 0;
         this.candidates.length = 0;
     }
@@ -209,7 +211,7 @@ class MeshEngine {
     }
 
     _grid() {
-        const { nodes, cells, gW, gH, candidates } = this;
+        const { nodes, cells, gW, gH, candidates, fusionCells } = this;
         const size = this.P.linkDist;
         let changed = nodes.length !== this.gridCount;
         for (let i = 0; i < nodes.length; i++) {
@@ -228,9 +230,11 @@ class MeshEngine {
         for (const cell of cells) cell.length = 0;
         for (const node of nodes) cells[node.cell].push(node);
         candidates.length = 0;
+        fusionCells.length = 0;
         for (let ci = 0; ci < cells.length; ci++) {
             const current = cells[ci];
             if (!current.length) continue;
+            if (current.length > 1) fusionCells.push(current);
             const cx = ci % gW, cy = (ci / gW) | 0;
             for (let i = 0; i < current.length; i++) {
                 const node = current[i];
@@ -263,7 +267,7 @@ class MeshEngine {
     }
 
     _fuse(dt) {
-        for (const A of this.cells) {
+        for (const A of this.fusionCells) {
             for (let i = 0; i < A.length; i++) {
                 const a = A[i]; if (a.dead || a.cd > 0 || a === this.drag) continue;
                 for (let j = i + 1; j < A.length; j++) {

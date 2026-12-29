@@ -47,9 +47,11 @@ const waves = Array.from({ length: 5 }, (_, i) => {
 });
 
 function relief(place) {
-    return waves.reduce((sum, { place: way, bend, shift, share }) => (
-        sum + share * Math.sin(dot(place, way) + shift + 1.4 * Math.sin(dot(place, bend)))
-    ), 0);
+    let sum = 0;
+    for (const { place: way, bend, shift, share } of waves) {
+        sum += share * Math.sin(dot(place, way) + shift + 1.4 * Math.sin(dot(place, bend)));
+    }
+    return sum;
 }
 
 function ringed() {
@@ -304,12 +306,15 @@ export function drawLands(icons) {
     return { data: lands, width: MASK, height: MASK * 2 };
 }
 
-export function buildIcon(svg, cells) {
+export function createIconMask(svg) {
     const data = drawIcon(svg);
-    const inside = (u, v) => {
+    return (u, v) => {
         const x = Math.round((u + 1) / 2 * MASK), y = Math.round((v + 1) / 2 * MASK);
         return x >= 0 && y >= 0 && x < MASK && y < MASK && data[(y * MASK + x) * 4 + 3] > 127;
     };
+}
+
+export function buildIcon(inside, cells) {
     const step = 2 / cells, rim = 1 / 37;
     const points = [];
     for (let row = 0; row < cells; row++) {

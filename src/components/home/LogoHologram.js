@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { decodeModel, loadField, loadModel } from '../sectionIcon/particleModel';
+import { loadField, loadModel } from '../sectionIcon/particleModel';
 import logo3d from '../../assets/logo/logo_3d.webp';
 import logo3dGlow from '../../assets/logo/logo_3d_glow.webp';
 import circuitModel from '../../assets/logo/particles/circuit.bin';
@@ -60,7 +60,7 @@ export default function LogoHologram() {
 
         const prepare = () => {
             resources ??= Promise.all([
-                import('../contact/profileParticles'),
+                import('./hologram'),
                 Promise.all(FIELDS.map(loadField)),
                 ...HOLOGRAMS.map(url => loadModel(url, signal)),
             ]).catch(error => {
@@ -75,11 +75,9 @@ export default function LogoHologram() {
         });
 
         const open = async () => {
-            const [engine, fields, ...models] = await prepare();
+            const [{ createHologram }, fields, ...models] = await prepare();
             if (signal.aborted) return;
-            particles = engine.createProfileParticles(canvas.current, models, {
-                glass: false, fill: 1, density: .6, maxCount: 60000, glow: .035, sample: decodeModel, formed: true, fields, physics: 'hologram',
-            });
+            particles = createHologram(canvas.current, models, fields);
         };
 
         const close = () => {
