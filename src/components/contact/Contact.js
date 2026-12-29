@@ -7,10 +7,10 @@ import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import { recordVisit } from "../../analytics/visit";
 import { submitErrorMessage } from "../leadQualifier/PhoneStep";
-import { FaPaperPlane } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
-import SocialProfiles from "./SocialProfiles";
+import SocialPlanets from "./SocialPlanets";
 import ContactEnvelope from "./ContactEnvelope";
+import SendButton from "./SendButton";
 
 const MAX_MESSAGE_LENGTH = 4000;
 const EMPTY_FORM = { name: "", email: "", message: "" };
@@ -223,12 +223,11 @@ export default function Contact() {
                                 />
 
                                 <div className="contact-send">
-                                    <button type="submit" disabled={status.loading}>
-                                        <FaPaperPlane />
+                                    <SendButton sending={status.loading} sent={status.ok}>
                                         {status.loading
                                             ? t("contact.buttons.sending")
                                             : t("contact.buttons.send")}
-                                    </button>
+                                    </SendButton>
 
                                     <p className="privacy-note">
                                         {t("contact.privacyNote.text")}{" "}
@@ -258,7 +257,7 @@ export default function Contact() {
                     </div>
 
                     <aside className="contact-side">
-                        <SocialProfiles />
+                        <SocialPlanets />
                     </aside>
                 </div>
 

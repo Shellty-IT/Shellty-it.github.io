@@ -2,16 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import SectionIcon from './SectionIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { createProfileParticles } from '../contact/profileParticles';
-import { decodeModel } from './particleModel';
+import { decodeModel, loadModel } from './particleModel';
 import './ParticleIcon.css';
 
-async function loadAsset(url, signal) {
-    const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
-    return response.arrayBuffer();
-}
-
-export default function ParticleIcon({ className, nodes, icon, glow, size, models, label }) {
+export default function ParticleIcon({ className, nodes, icon, glow, size, models, label, sway, swayPeriod }) {
     const canvas = useRef(null);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
@@ -29,14 +23,15 @@ export default function ParticleIcon({ className, nodes, icon, glow, size, model
         };
         const load = async () => {
             for (const { url } of models) {
-                const points = await loadAsset(url, loading.signal);
+                const points = await loadModel(url, loading.signal);
                 if (loading.signal.aborted) return;
                 if (particles) {
                     particles.add(points);
                 } else {
                     particles = createProfileParticles(canvas.current, [points], {
                         glass: false, fill: 1, density: .45, glow: .035, sample: decodeModel,
-                        twofold: models.map(model => model.twofold),
+                        twofold: models.map(model => model.twofold), sway, swayPeriod,
+                        physics: 'scattered',
                     });
                     if (!particles) return;
                 }
@@ -52,7 +47,7 @@ export default function ParticleIcon({ className, nodes, icon, glow, size, model
             stage.removeEventListener('click', showNext);
             particles?.destroy();
         };
-    }, [reduced, models]);
+    }, [reduced, models, sway, swayPeriod]);
 
     return (
         <div className={`particle-icon ${className}`}>

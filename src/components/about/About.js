@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useCallback } from "react";
 import "./About.css";
+import { ReactComponent as LocationIcon } from "../../assets/icons/bio/lokalizacja.svg";
+import { ReactComponent as WorkStatusIcon } from "../../assets/icons/bio/status-zawodowy.svg";
+import { ReactComponent as LanguagesIcon } from "../../assets/icons/bio/jezyki.svg";
+import { ReactComponent as EducationIcon } from "../../assets/icons/bio/wyksztalcenie.svg";
 import {
-    FaMapMarkerAlt,
-    FaBriefcase,
-    FaLanguage,
     FaEnvelope,
     FaGithub,
     FaLinkedin,
-    FaGraduationCap,
 } from "react-icons/fa";
 import { useTranslation, Trans } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
+import { BriefcaseIcon, EnvelopeIcon } from "../ctaButton/CtaIcons";
 import ParticleIcon from "../sectionIcon/ParticleIcon";
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { setBackgroundPaused } from "../../background/backgroundPause";
@@ -21,10 +22,6 @@ import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
 import portraitModel from "../../assets/icons/about/portrait.bin";
 import helixModel from "../../assets/icons/about/helix.bin";
-import portfolioIcon from "../../assets/icons/about/portfolio_cta.webp";
-import portfolioGlow from "../../assets/icons/about/portfolio_cta_glow.webp";
-import contactIcon from "../../assets/icons/contact/contact_cta.webp";
-import contactGlow from "../../assets/icons/contact/contact_cta_glow.webp";
 
 import responsibilityIcon from "../../assets/icons/responsibility/responsibility.webp";
 import responsibilityGlow from "../../assets/icons/responsibility/responsibility_glow.webp";
@@ -285,8 +282,7 @@ const About = () => {
                                 <CtaButton
                                     to="/portfolio/#portfolio"
                                     variant="primary"
-                                    icon={portfolioIcon}
-                                    iconGlow={portfolioGlow}
+                                    Icon={BriefcaseIcon}
                                     kicker={t("about.cta.portfolioKicker")}
                                     title={t("about.cta.portfolioTitle")}
                                     arrow
@@ -294,8 +290,7 @@ const About = () => {
 
                                 <CtaButton
                                     to="/contact/#contact"
-                                    icon={contactIcon}
-                                    iconGlow={contactGlow}
+                                    Icon={EnvelopeIcon}
                                     kicker={t("about.cta.contactKicker")}
                                     title={t("about.cta.contactTitle")}
                                 />
@@ -341,7 +336,7 @@ const About = () => {
                             {/* Fakty */}
                             <div className="about__fact">
                                 <span className="ic">
-                                    <FaMapMarkerAlt />
+                                    <LocationIcon aria-hidden="true" focusable="false" />
                                 </span>
                                 <div>
                                     <h4>{t("about.facts.locationTitle")}</h4>
@@ -351,7 +346,7 @@ const About = () => {
 
                             <div className="about__fact">
                                 <span className="ic">
-                                    <FaBriefcase />
+                                    <WorkStatusIcon aria-hidden="true" focusable="false" />
                                 </span>
                                 <div>
                                     <h4>{t("about.facts.statusTitle")}</h4>
@@ -361,7 +356,7 @@ const About = () => {
 
                             <div className="about__fact">
                                 <span className="ic">
-                                    <FaLanguage />
+                                    <LanguagesIcon aria-hidden="true" focusable="false" />
                                 </span>
                                 <div>
                                     <h4>{t("about.facts.languagesTitle")}</h4>
@@ -371,7 +366,7 @@ const About = () => {
 
                             <div className="about__fact">
                                 <span className="ic">
-                                    <FaGraduationCap />
+                                    <EducationIcon aria-hidden="true" focusable="false" />
                                 </span>
                                 <div>
                                     <h4>{t("about.facts.educationTitle")}</h4>

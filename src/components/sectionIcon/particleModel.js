@@ -3,6 +3,39 @@ const BYTES = 9;
 const UNFACED = -128;
 const unpack = (value, bits) => ((value & (1 << bits) - 1) / ((1 << bits) - 1) * 2 - 1) * RANGE;
 
+export async function loadModel(url, signal) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
+    return response.arrayBuffer();
+}
+
+export async function loadField(url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const { naturalWidth: size } = image;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const source = context.getImageData(0, 0, size, size).data;
+    const data = new Uint8Array(size * size * 4);
+    const depth = (x, y) => source[(Math.min(size - 1, Math.max(0, y)) * size + Math.min(size - 1, Math.max(0, x))) * 4];
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const at = (y * size + x) * 4;
+            const dx = depth(x + 1, y) - depth(x - 1, y);
+            const dy = depth(x, y + 1) - depth(x, y - 1);
+            const length = Math.hypot(dx, dy) || 1;
+            data[at] = source[at];
+            data[at + 1] = Math.round((dx / length + 1) * 127.5);
+            data[at + 2] = Math.round((dy / length + 1) * 127.5);
+            data[at + 3] = source[at + 1];
+        }
+    }
+    return { size, data };
+}
+
 export function decodeModel(buffer, count) {
     const total = buffer.byteLength / BYTES;
     const positions = new Uint32Array(buffer, 0, total);

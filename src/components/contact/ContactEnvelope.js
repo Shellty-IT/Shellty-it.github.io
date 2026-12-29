@@ -33,6 +33,8 @@ export default function ContactEnvelope() {
             icon={contactIcon}
             glow={contactGlow}
             models={ICON_MODELS}
+            sway={.3}
+            swayPeriod={13000}
         />
     );
 }

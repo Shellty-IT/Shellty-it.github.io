@@ -44,7 +44,7 @@
       "projects": { "num": "10+", "label": "projektów własnych" },
       "hybrid": { "num": "2 w 1", "label": "programista + informatyk" }
     },
-    "logoGlowLabel": "Podświetlenie logo Shellty",
+    "logoFormLabel": "Zmień formę logo Shellty",
     "caption": "Technologiczny partner Twojego biznesu",
     "scroll": {
       "aria": "Przewiń do sekcji About",

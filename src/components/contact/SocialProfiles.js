@@ -1,28 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaGithub, FaInstagram, FaLinkedin, FaFacebookF } from 'react-icons/fa';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { createProfileParticles } from './profileParticles';
+import { profiles } from './profiles';
 import './SocialProfiles.css';
-
-const profiles = [
-    {
-        name: 'LinkedIn', Icon: FaLinkedin, handle: 'Tomasz Skorupski',
-        href: 'https://www.linkedin.com/in/tomasz-skorupski-shellty/',
-    },
-    {
-        name: 'GitHub', Icon: FaGithub, handle: 'Shellty-IT',
-        href: 'https://github.com/Shellty-IT',
-    },
-    {
-        name: 'Instagram', Icon: FaInstagram, handle: '@skorupski.tomek',
-        href: 'https://www.instagram.com/skorupski.tomek/',
-    },
-    {
-        name: 'Facebook', Icon: FaFacebookF, handle: 'Shellty',
-        href: 'https://www.facebook.com/profile.php?id=61591840655522',
-    },
-];
 
 const ARROW_STEPS = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 const HEXAGON = 'M28 2 53 16.5v29L28 60 3 45.5v-29Z';

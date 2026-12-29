@@ -245,20 +245,30 @@
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: rgba(12, 192, 255, .08);
-    border: 1px solid rgba(12, 192, 255, .18);
-    color: #0cc0ff;
+    background: #102737;
+    border: 1px solid #24536c;
+    color: var(--accent);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
-.about__fact svg {
-    color: #0cc0ff;
-    font-size: 1.1rem;
-    transition: filter 0.3s ease, transform 0.3s ease;
+.about__fact:focus-within .ic {
+    background: #163449;
+    border-color: #3b8aa6;
+    color: #7df0ff;
 }
 
-.about__fact:hover svg {
-    filter: drop-shadow(0 0 5px rgba(12, 192, 255, .8));
-    transform: scale(1.1);
+@media (hover: hover) {
+    .about__fact:hover .ic {
+        background: #163449;
+        border-color: #3b8aa6;
+        color: #7df0ff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about__fact .ic {
+        transition: none;
+    }
 }
 
 .about__fact h4 {

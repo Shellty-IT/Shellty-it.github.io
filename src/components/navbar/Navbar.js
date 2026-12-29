@@ -3,13 +3,10 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './Navbar.css';
 import SoundToggle from './SoundToggle';
-import GlowIcon from '../glowIcon/GlowIcon';
+import NavbarLogo from './NavbarLogo';
 import { changeLanguage } from '../../i18n';
 import { useDialogKeys } from '../../hooks/useDialog';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-
-import homeIcon from '../../assets/icons/home/home.webp';
-import homeGlow from '../../assets/icons/home/home_glow.webp';
 
 const LanguageSwitcher = ({ className, label, language, onChange }) => (
     <div className={className} data-lang={language} role="group" aria-label={label}>
@@ -98,12 +95,7 @@ const Navbar = () => {
                     aria-label={t('logo.ariaLabel')}
                     onClick={closeMenu}
                 >
-                    <GlowIcon
-                        src={homeIcon}
-                        srcGlow={homeGlow}
-                        alt=""
-                        className="logo-glow-icon"
-                    />
+                    <NavbarLogo />
                     <span className="logo-text">
                         <span className="logo-text-shell">Shell</span>
                         <span className="logo-text-ty">ty</span>

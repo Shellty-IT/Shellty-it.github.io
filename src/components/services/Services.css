@@ -298,16 +298,46 @@
     margin-bottom: 10px;
 }
 
+.svc-card__icon,
+.svc-step__icon,
+.svc-why .ic {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #102737;
+    border: 1px solid #24536c;
+    color: var(--accent);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.svc-card:focus-within .svc-card__icon {
+    background: #163449;
+    border-color: #3b8aa6;
+    color: #7df0ff;
+}
+
+@media (hover: hover) {
+    .svc-card:hover .svc-card__icon,
+    .svc-step:hover .svc-step__icon,
+    .svc-why:hover .ic {
+        background: #163449;
+        border-color: #3b8aa6;
+        color: #7df0ff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svc-card__icon,
+    .svc-step__icon,
+    .svc-why .ic {
+        transition: none;
+    }
+}
+
 .svc-card__icon {
     width: 40px;
     height: 40px;
-    display: grid;
-    place-items: center;
     border-radius: 10px;
-    background: radial-gradient(circle at 30% 30%, rgba(12, 192, 255, 0.18), rgba(12, 192, 255, 0.04) 70%);
-    border: 1px solid rgba(12, 192, 255, 0.18);
-    color: #0cc0ff;
-    font-size: 18px;
 }
 
 .svc-card__num {
@@ -408,7 +438,13 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    margin-bottom: 48px;
+    margin: 0 0 48px;
+    padding: 0;
+    list-style: decimal;
+}
+
+.svc-step::marker {
+    color: transparent;
 }
 
 .svc-step {
@@ -424,17 +460,23 @@
     background: rgba(12, 192, 255, 0.035);
 }
 
-.svc-step__n {
+.svc-step__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.svc-step__icon {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(12, 192, 255, 0.4);
-    display: grid;
-    place-items: center;
+}
+
+.svc-step__n {
     font-family: 'Orbitron', sans-serif;
     font-size: 12px;
-    color: #0cc0ff;
-    margin-bottom: 12px;
+    color: var(--accent);
 }
 
 .svc-step__title {
@@ -477,14 +519,7 @@
 .svc-why .ic {
     width: 38px;
     height: 38px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
     border-radius: 9px;
-    background: radial-gradient(circle at 30% 30%, rgba(12, 192, 255, 0.15), rgba(12, 192, 255, 0.03) 70%);
-    border: 1px solid rgba(12, 192, 255, 0.15);
-    color: #0cc0ff;
-    font-size: 16px;
 }
 
 .svc-why h3 {
@@ -650,35 +685,16 @@
     box-shadow: 0 8px 28px rgba(12, 192, 255, 0.3);
 }
 
-/*
- * ─── ROZMIAR IKONY ───
- * JEDEN parametr do zmiany: --icon-scale (domyślnie 1.4 = wizualnie 42px).
- * .svc .btn-icon ma stały footprint 30px w layoucie (przycisk się nie rusza),
- * obrazki są tylko wizualnie skalowane transformem.
- */
 .svc .btn-icon {
-    --icon-scale: 1.4;
-    position: relative;
     display: inline-flex;
+    margin: 0 4px 0 -4px;
     width: 30px;
     height: 30px;
     flex-shrink: 0;
 }
 
-.svc .btn-icon img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    transform: scale(var(--icon-scale));
-    transition: filter 0.3s ease;
-}
-
-.svc .btn:hover .btn-icon img {
-    filter: brightness(1.6) saturate(1.1);
+.svc-cta .btn--primary .cta-icon {
+    transform: scale(1.45);
 }
 
 #services {

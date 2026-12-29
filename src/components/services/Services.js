@@ -2,17 +2,23 @@ import React, { useMemo, useState } from 'react';
 import { HashLink } from 'react-router-hash-link';
 import { useTranslation } from 'react-i18next';
 import {
-    FaWindowMaximize,
-    FaLayerGroup,
-    FaScrewdriverWrench,
-    FaHeadset,
     FaUserGroup,
     FaStar,
     FaQuoteLeft,
-    FaComments,
-    FaSliders,
 } from 'react-icons/fa6';
 import './Services.css';
+import { ReactComponent as WebsiteIcon } from '../../assets/icons/services/section-icons/strony-internetowe.svg';
+import { ReactComponent as WebAppsIcon } from '../../assets/icons/services/section-icons/aplikacje-webowe.svg';
+import { ReactComponent as CodeFixesIcon } from '../../assets/icons/services/section-icons/pomoc-programistyczna.svg';
+import { ReactComponent as ItSupportIcon } from '../../assets/icons/services/section-icons/wsparcie-it.svg';
+import { ReactComponent as ConversationIcon } from '../../assets/icons/services/section-icons/rozmowa.svg';
+import { ReactComponent as PlanIcon } from '../../assets/icons/services/section-icons/wycena-i-plan.svg';
+import { ReactComponent as DevelopmentIcon } from '../../assets/icons/services/section-icons/realizacja.svg';
+import { ReactComponent as DeploymentIcon } from '../../assets/icons/services/section-icons/wdrozenie-i-wsparcie.svg';
+import { ReactComponent as CodeAndInfrastructureIcon } from '../../assets/icons/services/section-icons/programista-i-informatyk.svg';
+import { ReactComponent as DirectContactIcon } from '../../assets/icons/services/section-icons/bezposredni-kontakt.svg';
+import { ReactComponent as LivePortfolioIcon } from '../../assets/icons/services/section-icons/dzialajace-portfolio.svg';
+import { ReactComponent as TailoredApproachIcon } from '../../assets/icons/services/section-icons/indywidualne-podejscie.svg';
 import VideoModal from '../video/VideoModal';
 import SectionTitle from '../sectionTitle/SectionTitle';
 import RequestButton from '../requestButton/RequestButton';
@@ -22,7 +28,7 @@ import ParticleIcon from '../sectionIcon/ParticleIcon';
 import servicesIcon from '../../assets/icons/services/services.webp';
 import toolsModel from '../../assets/icons/services/tools.bin';
 import gearModel from '../../assets/icons/services/gear.bin';
-import contactGlow from '../../assets/icons/contact/contact_cta_glow.webp';
+import { EnvelopeIcon } from '../ctaButton/CtaIcons';
 import showreelThumbnail from '../../assets/thumbnails/services-video.webp';
 
 const NODE_POINTS = [
@@ -37,19 +43,14 @@ const NODE_POINTS = [
     { id: 8, x: '78%', y: '78%' },
 ];
 
-const CompassIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" style={{ width: '1em', height: '1em' }}>
-        <path d="M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm188.3-108.9c-7.6 3.5-13.3 10.6-14.8 19.1l-24 136c-2.3 12.9 4.8 25.7 17 30.7l128 52c7.7 3.1 16.4 2.1 23.2-2.7s10.8-12.8 10.5-21.2l-4-112c-.2-5.8-2.5-11.3-6.5-15.5L224.7 142.6c-6.2-6.5-15.3-9.1-24.4-5.5z" />
-    </svg>
-);
-
 const CARDS = [
-    { Icon: FaWindowMaximize, service: 'website' },
-    { Icon: FaLayerGroup, service: 'app' },
-    { Icon: FaScrewdriverWrench, service: 'fixes' },
-    { Icon: FaHeadset, service: 'it' },
+    { Icon: WebsiteIcon, service: 'website' },
+    { Icon: WebAppsIcon, service: 'app' },
+    { Icon: CodeFixesIcon, service: 'fixes' },
+    { Icon: ItSupportIcon, service: 'it' },
 ];
-const WHY_ICONS = [FaLayerGroup, FaComments, CompassIcon, FaSliders];
+const STEP_ICONS = [ConversationIcon, PlanIcon, DevelopmentIcon, DeploymentIcon];
+const WHY_ICONS = [CodeAndInfrastructureIcon, DirectContactIcon, LivePortfolioIcon, TailoredApproachIcon];
 const ICON_MODELS = [
     { url: toolsModel, twofold: false },
     { url: gearModel, twofold: false },
@@ -96,7 +97,7 @@ const Services = () => {
     const cards = CARDS.map(({ Icon, service }, i) => {
         const key = `services.card${i + 1}`;
         return {
-            icon: <Icon />,
+            icon: <Icon aria-hidden="true" focusable="false" />,
             service,
             num: String(i + 1).padStart(2, '0'),
             kicker: t(`${key}.kicker`),
@@ -106,14 +107,15 @@ const Services = () => {
         };
     });
 
-    const steps = [1, 2, 3, 4].map((n) => ({
-        n: String(n),
-        title: t(`services.step${n}.title`),
-        desc: t(`services.step${n}.desc`),
+    const steps = STEP_ICONS.map((Icon, i) => ({
+        n: i + 1,
+        icon: <Icon aria-hidden="true" focusable="false" />,
+        title: t(`services.step${i + 1}.title`),
+        desc: t(`services.step${i + 1}.desc`),
     }));
 
     const whys = WHY_ICONS.map((Icon, i) => ({
-        icon: <Icon />,
+        icon: <Icon aria-hidden="true" focusable="false" />,
         title: t(`services.why${i + 1}.title`),
         desc: t(`services.why${i + 1}.desc`),
     }));
@@ -179,15 +181,18 @@ const Services = () => {
                     <span className="rule" />
                 </div>
 
-                <div className="svc-steps">
+                <ol className="svc-steps">
                     {steps.map((step) => (
-                        <div key={step.n} className="svc-step">
-                            <div className="svc-step__n">{step.n}</div>
+                        <li key={step.n} className="svc-step">
+                            <div className="svc-step__head">
+                                <span className="svc-step__icon">{step.icon}</span>
+                                <span className="svc-step__n" aria-hidden="true">{step.n}</span>
+                            </div>
                             <h3 className="svc-step__title">{step.title}</h3>
                             <p className="svc-step__desc">{step.desc}</p>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ol>
 
                 <div className="svc-block-head">
                     <span className="num">02</span>
@@ -248,7 +253,7 @@ const Services = () => {
                     </div>
                     <HashLink smooth to="/contact/#contact" className="btn btn--primary">
                         <span className="btn-icon" aria-hidden="true">
-                            <img src={contactGlow} alt="" width="30" height="30" />
+                            <EnvelopeIcon />
                         </span>
                         {t('services.ctaBtn')}
                     </HashLink>

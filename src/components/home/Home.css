@@ -133,7 +133,6 @@
 }
 
 .hero__cta .btn-cta {
-    --icon-scale: 1.1025;
     min-height: 70px;
     gap: 10px;
     padding: 12px;
@@ -142,6 +141,7 @@
 .hero__cta .btn-cta__icon {
     width: 34px;
     height: 34px;
+    margin-right: 4px;
 }
 
 .hero__cta .btn-cta__text {
@@ -292,13 +292,6 @@
     height: 40.8px;
 }
 
-@media (hover: none) and (pointer: coarse) and (max-width: 560px),
-       (hover: none) and (pointer: coarse) and (max-height: 480px) {
-    .hero__services-link.btn-cta .btn-cta__icon-base {
-        opacity: 0.2;
-    }
-}
-
 .hero__services-link .btn-cta__text {
     flex: 1;
 }
@@ -344,9 +337,8 @@
 
 .hero-logo {
     display: flex;
-    width: 112%;
+    width: 100%;
     aspect-ratio: 1;
-    margin: 0 -6%;
     padding: 0;
     border: 0;
     background: none;
@@ -430,7 +422,7 @@
     color: #0cc0ff;
 }
 
-.hero-logo--lit + .visual-logo-text {
+.logo-hologram:is(:has(.hero-logo--lit), .logo-hologram--projected) + .visual-logo-text {
     filter: drop-shadow(0 0 8px rgba(12, 192, 255, 0.6));
 }
 
@@ -474,11 +466,6 @@
 
     .visual-card:hover {
         transform: none;
-    }
-
-    .hero-logo {
-        width: 92%;
-        margin: 0 auto;
     }
 
     .visual-logo-text {
@@ -587,11 +574,6 @@
         width: auto;
         padding: 0;
         text-align: left;
-    }
-
-    .hero-logo {
-        grid-row: span 2;
-        width: 76px;
     }
 
     .visual-logo-text {

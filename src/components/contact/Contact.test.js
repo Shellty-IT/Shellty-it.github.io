@@ -46,40 +46,20 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
-    it('cycles the large icon and keeps the selected link in sync', () => {
+    it('links every social profile directly', () => {
         renderContact();
-        const stage = screen.getByRole('button', { name: /Następny profil/ });
-        for (const name of ['GitHub', 'Instagram', 'Facebook', 'LinkedIn']) {
-            fireEvent.click(stage);
-            expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
-            expect(screen.getByRole('link', { name: new RegExp(name) })).toBeInTheDocument();
+        const links = {
+            LinkedIn: 'https://www.linkedin.com/in/tomasz-skorupski-shellty/',
+            GitHub: 'https://github.com/Shellty-IT',
+            Instagram: 'https://www.instagram.com/skorupski.tomek/',
+            Facebook: 'https://www.facebook.com/profile.php?id=61591840655522',
+        };
+        for (const [name, href] of Object.entries(links)) {
+            const link = screen.getByRole('link', { name: new RegExp(name) });
+            expect(link).toHaveAttribute('href', href);
+            expect(link).toHaveAttribute('target', '_blank');
+            expect(link).toHaveAttribute('rel', 'noopener noreferrer');
         }
-        expect(submitLead).not.toHaveBeenCalled();
-    });
-
-    it('keeps the selected social link when tabbing past other choices', () => {
-        renderContact();
-        const choose = name => screen.getByRole('button', { name });
-        const profile = name => screen.getByRole('link', { name: new RegExp(name) });
-        expect(choose('LinkedIn')).toHaveAttribute('aria-pressed', 'true');
-        expect(profile('LinkedIn')).toHaveAttribute('href', 'https://www.linkedin.com/in/tomasz-skorupski-shellty/');
-        fireEvent.click(choose('GitHub'));
-        fireEvent.focus(choose('Instagram'));
-        expect(choose('LinkedIn')).toHaveAttribute('aria-pressed', 'false');
-        expect(choose('GitHub')).toHaveAttribute('aria-pressed', 'true');
-        expect(profile('GitHub')).toHaveAttribute('href', 'https://github.com/Shellty-IT');
-        fireEvent.click(choose('Instagram'));
-        expect(profile('Instagram')).toHaveAttribute('href', 'https://www.instagram.com/skorupski.tomek/');
-        fireEvent.click(choose('Facebook'));
-        expect(profile('Facebook')).toHaveAttribute('href', 'https://www.facebook.com/profile.php?id=61591840655522');
-        expect(profile('Facebook')).toHaveAttribute('rel', 'noopener noreferrer');
-        fireEvent.keyDown(choose('Facebook'), { key: 'ArrowRight' });
-        expect(choose('LinkedIn')).toHaveFocus();
-        expect(screen.getByText('Tomasz Skorupski')).toBeInTheDocument();
-        fireEvent.keyDown(choose('LinkedIn'), { key: 'ArrowLeft' });
-        expect(choose('Facebook')).toHaveFocus();
-        expect(screen.getByText('Shellty')).toBeInTheDocument();
-        expect(submitLead).not.toHaveBeenCalled();
     });
 
     it('describes missing and invalid fields only once they have an error', () => {

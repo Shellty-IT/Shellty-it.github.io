@@ -8,7 +8,6 @@
     left: -42%;
     width: 184%;
     height: 128%;
-    z-index: 4;
     cursor: pointer;
     touch-action: pan-y pinch-zoom;
 }
@@ -19,6 +18,7 @@
 
 .particle-icon__trigger {
     position: absolute;
+    z-index: 4;
     inset: 0;
     width: 100%;
     background: transparent;
@@ -32,17 +32,13 @@
 
 .particle-icon canvas {
     position: absolute;
-    inset: -70px;
-    width: calc(100% + 140px);
-    height: calc(100% + 140px);
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: min(250%, 100vw);
+    height: 280%;
+    translate: -50% -50%;
     pointer-events: none;
-}
-
-@media (max-width: 640px) {
-    .particle-icon canvas {
-        inset: -70px -20px;
-        width: calc(100% + 40px);
-    }
 }
 
 .particle-icon canvas:not([data-ready]) {
