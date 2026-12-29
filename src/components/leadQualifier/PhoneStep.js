@@ -12,10 +12,14 @@ function formatPhone(input) {
     return digits.replace(/(\d{3})(?=\d)/g, '$1 ');
 }
 
+export function submitErrorKey(error) {
+    if (error instanceof LeadApiError && error.status === 429) return 'qualifier.contact.errors.rateLimited';
+    if (error instanceof LeadApiError && error.status === 400) return 'qualifier.contact.errors.invalid';
+    return 'qualifier.contact.errors.network';
+}
+
 export function submitErrorMessage(error, t) {
-    if (error instanceof LeadApiError && error.status === 429) return t('qualifier.contact.errors.rateLimited');
-    if (error instanceof LeadApiError && error.status === 400) return t('qualifier.contact.errors.invalid');
-    return t('qualifier.contact.errors.network');
+    return t(submitErrorKey(error));
 }
 
 function validate(phone, email) {

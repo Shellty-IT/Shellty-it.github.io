@@ -29,61 +29,22 @@
 
 .portfolio-intro {
     max-width: 780px;
-    margin: 14px auto 0;
-    text-align: center;
-}
-
-.portfolio-intro__lead {
-    margin: 0;
-    font-size: 15.5px;
-    line-height: 1.75;
+    margin: 12px auto 0;
+    font-size: .96875rem;
+    line-height: 1.55;
     color: #cbd5e1;
 }
 
-.portfolio-intro__lead b {
-    color: #f1f5f9;
-    font-weight: 600;
+.portfolio-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 12px;
 }
 
-.portfolio-intro__more {
-    max-width: 680px;
-    margin: 12px auto 0;
-    font-size: 14px;
-    line-height: 1.7;
-    color: #94a3b8;
-}
-
-.portfolio-intro__note {
-    display: inline-block;
-    max-width: 680px;
-    margin: 18px 0 0;
-    padding: 10px 16px;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #94a3b8;
-    background: rgba(12, 192, 255, 0.04);
-    border: 1px solid rgba(12, 192, 255, 0.16);
-    border-radius: 10px;
-}
-
-.portfolio-intro .warning-glow:focus-visible {
-    outline: 2px solid rgba(12, 192, 255, 0.75);
-    outline-offset: 3px;
-    border-radius: 2px;
-}
-
-.warning-glow {
-    color: #0cc0ff;
-    font-weight: 700;
-    animation: warning-pulse 2s infinite ease-in-out;
-    display: inline;
-    text-decoration: none;
-}
-
-@keyframes warning-pulse {
-    0%, 100% { opacity: 0.9; }
-    50% { opacity: 1; }
-}
+.portfolio-count { margin: 0; color: var(--fg-mute); font-size: .875rem; }
 
 /* ─── Filtry kategorii ─── */
 .portfolio-filters {
@@ -91,29 +52,19 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 16px;
 }
 
 .portfolio-filter {
     position: relative;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10.5px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    font: 550 .8125rem/1.35 var(--font-ui);
     padding: 7px 14px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: #94a3b8;
-    font-weight: 500;
     cursor: pointer;
     transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .3s ease;
-}
-
-.portfolio-filter::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
 }
 
 .portfolio-filter:hover {
@@ -150,6 +101,9 @@
 }
 
 @media (max-width: 720px) {
+    .portfolio-container { padding-top: 20px; }
+    .portfolio-header { margin-bottom: 20px; }
+
     .projects-grid {
         grid-template-columns: 1fr;
     }

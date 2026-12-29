@@ -333,58 +333,32 @@ const About = () => {
                         {/* Karta faktów */}
                         <div className="about__card">
 
-                            {/* Fakty */}
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <LocationIcon aria-hidden="true" focusable="false" />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.locationTitle")}</h4>
-                                    <p>{t("about.facts.locationValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <WorkStatusIcon aria-hidden="true" focusable="false" />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.statusTitle")}</h4>
-                                    <p>{t("about.facts.statusValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <LanguagesIcon aria-hidden="true" focusable="false" />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.languagesTitle")}</h4>
-                                    <p>{t("about.facts.languagesValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <EducationIcon aria-hidden="true" focusable="false" />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.educationTitle")}</h4>
-                                    <p>
-                                        <a
-                                            href={t("about.facts.educationUrl")}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            {t("about.facts.educationValue")}
-                                        </a>
-                                    </p>
-                                </div>
-                            </div>
+                            <dl className="about__facts">
+                                {[
+                                    ['location', LocationIcon],
+                                    ['status', WorkStatusIcon],
+                                    ['languages', LanguagesIcon],
+                                    ['education', EducationIcon],
+                                ].map(([key, Icon]) => (
+                                    <div key={key} className="about__fact">
+                                        <dt>
+                                            <span className="ic" aria-hidden="true"><Icon focusable="false" /></span>
+                                            {t(`about.facts.${key}Title`)}
+                                        </dt>
+                                        <dd>
+                                            {key === 'education' ? (
+                                                <a href={t('about.facts.educationUrl')} target="_blank" rel="noopener noreferrer">
+                                                    {t('about.facts.educationValue')}
+                                                </a>
+                                            ) : t(`about.facts.${key}Value`)}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
 
                             {/* Certyfikaty */}
                             <div className="about__certs-block">
-                                <h4>{t("about.facts.certsTitle")}</h4>
+                                <h2>{t("about.facts.certsTitle")}</h2>
                                 <ul className="certs-list">
                                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
                                         <li key={n}>
@@ -402,9 +376,9 @@ const About = () => {
 
                             {/* Cechy */}
                             <div className="about__traits-block">
-                                <h4 className="about__traits-title">
+                                <h2 className="about__traits-title">
                                     {t("about.softSkillsTitle")}
-                                </h4>
+                                </h2>
                                 <div className="traits-grid">
                                     {TRAITS_DATA.map((trait) => (
                                         <TraitItem

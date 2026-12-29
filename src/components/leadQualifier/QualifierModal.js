@@ -49,7 +49,7 @@ function NoteStep({ onSubmit }) {
     );
 }
 
-export default function QualifierModal({ onClose }) {
+export default function QualifierModal({ onClose, openerRef }) {
     const { t, i18n } = useTranslation();
     const { pathname } = useLocation();
     const dialogRef = useRef(null);
@@ -75,7 +75,7 @@ export default function QualifierModal({ onClose }) {
         onClose({ savedMidway });
     }, [onClose, submitted, answers, lastStep]);
 
-    useDialog(dialogRef, close, { active: !showPrivacy });
+    useDialog(dialogRef, close, { returnFocusRef: openerRef });
 
     useEffect(() => {
         if (submitted) clearQualifierAnswers();

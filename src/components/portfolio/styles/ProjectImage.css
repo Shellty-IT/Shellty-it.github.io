@@ -1,3 +1,43 @@
+.project-image--still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cover-motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid var(--hairline-2);
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    color: var(--fg);
+    font: inherit;
+    font-size: .8125rem;
+    cursor: pointer;
+}
+
+.cover-motion svg { color: var(--accent); }
+.cover-motion:hover { border-color: var(--accent); }
+.project-img-fallback {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 16px;
+    text-align: center;
+    background: var(--surface-3);
+    color: var(--fg);
+}
+
+.project-img-fallback span { color: var(--fg-mute); }
+
 .project-img-reveal {
     position: relative;
     width: 100%;
@@ -54,7 +94,6 @@
 .project-img-placeholder__label {
     position: relative;
     z-index: 1;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.25em;

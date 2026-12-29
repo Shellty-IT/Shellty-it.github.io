@@ -64,13 +64,7 @@
 
 @media (max-width: 980px) {
     .logo-hologram {
-        width: 92%;
-        margin: 0 auto;
-    }
-}
-
-@media (max-width: 560px) {
-    .logo-hologram {
+        margin: 0;
         grid-row: span 2;
         width: 76px;
     }

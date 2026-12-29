@@ -24,3 +24,5 @@
 .navbar-logo canvas[data-ready] + .navbar-logo__image {
     opacity: 0;
 }
+
+.nav .navbar-logo.is-missing:not(:has(canvas[data-ready])) { display: none; }

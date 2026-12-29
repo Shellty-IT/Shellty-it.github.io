@@ -9,7 +9,6 @@
     padding: var(--page-top) 20px 60px;
     background-color: transparent;
     color: #f1f5f9;
-    font-family: "Inter", system-ui, sans-serif;
 }
 
 /* ─── Header ─── */
@@ -93,19 +92,17 @@
     color: var(--fg-mute);
 }
 
-.contact-form label,
 .field {
     display: block;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Nowy styl labelki - Orbitron, uppercase, akcent */
 .field-label {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 12px;
-    letter-spacing: .2em;
+    font-size: .875rem;
+    font-weight: 650;
+    letter-spacing: .08em;
     text-transform: uppercase;
     color: #0cc0ff;
     display: flex;
@@ -114,21 +111,15 @@
     margin-bottom: 8px;
 }
 
-.field-label::before {
-    content: "›";
-    color: #0cc0ff;
-    font-size: 13px;
-}
-
 /* ─── Startery konwersacji ─── */
 .msg-starters {
-    margin-bottom: 18px;
+    margin: 8px 0 24px;
 }
 
 .msg-starters__label {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 12px;
-    letter-spacing: .2em;
+    font-size: .875rem;
+    font-weight: 650;
+    letter-spacing: .08em;
     text-transform: uppercase;
     color: #0cc0ff;
     display: flex;
@@ -156,37 +147,31 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(255, 255, 255, 0.035);
     color: #94a3b8;
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 12px;
+    font-size: .875rem;
     font-weight: 500;
     cursor: pointer;
     transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .3s ease;
 }
 
-.msg-starter::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-}
-
-.msg-starter:hover {
+.msg-starter:hover:not(:disabled) {
     color: #f1f5f9;
     border-color: rgba(12, 192, 255, 0.4);
     background: rgba(12, 192, 255, 0.06);
     box-shadow: 0 0 12px rgba(12, 192, 255, 0.15);
 }
 
+.msg-starter:disabled { opacity: .6; cursor: default; }
+.contact-copy { align-self: flex-start; min-height: 44px; }
+
 .contact-form input,
 .contact-form textarea {
     width: 100%;
     padding: 14px 16px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--field-border);
     background: rgba(7, 11, 20, 0.4);
     color: #f1f5f9;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 13px;
-    outline: none;
+    font-size: 1rem;
     resize: none;
     box-sizing: border-box;
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -195,15 +180,23 @@
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
     color: var(--fg-mute);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
+    font-size: .875rem;
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-    border-color: rgba(12, 192, 255, 0.55);
+    border-color: var(--accent);
     background: rgba(12, 192, 255, 0.04);
     box-shadow: 0 0 0 4px rgba(12, 192, 255, 0.1);
+}
+
+.contact-form :is(input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.contact-grid:has(.contact-form :is(input, textarea):focus) .planets__sky {
+    opacity: .62;
 }
 
 .contact-form textarea {
@@ -215,7 +208,7 @@
 /* Błędy */
 .field.has-error input,
 .field.has-error textarea {
-    border-color: rgba(239, 68, 68, 0.5);
+    border-color: var(--danger);
 }
 
 .field.has-error input:focus,
@@ -236,13 +229,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    margin-top: 10px;
+    gap: 16px;
+    margin-top: 8px;
 }
 
 /* ─── Privacy note ─── */
 .privacy-note {
-    font-size: 11px;
+    font-size: .875rem;
     color: var(--fg-mute);
     line-height: 1.6;
     margin: 0;
@@ -321,7 +314,7 @@
     align-items: center;
     gap: 16px;
     color: #a4bdd2;
-    font: 500 11px 'JetBrains Mono', monospace;
+    font: 500 11px var(--font-ui);
     letter-spacing: .16em;
     text-transform: uppercase;
 }
@@ -338,7 +331,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    font: 600 clamp(18px, 2vw, 22px) 'Inter', sans-serif;
+    font: 600 clamp(18px, 2vw, 22px) var(--font-ui);
     letter-spacing: -.025em;
     transition: color .2s ease;
 }

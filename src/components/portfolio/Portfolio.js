@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavigationType, useLocation, useNavigationType } from 'react-router-dom';
 import './styles/Portfolio.css';
 import './styles/PortfolioIcon.css';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { getProjects } from './projects';
 import { ProjectCover, projectPath } from './ProjectParts';
 import cardImage from './cardImage';
@@ -16,7 +16,7 @@ import monitorModel from '../../assets/icons/portfolio/monitor.bin';
 
 import ParticleIcon from '../sectionIcon/ParticleIcon';
 import SectionTitle from '../sectionTitle/SectionTitle';
-import PulseGlow from '../pulseGlow/PulseGlow';
+import useCoverMotion from './CoverMotion';
 
 const ICON_MODELS = [
     { url: briefcaseModel },
@@ -37,6 +37,7 @@ const ICON_NODES = [
 const TILE_TECH_LIMIT = 3;
 
 let lastFilter = 'all';
+const projectOrigins = new Map();
 
 const TechList = ({ technologies, limit }) => {
     const shown = technologies.slice(0, limit);
@@ -51,7 +52,7 @@ const TechList = ({ technologies, limit }) => {
 
 const projectImage = project => process.env.NODE_ENV === 'production' ? cardImage(project.image) : project.image;
 
-const TileCover = ({ project, first }) => {
+const TileCover = ({ project, first, paused }) => {
     const ref = useRef(null);
     const [nearby, setNearby] = useState(first);
     const visible = first || nearby || typeof IntersectionObserver === 'undefined';
@@ -67,17 +68,23 @@ const TileCover = ({ project, first }) => {
 
     return (
         <div className="project-tile__thumb" ref={ref}>
-            {visible && <ProjectCover project={project} alt="" image={projectImage(project)} />}
+            {visible && <ProjectCover project={project} alt="" image={projectImage(project)} paused={paused} />}
         </div>
     );
 };
 
-const ProjectTile = ({ project, first }) => (
+const ProjectTile = ({ project, first, paused, onOpen }) => (
     <article className="project-tile">
-        <TileCover project={project} first={first} />
+        <TileCover project={project} first={first} paused={paused} />
         <div className="project-tile__body">
             <h2 className="project-tile__title">
-                <Link to={projectPath(project)} className="project-tile__link">{project.title}</Link>
+                <Link
+                    to={projectPath(project)}
+                    className="project-tile__link"
+                    id={`portfolio-${project.slug}`}
+                    state={{ fromPortfolio: true }}
+                    onClick={event => onOpen(event, project.slug)}
+                >{project.title}</Link>
                 {project.status && <span className="project-status"> ({project.status})</span>}
             </h2>
             <p className="project-tile__goal">{project.goal}</p>
@@ -89,7 +96,11 @@ const ProjectTile = ({ project, first }) => (
 const Portfolio = () => {
     const { t, i18n } = useTranslation();
     const currentLanguage = i18n.language;
-    const [activeFilter, setActiveFilter] = useState(lastFilter);
+    const { key } = useLocation();
+    const historyNavigation = useNavigationType() === NavigationType.Pop;
+    const origin = historyNavigation ? projectOrigins.get(key) : null;
+    const [activeFilter, setActiveFilter] = useState(origin?.filter ?? lastFilter);
+    const { paused, control } = useCoverMotion();
 
     const projects = useMemo(() => getProjects(t, currentLanguage), [t, currentLanguage]);
 
@@ -114,6 +125,20 @@ const Portfolio = () => {
             : projects.filter((p) => p.categories?.includes(activeFilter))
     ), [projects, activeFilter]);
 
+    const rememberProject = (event, slug) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        projectOrigins.set(key, { slug, filter: activeFilter, top: window.scrollY });
+    };
+
+    useLayoutEffect(() => {
+        if (!origin) return;
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(`portfolio-${origin.slug}`)?.focus({ preventScroll: true });
+            window.scrollTo({ top: origin.top, behavior: 'instant' });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [origin]);
+
     return (
         <div className="portfolio-container" id="portfolio">
             <div className="gradient-background" aria-hidden="true"></div>
@@ -136,21 +161,7 @@ const Portfolio = () => {
                             sub={t('portfolio.sub')}
                         />
                     </div>
-                    <div className="portfolio-intro">
-                        <p className="portfolio-intro__lead">
-                            <Trans i18nKey="portfolio.introHtml" components={{ b: <b /> }} />
-                        </p>
-                        <p className="portfolio-intro__more">{t('portfolio.introMore')}</p>
-                        <p className="portfolio-intro__note">
-                            <Trans
-                                i18nKey="portfolio.noteHtml"
-                                components={{
-                                    pulseLink: <PulseGlow as="a" href="https://shellty-pulse.duckdns.org" target="_blank" rel="noopener noreferrer" className="warning-glow" aria-label="Shellty Pulse" />,
-                                    warning: <PulseGlow className="warning-glow" />
-                                }}
-                            />
-                        </p>
-                    </div>
+                    <p className="portfolio-intro">{t('portfolio.intro')}</p>
 
                     <div
                         className="portfolio-filters"
@@ -169,11 +180,15 @@ const Portfolio = () => {
                             </button>
                         ))}
                     </div>
+                    <div className="portfolio-tools">
+                        <p className="portfolio-count" role="status">{t('portfolio.results', { count: filteredProjects.length })}</p>
+                        {control}
+                    </div>
                 </header>
 
                 <section className="projects-grid" aria-label={t('portfolio.title')}>
                     {filteredProjects.map((project, index) => (
-                        <ProjectTile key={project.id} project={project} first={index === 0} />
+                        <ProjectTile key={project.id} project={project} first={index === 0} paused={paused} onOpen={rememberProject} />
                     ))}
                 </section>
             </div>

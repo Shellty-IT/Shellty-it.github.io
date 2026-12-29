@@ -5,12 +5,6 @@ import { createPlanetScene } from './planetScene';
 import { profiles } from './profiles';
 import './SocialPlanets.css';
 
-function openProfile(href) {
-    const tab = window.open(href, '_blank');
-    if (tab) tab.opener = null;
-    else window.location.assign(href);
-}
-
 export default function SocialPlanets() {
     const { t } = useTranslation();
     const canvas = useRef(null);
@@ -35,13 +29,6 @@ export default function SocialPlanets() {
         };
     }, [reduced]);
 
-    function land(event, index) {
-        const inNewTab = event.ctrlKey || event.metaKey || event.shiftKey;
-        if (reduced || inNewTab) return;
-        const landing = scene.current?.land(index, () => openProfile(profiles[index].href));
-        if (landing) event.preventDefault();
-    }
-
     return (
         <div className="planets" id="social">
             <canvas key={reduced} ref={canvas} className="planets__sky" aria-hidden="true" />
@@ -54,7 +41,6 @@ export default function SocialPlanets() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${t('contact.openProfile')} ${name} · ${handle}`}
-                            onClick={event => land(event, index)}
                             onPointerEnter={() => scene.current?.hover(index)}
                             onPointerLeave={() => scene.current?.hover(-1)}
                             onFocus={() => scene.current?.hover(index)}

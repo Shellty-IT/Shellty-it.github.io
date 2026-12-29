@@ -32,8 +32,8 @@
       "collaboration": "Oferuję też stałą współpracę zdalną - łączę programowanie, administrację i wsparcie IT, dopasowując rozwiązania do Twoich potrzeb."
     },
     "cta": {
-      "servicesKicker": "Usługi",
-      "servicesTitle": "Strony internetowe, aplikacje i wsparcie IT",
+      "servicesKicker": "Strony, aplikacje i wsparcie IT",
+      "servicesTitle": "Zobacz usługi",
       "portfolioKicker": "Portfolio",
       "portfolioTitle": "Zobacz projekty",
       "contactKicker": "Kontakt",
@@ -156,6 +156,7 @@
     "intro": "Tworzę strony i aplikacje internetowe oraz zapewniam wsparcie IT dla osób prywatnych i małych firm. W jednej osobie łączę <b>programistę i administratora systemów</b> - dzięki temu dostajesz rozwiązanie nie tylko dobrze wyglądające, ale też stabilne, bezpieczne i gotowe do działania. Jeśli chcesz szybko poznać orientacyjny koszt, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">wypełnij krótki formularz wyceny</a>. Pracuję zdalnie (z okolic Szczecina i Stargardu), z bezpośrednim, prostym kontaktem - bez pośredników i agencyjnych narzutów.",
     "forWhomLabel": "Dla kogo:",
     "ask": "Zapytaj o tę usługę",
+    "askFor": "Zapytaj o tę usługę. {{service}}",
     "animateIconAria": "Uruchom animację ikony usług",
     "showreel": {
       "kicker": "Prezentacja - 40 s",
@@ -246,16 +247,18 @@
     "names": {
       "administration": "Administracja systemami i sieciami",
       "security": "Bezpieczeństwo apl.",
-      "cloud": "Chmura"
+      "cloud": "Chmura (AWS, Azure, Google Cloud)"
     }
   },
   "portfolio": {
     "animateIconAria": "Zamień walizkę w monitor z logo Shellty",
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
-    "introHtml": "Pokazuję tu projekty, które powstały <b>z mojej koncepcji</b>: własne aplikacje oraz strony zaprojektowane od podstaw dla klientów, <b>publikowane za ich zgodą</b>.",
-    "introMore": "To tylko część mojej pracy. Wcześniej wykonałem wiele projektów komercyjnych dla pracodawców i klientów, głównie według ich wytycznych. Nie myślałem wtedy o pokazywaniu ich w portfolio, więc nie pytałem o zgodę. Pytam o nią dopiero przy nowych projektach.",
-    "noteHtml": "<warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
+    "intro": "Wybrane aplikacje i strony zrealizowane z własnej inicjatywy lub dla klientów, za ich zgodą.",
+    "demoWake": "Pierwsze uruchomienie może chwilę potrwać. Serwis możesz wybudzić przez <pulse>Shellty Pulse</pulse>.",
+    "results_one": "{{count}} projekt",
+    "results_few": "{{count}} projekty",
+    "results_many": "{{count}} projektów",
     "actions": {
       "demo": "Zobacz",
       "code": "Kod",
@@ -274,6 +277,11 @@
       "tools": "Narzędzia"
     },
     "coverLoading": "Ładowanie...",
+    "coverUnavailable": "Grafika jest chwilowo niedostępna.",
+    "coverMotion": {
+      "pause": "Wstrzymaj animacje okładek",
+      "resume": "Wznów animacje okładek"
+    },
     "videoModal": {
       "closeAria": "Zamknij okno wideo",
       "loading": "Ładowanie wideo..."
@@ -677,8 +685,11 @@
       "phMessage": "Napisz wiadomość..."
     },
     "requiredNote": "Wszystkie pola są wymagane.",
+    "emailTitle": "Kontakt e-mail",
+    "emailFallback": "Napisz bezpośrednio na podany adres. Możesz przygotować wiadomość poniżej i skopiować ją do poczty.",
     "buttons": {
       "send": "Wyślij wiadomość",
+      "copy": "Skopiuj wiadomość",
       "sending": "Wysyłam..."
     },
     "errors": {
@@ -689,6 +700,8 @@
       "fillAll": "Uzupełnij poprawnie zaznaczone pola."
     },
     "status": {
+      "copied": "Wiadomość została skopiowana.",
+      "copyFailed": "Skopiuj zaznaczoną wiadomość ręcznie.",
       "ok": "Dziękuję - wiadomość wysłana!"
     },
     "starters": {
@@ -809,7 +822,7 @@
           {
               "title": "6. Asystent AI",
               "items": [
-                  "Czat w prawym dolnym rogu to asystent AI, a nie Tomek. Odpowiedzi tworzy automatycznie model językowy (Groq lub Google Gemini), dlatego mogą być niepełne lub zawierać błędy.",
+                  "Czat oznaczony awatarem to asystent AI, a nie Tomek. Odpowiedzi tworzy automatycznie model językowy (Groq lub Google Gemini), dlatego mogą być niepełne lub zawierać błędy.",
                   "Odpowiedzi asystenta nie są ofertą ani wiążącą wyceną. Zakres i cenę ustala Tomek osobiście po rozmowie.",
                   "Gdy usługi AI są niedostępne, czat wyświetla przygotowaną wiadomość z prośbą o pozostawienie kontaktu.",
                   "Nie wpisuj w czacie danych wrażliwych, np. informacji o zdrowiu, haseł czy numerów dokumentów.",
@@ -1023,6 +1036,7 @@
     },
     "chat": {
         "launcherAria": "Otwórz czat z asystentem Tomka",
+        "launcherLabel": "Czat",
         "closeAria": "Zamknij czat",
         "closeTeaser": "Zamknij podpowiedź",
         "title": "Asystent Tomka",

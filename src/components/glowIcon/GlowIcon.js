@@ -31,7 +31,7 @@ function getSharedObserver() {
 }
 
 const GlowIcon = ({
-    as: Element = 'div', src, srcGlow, alt = '', priority = false, className = '', ...containerProps
+    as: Element = 'div', src, srcGlow, alt = '', priority = false, className = '', onBaseError, ...containerProps
 }) => {
     const [glowReady, setGlowReady] = useState(false);
     const containerRef = useRef(null);
@@ -71,6 +71,7 @@ const GlowIcon = ({
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
                 decoding="async"
+                onError={onBaseError}
             />
             {glowReady && (
                 <img

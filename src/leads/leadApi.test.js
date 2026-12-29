@@ -71,13 +71,22 @@ it('continues to authenticate AI chat sessions through Turnstile', async () => {
     global.fetch.mockResolvedValueOnce(result(200, { token: 'signed', expiresAt: new Date(Date.now() + 600_000).toISOString() }));
     global.fetch.mockResolvedValueOnce(result(200, { reply: 'Odpowiedź' }));
 
-    const data = await api.sendChatMessage({ messages: [{ role: 'user', content: 'Pytanie' }], lang: 'pl', page: '/', context: 'Odpowiedzi formularza' });
+    const challengeHost = { current: document.createElement('div') };
+    const data = await api.sendChatMessage({
+        messages: [{ role: 'user', content: 'Pytanie' }],
+        lang: 'pl',
+        page: '/',
+        context: 'Odpowiedzi formularza',
+        challengeHost,
+    });
     expect(data.reply).toBe('Odpowiedź');
-    expect(getTurnstileToken).toHaveBeenCalledWith('test');
+    expect(getTurnstileToken).toHaveBeenCalledWith('test', challengeHost);
     expect(global.fetch.mock.calls[0][0]).toBe(`${WORKER}/session`);
     expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ turnstileToken: 'challenge-token' });
     expect(global.fetch.mock.calls[1][0]).toBe(`${WORKER}/chat`);
-    expect(JSON.parse(global.fetch.mock.calls[1][1].body).context).toBe('Odpowiedzi formularza');
+    const payload = JSON.parse(global.fetch.mock.calls[1][1].body);
+    expect(payload.context).toBe('Odpowiedzi formularza');
+    expect(payload).not.toHaveProperty('challengeHost');
 });
 
 const freshSession = (token) => result(200, { token, expiresAt: new Date(Date.now() + 600_000).toISOString() });

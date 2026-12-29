@@ -4,19 +4,14 @@ import { KIND, LAND_FIT, WORLDS, buildIcon, buildRoute, createIconMask, drawLand
 const TAU = Math.PI * 2;
 const PIXEL_RATIO = 2;
 const STRIDE = 12;
-const FULL = { surface: 27000, icon: 96, detail: 64000, detailIcon: 190, edge: 40 };
-const COMPACT = { surface: 13000, icon: 74, detail: 22000, detailIcon: 120, edge: 14 };
+const FULL = { surface: 27000, icon: 96, edge: 40 };
+const COMPACT = { surface: 13000, icon: 74, edge: 14 };
 const COMPACT_RADIUS = 80;
 const REVEAL_RATIO = .3;
 const STAGGER = .26;
-const LANDING = 850;
 const BODY_START = 1.2;
-const HOLD = 450;
-const RETURN = 950;
 const WIDE_PIXELS = 3.5e6;
 const BUILD_BUDGET = 5;
-const NIGHT = [.008, .02, .042];
-const NIGHT_DEPTH = .86;
 const FORMED = 100;
 const DELAY = 1.3;
 const TRAVEL = 2;
@@ -80,8 +75,6 @@ uniform vec2 u_heading;
 uniform float u_tear;
 uniform float u_step;
 uniform float u_glow;
-uniform float u_detail;
-uniform float u_landed;
 out float v_light;
 out float v_alpha;
 out vec4 v_state;
@@ -103,7 +96,7 @@ void main() {
     int kind = int(a_point.w), owner = int(a_look.w);
     vec4 planet = u_planets[owner], state = u_states[owner];
     float light = a_look.x, size = a_look.y, flow = a_look.z;
-    float radius = planet.z, shown = planet.w * u_detail;
+    float radius = planet.z, shown = planet.w;
     vec2 place;
     float grown = 1.;
     bool dust = gl_VertexID < ${DUST};
@@ -119,7 +112,6 @@ void main() {
         float wave = fract(u_time * .16 + float(owner) * .3) * 1.4 - .2;
         light += 1.1 * exp(-pow((t - wave) * 13., 2.));
         shown *= smoothstep(1.3, 1.5, clear) * smoothstep(1.6, 2.6, min(state.z, u_states[int(flow)].z)) * .75;
-        shown *= max(0., 1. - u_landed * 3.);
     } else {
         vec3 p = a_point.xyz;
         vec2 lean = u_poses[owner];
@@ -337,7 +329,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     let step = 0;
     let pointer = null;
     let hovered = -1;
-    let landing = null;
     let visible = false;
     let revealed = still;
     let settled = still;
@@ -351,7 +342,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const shared = ['planets', 'states', 'canvas', 'ratio', 'time', 'edge'];
     const programs = [
         [bodies, locate(bodies, [...shared, 'owner', 'wounds'])],
-        [points, locate(points, [...shared, 'cursor', 'sweep', 'heading', 'tear', 'step', 'glow', 'poses', 'detail', 'landed'])],
+        [points, locate(points, [...shared, 'cursor', 'sweep', 'heading', 'tear', 'step', 'glow', 'poses'])],
     ];
     const [[, bodyUniforms], [, uniforms]] = programs;
 
@@ -366,17 +357,12 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
 
     const amount = globes[0].clientWidth / 2 < COMPACT_RADIUS ? COMPACT : FULL;
     const samplers = WORLDS.map(({ create }) => create());
-    const masks = [];
-    const layer = (owner, surface, cells, route) => {
-        masks[owner] ??= createIconMask(icons[owner]);
-        const extras = buildIcon(masks[owner], cells);
-        extras.push(...route);
+    const jobs = icons.map((icon, owner) => () => {
+        const extras = buildIcon(createIconMask(icon), amount.icon);
+        if (owner + 1 < WORLDS.length) extras.push(...buildRoute(owner + 1));
+        const surface = amount.surface;
         return { owner, surface, extras, data: new Float32Array((surface + extras.length) * STRIDE), done: 0 };
-    };
-    const jobs = [
-        ...WORLDS.map((_, i) => () => layer(i, amount.surface, amount.icon, i + 1 < WORLDS.length ? buildRoute(i + 1) : [])),
-        ...WORLDS.map((_, i) => () => layer(i, amount.detail, amount.detailIcon, [])),
-    ];
+    });
     const clouds = [];
     const glowIndices = gl.createBuffer();
     let glowCapacity = 0;
@@ -433,10 +419,9 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 for (let i = 8; i < STRIDE; i++) job.data[at + i] = Math.random();
                 job.done++;
             }
-            clouds.push(createCloud(job.data, !still && clouds.length < WORLDS.length));
+            clouds.push(createCloud(job.data, !still));
             job = null;
         }
-        masks.length = 0;
         samplers.length = 0;
     }
 
@@ -450,7 +435,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         const { clientWidth, clientHeight } = canvas;
         if (!clientWidth || !clientHeight) return;
         const density = Math.min(PIXEL_RATIO, Math.max(1.5, window.devicePixelRatio || 1));
-        const ratio = landing || !settled ? Math.min(density, Math.sqrt(WIDE_PIXELS / (clientWidth * clientHeight))) : density;
+        const ratio = !settled ? Math.min(density, Math.sqrt(WIDE_PIXELS / (clientWidth * clientHeight))) : density;
         if (size.width !== clientWidth || size.height !== clientHeight || size.ratio !== ratio) {
             Object.assign(size, { width: clientWidth, height: clientHeight, ratio });
             canvas.width = Math.round(clientWidth * ratio);
@@ -473,32 +458,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     }
 
     function schedule() {
-        if ((visible || landing || !settled) && !still && !frame) frame = requestAnimationFrame(draw);
-    }
-
-    function raise() {
-        canvas.dataset.landing = 'true';
-        if (canvas.showPopover) {
-            canvas.popover = 'manual';
-            canvas.showPopover();
-        }
-    }
-
-    function lower() {
-        clearTimeout(landing?.timer);
-        landing = null;
-        if (canvas.showPopover) canvas.popover = null;
-        delete canvas.dataset.landing;
-    }
-
-    function approach(dt) {
-        if (!landing) return 0;
-        if (!landing.open) {
-            landing.passed = Math.min(LANDING, landing.passed + dt * 1000);
-            return smooth(landing.passed / LANDING);
-        }
-        landing.rest += dt * 1000;
-        return 1 - smooth((landing.rest - HOLD) / RETURN);
+        if ((visible || !settled) && !still && !frame) frame = requestAnimationFrame(draw);
     }
 
     function advance(now) {
@@ -506,43 +466,29 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         previous = now;
         time += dt;
         const ease = 1 - Math.exp(-dt * 7);
-        const closeness = approach(dt);
-        const wasFullscreen = Boolean(landing) || !settled;
-        if (landing?.rest >= HOLD + RETURN) lower();
+        const wasFullscreen = !settled;
         if (!settled && worlds.every(({ age }) => age > SETTLED)) {
             settled = true;
             delete canvas.dataset.free;
         }
         if (wasFullscreen) measure();
-        const target = landing?.index;
         worlds.forEach((world, i) => {
             world.hover += ((hovered === i ? 1 : 0) - world.hover) * ease;
-            world.spin += dt * WORLDS[i].spin * (1 + world.hover * 1.4 + (target === i ? closeness * 2 : 0));
+            world.spin += dt * WORLDS[i].spin * (1 + world.hover * 1.4);
             if (revealed && clouds[i]) world.age = Math.min(FORMED, world.age + dt);
-            let { x, y } = world, radius = world.radius * (1 + world.hover * .05), alpha = 1;
-            if (target === i) {
-                const cover = Math.min(size.height * .37, size.width * .47 / WORLDS[i].reach);
-                x += (size.width / 2 - x) * closeness;
-                y += (size.height / 2 - y) * closeness;
-                radius += (cover - radius) * closeness;
-            } else {
-                radius *= 1 - closeness * .24;
-                alpha -= closeness * .82;
-            }
             const at = i * 4;
-            planets[at] = x;
-            planets[at + 1] = y;
-            planets[at + 2] = radius;
-            planets[at + 3] = alpha;
+            planets[at] = world.x;
+            planets[at + 1] = world.y;
+            planets[at + 2] = world.radius * (1 + world.hover * .05);
+            planets[at + 3] = 1;
             states[at] = world.spin;
             states[at + 1] = world.hover;
             states[at + 2] = world.age;
             states[at + 3] = world.radius;
         });
-        cursor.strength += ((pointer && !landing ? 1 : 0) - cursor.strength) * ease;
+        cursor.strength += ((pointer ? 1 : 0) - cursor.strength) * ease;
         step = dt * 1000;
         sweep(step);
-        return closeness;
     }
 
     function sweep(elapsed) {
@@ -556,7 +502,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         cursor.sweepY = (pointer.y - cursor.y) * pace;
         cursor.x += cursor.sweepX;
         cursor.y += cursor.sweepY;
-        if (!pointer.tears || !settled || landing) return;
+        if (!pointer.tears || !settled) return;
         const speed = Math.hypot(cursor.sweepX, cursor.sweepY) / elapsed;
         cursor.tear = smooth((speed - TEAR_FROM) / (TEAR_FULL - TEAR_FROM));
         if (!cursor.tear) return;
@@ -567,11 +513,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         wounds.set([cursor.x, cursor.y, Math.max(wounds[at + 2], cursor.tear * .8)], at);
     }
 
-    function drawCloud(cloud, share, limit = cloud.count) {
+    function drawCloud(cloud, limit = cloud.count) {
         const next = 1 - cloud.current;
         const flows = stirred > 0 && cloud.states[next] && limit === cloud.count;
         gl.bindVertexArray(cloud.vertices[cloud.current]);
-        gl.uniform1f(uniforms.detail, share);
         gl.uniform1f(uniforms.glow, 0);
         if (flows) {
             gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
@@ -592,9 +537,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     function draw(now) {
         frame = 0;
         if (!size.width) return;
-        const closeness = advance(now);
-        const night = closeness * NIGHT_DEPTH;
-        gl.clearColor(NIGHT[0] * night, NIGHT[1] * night, NIGHT[2] * night, night);
+        advance(now);
         gl.clear(gl.COLOR_BUFFER_BIT);
         for (const [program, at] of programs) {
             gl.useProgram(program);
@@ -603,7 +546,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
             gl.uniform2f(at.canvas, size.width, size.height);
             gl.uniform1f(at.ratio, size.ratio);
             gl.uniform1f(at.time, time);
-            gl.uniform1f(at.edge, landing || !settled ? 0 : amount.edge);
+            gl.uniform1f(at.edge, settled ? amount.edge : 0);
             if (program === bodies) gl.uniform3fv(at.wounds, wounds);
         }
         const length = Math.hypot(cursor.sweepX, cursor.sweepY) || 1;
@@ -612,8 +555,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         gl.uniform2f(uniforms.heading, cursor.sweepX / length, cursor.sweepY / length);
         gl.uniform1f(uniforms.tear, cursor.tear);
         gl.uniform1f(uniforms.step, stirred > 0 ? step : 0);
-        gl.uniform1f(uniforms.landed, closeness);
-        for (const i of landing?.order ?? order) {
+        for (const i of order) {
             if (worlds[i].age > BODY_START) {
                 gl.useProgram(bodies);
                 gl.uniform1i(bodyUniforms.owner, i);
@@ -621,11 +563,9 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
                 gl.useProgram(points);
             }
-            if (clouds[i]) drawCloud(clouds[i], 1, worlds[i].age > 0 ? undefined : DUST);
-            const detail = clouds[WORLDS.length + i];
-            if (i === landing?.index && detail) drawCloud(detail, closeness);
+            if (clouds[i]) drawCloud(clouds[i], worlds[i].age > 0 ? undefined : DUST);
         }
-        if (!landing && clouds.length < jobs.length) build(BUILD_BUDGET);
+        if (clouds.length < jobs.length) build(BUILD_BUDGET);
         schedule();
     }
 
@@ -654,7 +594,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
 
     function stop() {
         cancelAnimationFrame(frame);
-        lower();
         listeners.abort();
         observer.disconnect();
         sizeObserver.disconnect();
@@ -664,7 +603,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     }
 
     if (still) {
-        jobs.length = WORLDS.length;
         build(Infinity);
     } else {
         observer.observe(stage);
@@ -682,22 +620,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     return {
         hover(index) {
             hovered = index;
-        },
-        land(index, open) {
-            if (landing) return true;
-            if (!visible || !settled) return false;
-            const drawOrder = order.filter(i => i !== index);
-            drawOrder.push(index);
-            landing = { index, order: drawOrder, passed: 0, rest: 0, open: false };
-            landing.timer = setTimeout(() => {
-                landing.open = true;
-                open();
-            }, LANDING);
-            raise();
-            measure();
-            cancelAnimationFrame(frame);
-            draw(performance.now());
-            return true;
         },
         destroy() {
             stop();

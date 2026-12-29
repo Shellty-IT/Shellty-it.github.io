@@ -31,11 +31,11 @@ function loadTurnstile() {
     return scriptPromise;
 }
 
-export async function getTurnstileToken(siteKey) {
+export async function getTurnstileToken(siteKey, challengeHost) {
     const turnstile = await loadTurnstile();
     const container = document.createElement('div');
     container.className = 'lead-turnstile';
-    document.body.appendChild(container);
+    (challengeHost?.current ?? document.body).appendChild(container);
 
     let widgetId;
     let timeout;

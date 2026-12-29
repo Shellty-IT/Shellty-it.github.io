@@ -15,6 +15,7 @@
     --surface-3:    rgba(20, 32, 50, .6);
     --twin:         #ffd56a;
     --danger:       #fca5a5;
+    --field-border: #667e98;
     --ok:           #86efac;
 
     --page-width:   1180px;
@@ -94,12 +95,14 @@ html.is-page-frozen #root *:not(.cursor-container *)::after {
     left: 50%;
     z-index: 1001;
     padding: 12px 20px;
+    max-width: calc(100% - 32px);
+    width: max-content;
     border-radius: var(--radius-sm);
     background: var(--accent-fill);
     color: var(--on-accent);
     font-weight: 700;
     text-decoration: none;
-    transform: translate(-50%, -80px);
+    transform: translate(-50%, calc(-100% - 16px));
 }
 
 .skip-link:focus-visible {
@@ -119,10 +122,4 @@ html.is-page-frozen #root *:not(.cursor-container *)::after {
 
 .main-content :is(a, button, input, textarea) {
     scroll-margin-top: 92px;
-}
-
-@media (max-width: 640px) {
-    .main-content {
-        padding-bottom: 64px;
-    }
 }

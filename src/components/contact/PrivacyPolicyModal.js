@@ -44,12 +44,12 @@ function PolicySection({ section, email }) {
     );
 }
 
-export default function PrivacyPolicyModal({ onClose }) {
+export default function PrivacyPolicyModal({ onClose, parentRef }) {
     const { t } = useTranslation();
     const overlayRef = useRef(null);
     const modalRef = useRef(null);
 
-    useDialog(modalRef, onClose, { initialFocusRef: modalRef });
+    useDialog(modalRef, onClose, { initialFocusRef: modalRef, parentRef });
 
     const handleOverlayClick = (e) => {
         if (e.target === overlayRef.current) onClose();

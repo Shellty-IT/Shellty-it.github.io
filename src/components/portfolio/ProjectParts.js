@@ -5,7 +5,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 export const projectPath = (project) => `/portfolio/${project.slug}/`;
 
-const ProjectReveal = ({ children }) => {
+const ProjectReveal = ({ children, title, still = false }) => {
     const { t } = useTranslation();
     const [phase, setPhase] = useState('loading');
 
@@ -15,40 +15,51 @@ const ProjectReveal = ({ children }) => {
         return () => clearTimeout(timer);
     }, [phase]);
 
-    const reveal = useCallback(() => setPhase('decoding'), []);
+    const reveal = useCallback(() => setPhase(still ? 'done' : 'decoding'), [still]);
+    const fail = useCallback(() => setPhase('failed'), []);
+
+    if (phase === 'failed') {
+        return (
+            <div className="project-img-reveal project-img-fallback">
+                <strong>{title}</strong>
+                <span>{t('portfolio.coverUnavailable')}</span>
+            </div>
+        );
+    }
 
     return (
         <div className="project-img-reveal" data-phase={phase}>
-            <div className="project-img-placeholder" aria-hidden="true">
+            {!still && <div className="project-img-placeholder" aria-hidden="true">
                 <div className="project-img-placeholder__scanline" />
                 <div className="project-img-placeholder__grid" aria-hidden="true" />
                 <span className="project-img-placeholder__label">{t('portfolio.coverLoading')}</span>
-            </div>
+            </div>}
 
-            {children(reveal)}
+            {children(reveal, fail)}
 
             <div className="project-img-glitch" aria-hidden="true" />
         </div>
     );
 };
 
-const ProjectImage = memo(({ src, alt }) => (
-    <ProjectReveal>
-        {(reveal) => (
+const ProjectImage = memo(({ src, alt, title, still }) => (
+    <ProjectReveal key={src} title={title} still={still}>
+        {(reveal, fail) => (
             <img
                 src={src}
                 alt={alt}
-                className="project-image"
+                className={still ? 'project-image--still' : 'project-image'}
                 decoding="async"
                 width="1280"
                 height="720"
                 onLoad={reveal}
+                onError={fail}
             />
         )}
     </ProjectReveal>
 ));
 
-const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
+const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError, onPosterError }) => {
     const videoRef = React.useRef(null);
 
     useEffect(() => {
@@ -81,9 +92,13 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
         if (overlay) return undefined;
         const image = new Image();
         image.onload = onReady;
+        image.onerror = onPosterError;
         image.src = poster;
-        return () => { image.onload = null; };
-    }, [poster, overlay, onReady]);
+        return () => {
+            image.onload = null;
+            image.onerror = null;
+        };
+    }, [poster, overlay, onReady, onPosterError]);
 
     const video = (
         <video
@@ -103,22 +118,24 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError }) => {
 
     return (
         <div className="project-image">
-            <img src={poster} alt={alt} onLoad={onReady} />
+            <img src={poster} alt={alt} onLoad={onReady} onError={onPosterError} />
             {video}
         </div>
     );
 };
 
-const ProjectVideoCover = ({ src, poster, overlay, alt }) => {
+const ProjectVideoCover = ({ src, poster, overlay, alt, title, paused }) => {
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const [failed, setFailed] = useState(false);
     const handleError = useCallback(() => setFailed(true), []);
 
-    if (reducedMotion || navigator.connection?.saveData || failed) return <ProjectImage src={poster} alt={alt} />;
+    if (paused || reducedMotion || navigator.connection?.saveData || failed) {
+        return <ProjectImage src={poster} alt={alt} title={title} still />;
+    }
 
     return (
-        <ProjectReveal>
-            {(reveal) => (
+        <ProjectReveal key={poster} title={title}>
+            {(reveal, fail) => (
                 <VideoWithPoster
                     src={src}
                     poster={poster}
@@ -126,15 +143,16 @@ const ProjectVideoCover = ({ src, poster, overlay, alt }) => {
                     alt={alt}
                     onReady={reveal}
                     onError={handleError}
+                    onPosterError={fail}
                 />
             )}
         </ProjectReveal>
     );
 };
 
-export const ProjectCover = ({ project, alt, image = project.image }) => {
+export const ProjectCover = ({ project, alt, image = project.image, paused = false }) => {
     const src = project.videoOverlay?.src ?? project.coverVideo;
-    if (!src) return <ProjectImage src={image} alt={alt} />;
+    if (!src) return <ProjectImage src={image} alt={alt} title={project.title} />;
 
     return (
         <ProjectVideoCover
@@ -143,6 +161,8 @@ export const ProjectCover = ({ project, alt, image = project.image }) => {
             poster={image}
             overlay={project.videoOverlay}
             alt={alt}
+            title={project.title}
+            paused={paused}
         />
     );
 };

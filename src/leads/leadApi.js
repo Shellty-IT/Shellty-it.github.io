@@ -35,10 +35,10 @@ function createSession(storageKey, open) {
         return saved && Date.parse(saved.expiresAt) - Date.now() > SESSION_REFRESH_MARGIN_MS ? saved.token : null;
     };
 
-    const token = async () => {
+    const token = async (challengeHost) => {
         const saved = savedToken();
         if (saved) return saved;
-        pending ??= open()
+        pending ??= open(challengeHost)
             .then((session) => {
                 updateLeadSession({ [storageKey]: session });
                 return session.token;
@@ -49,22 +49,22 @@ function createSession(storageKey, open) {
         return pending;
     };
 
-    const postWithToken = async (path, body) => {
+    const postWithToken = async (path, body, challengeHost) => {
         try {
-            return await post(path, body, await token());
+            return await post(path, body, await token(challengeHost));
         } catch (error) {
             if (!(error instanceof LeadApiError) || error.status !== 401) throw error;
             updateLeadSession({ [storageKey]: null });
-            return post(path, body, await token());
+            return post(path, body, await token(challengeHost));
         }
     };
 
     return { savedToken, post: postWithToken };
 }
 
-const chatSession = createSession('apiSession', async () => {
+const chatSession = createSession('apiSession', async (challengeHost) => {
     if (!API_URL || !TURNSTILE_SITE_KEY) throw new LeadApiError(0, 'not_configured');
-    return post('/session', { turnstileToken: await getTurnstileToken(TURNSTILE_SITE_KEY) });
+    return post('/session', { turnstileToken: await getTurnstileToken(TURNSTILE_SITE_KEY, challengeHost) });
 });
 const submissionSession = createSession('submissionSession', () => post('/lead/session', {}));
 
@@ -91,6 +91,6 @@ export function sendEvent({ name, page, data }) {
     return token ? post('/event', { name, page, data }, token) : Promise.resolve();
 }
 
-export function sendChatMessage({ messages, lang, page, context }) {
-    return chatSession.post('/chat', { messages, lang, page, ...(context && { context }) });
+export function sendChatMessage({ messages, lang, page, context, challengeHost }) {
+    return chatSession.post('/chat', { messages, lang, page, ...(context && { context }) }, challengeHost);
 }

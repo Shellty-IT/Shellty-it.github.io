@@ -1,9 +1,10 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react/pure';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react/pure';
 import '@testing-library/jest-dom';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import pl from '../../locales/pl/translation.json';
+import en from '../../locales/en/translation.json';
 import Contact from './Contact';
 import { LeadApiError, submitLead } from '../../leads/leadApi';
 
@@ -15,17 +16,18 @@ jest.mock('../../leads/leadApi', () => ({
 const i18n = i18next.createInstance();
 i18n.use(initReactI18next).init({
     lng: 'pl',
-    resources: { pl: { translation: pl } },
+    resources: { pl: { translation: pl }, en: { translation: en } },
     interpolation: { escapeValue: false },
 });
 
 const { contact } = pl;
 const sendErrors = pl.qualifier.contact.errors;
 const originalObserver = global.IntersectionObserver;
+const originalMatchMedia = window.matchMedia;
 
 const field = (key) => screen.getByRole('textbox', { name: new RegExp(`^${contact.fields[key]}`) });
 const fill = (key, value) => fireEvent.change(field(key), { target: { value } });
-const renderContact = () => render(<I18nextProvider i18n={i18n}><Contact /></I18nextProvider>);
+const renderContact = (options) => render(<I18nextProvider i18n={i18n}><Contact {...options} /></I18nextProvider>);
 const submit = () => fireEvent.click(screen.getByRole('button', { name: contact.buttons.send }));
 
 beforeEach(() => {
@@ -33,16 +35,18 @@ beforeEach(() => {
         this.observe = jest.fn();
         this.disconnect = jest.fn();
     });
+    window.matchMedia = jest.fn(() => ({ matches: true }));
     submitLead.mockReset().mockResolvedValue({ ok: true });
 });
 
 afterEach(() => {
-    for (const key of ['name', 'email', 'message']) fill(key, '');
+    for (const control of screen.queryAllByRole('textbox')) fireEvent.change(control, { target: { value: '' } });
     cleanup();
 });
 
 afterEach(() => {
     global.IntersectionObserver = originalObserver;
+    window.matchMedia = originalMatchMedia;
 });
 
 describe('Contact', () => {
@@ -74,6 +78,43 @@ describe('Contact', () => {
         expect(field('message')).toHaveAccessibleDescription(contact.errors.message);
         expect(screen.getByText(contact.errors.fillAll)).toBeInTheDocument();
         expect(submitLead).not.toHaveBeenCalled();
+    });
+
+    it('translates validation after changing the language and clears it after correction', async () => {
+        renderContact();
+        submit();
+        expect(field('name')).toHaveAccessibleName(contact.fields.name);
+        expect(field('name')).toHaveAccessibleDescription(contact.errors.name);
+
+        await act(() => i18n.changeLanguage('en'));
+        try {
+            expect(screen.getByRole('status')).toHaveTextContent(en.contact.errors.fillAll);
+            for (const [key, value] of Object.entries({ name: 'Jan', email: 'jan@example.org', message: 'Test' })) {
+                fireEvent.change(screen.getByRole('textbox', { name: en.contact.fields[key] }), { target: { value } });
+            }
+            expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        } finally {
+            await act(() => i18n.changeLanguage('pl'));
+        }
+    });
+
+    it('offers email and a draft instead of submitting when the form API is unavailable', async () => {
+        const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        const writeText = jest.fn().mockResolvedValue();
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+        try {
+            renderContact({ formEnabled: false });
+            expect(screen.getByRole('link', { name: /kontakt@shellty.pl/ })).toHaveAttribute('href', 'mailto:kontakt@shellty.pl');
+            expect(screen.queryByRole('button', { name: contact.buttons.send })).not.toBeInTheDocument();
+            fill('message', 'Wiadomość do poczty');
+            fireEvent.click(screen.getByRole('button', { name: contact.buttons.copy }));
+            expect(await screen.findByText(contact.status.copied)).toBeInTheDocument();
+            expect(writeText).toHaveBeenCalledWith('Wiadomość do poczty');
+            expect(submitLead).not.toHaveBeenCalled();
+        } finally {
+            if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+            else delete navigator.clipboard;
+        }
     });
 
     it('keeps the typed text after leaving the page until the message is sent', async () => {
@@ -113,6 +154,33 @@ describe('Contact', () => {
             expect(field(key)).toHaveValue('');
             expect(field(key)).toBeValid();
         }
+    });
+
+    it('locks the submitted fields and starters until a failed send can be retried', async () => {
+        let rejectSend;
+        submitLead.mockImplementationOnce(() => new Promise((resolve, reject) => { rejectSend = reject; }));
+        renderContact();
+        fill('name', 'Jan');
+        fill('email', 'jan@example.org');
+        fill('message', 'Wiadomość do wysłania');
+        submit();
+
+        const form = field('message').form;
+        const starter = screen.getByRole('button', { name: contact.starters.items[0].label });
+        expect(form).toHaveAttribute('aria-busy', 'true');
+        for (const key of ['name', 'email', 'message']) expect(field(key)).toHaveAttribute('readonly');
+        expect(starter).toBeDisabled();
+        fireEvent.submit(form);
+        expect(submitLead).toHaveBeenCalledTimes(1);
+
+        rejectSend(new Error('offline'));
+        expect(await screen.findByText(sendErrors.network)).toBeInTheDocument();
+        expect(form).toHaveAttribute('aria-busy', 'false');
+        expect(field('message')).not.toHaveAttribute('readonly');
+        expect(field('message')).toHaveValue('Wiadomość do wysłania');
+        expect(starter).toBeEnabled();
+        submit();
+        expect(await screen.findByText(contact.status.ok)).toBeInTheDocument();
     });
 
     it('focuses the first invalid field after a failed submit', () => {

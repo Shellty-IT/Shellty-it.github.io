@@ -167,7 +167,7 @@ const Services = () => {
                             <RequestButton
                                 service={card.service}
                                 className="btn-glass svc-card__ask"
-                                aria-label={`${t('services.ask')}: ${card.title}`}
+                                aria-label={t('services.askFor', { service: card.title })}
                             >
                                 {t('services.ask')}
                             </RequestButton>
@@ -251,7 +251,7 @@ const Services = () => {
                         <h2>{t('services.ctaTitle')}</h2>
                         <p>{t('services.ctaSubtitle')} <span className="accent">{t('services.ctaAccent')}</span></p>
                     </div>
-                    <HashLink smooth to="/contact/#contact" className="btn btn--primary">
+                    <HashLink to="/contact/#contact" className="btn btn--primary">
                         <span className="btn-icon" aria-hidden="true">
                             <EnvelopeIcon />
                         </span>

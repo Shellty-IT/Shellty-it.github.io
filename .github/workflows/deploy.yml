@@ -46,7 +46,9 @@ jobs:
         working-directory: worker
 
       - name: Build
-        run: npm run build
+        run: |
+          node -e 'for (const name of ["REACT_APP_LEAD_API_URL", "REACT_APP_TURNSTILE_SITEKEY"]) { if (!process.env[name]?.trim()) { console.error("Missing deployment setting " + name); process.exitCode = 1; } }'
+          npm run build
         env:
           REACT_APP_LEAD_API_URL: ${{ vars.REACT_APP_LEAD_API_URL }}
           REACT_APP_TURNSTILE_SITEKEY: ${{ vars.REACT_APP_TURNSTILE_SITEKEY }}

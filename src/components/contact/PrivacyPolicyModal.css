@@ -62,7 +62,6 @@
 }
 
 .pp-modal__title {
-    font-family: 'Orbitron', sans-serif;
     font-size: clamp(1rem, 2.5vw, 1.35rem);
     font-weight: 700;
     text-transform: uppercase;
@@ -146,7 +145,6 @@
 }
 
 .pp-section__title {
-    font-family: 'Orbitron', sans-serif;
     font-size: 0.78rem;
     font-weight: 600;
     text-transform: uppercase;

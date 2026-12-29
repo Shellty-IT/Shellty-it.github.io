@@ -40,7 +40,6 @@ const CtaButton = ({
     className = "",
 }) => (
     <HashLink
-        smooth
         to={to}
         className={`btn-cta btn-cta--${variant}${hoverReveal ? " btn-cta--reveal" : ""}${hoverReveal || hoverArrow ? " btn-cta--arrow-swap" : ""}${className ? ` ${className}` : ''}`}
         onPointerEnter={hoverReveal ? setRevealOrigin : undefined}

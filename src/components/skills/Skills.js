@@ -116,7 +116,7 @@ const CoreCard = memo(function CoreCard({ name, Icon, twinIcon: Twin, meta }) {
             <span className="corner tl" aria-hidden="true" />
             <span className="corner br" aria-hidden="true" />
 
-            <div className="sk-core__icon">
+            <div className="sk-core__icon" aria-hidden="true">
                 <Icon />
                 {Twin && <Twin className="sk-icon--twin" />}
             </div>
@@ -133,7 +133,7 @@ const CoreCard = memo(function CoreCard({ name, Icon, twinIcon: Twin, meta }) {
 const SolidCard = memo(function SolidCard({ name, Icon }) {
     return (
         <div className="sk-solid">
-            <span className="sk-solid__icon"><Icon /></span>
+            <span className="sk-solid__icon" aria-hidden="true"><Icon /></span>
             <span className="sk-solid__name">{name}</span>
         </div>
     );
@@ -143,9 +143,9 @@ const SolidCard = memo(function SolidCard({ name, Icon }) {
 const GrowingTag = memo(function GrowingTag({ name, Icon, suffixIcons }) {
     return (
         <span className="sk-tag">
-            <Icon className="sk-tag__icon" />
+            <Icon className="sk-tag__icon" aria-hidden="true" />
             {suffixIcons && suffixIcons.map((S, i) => (
-                <S key={i} className="sk-tag__icon sk-tag__icon--mini" />
+                <S key={i} className="sk-tag__icon sk-tag__icon--mini" aria-hidden="true" />
             ))}
             <span className="sk-tag__name">{name}</span>
         </span>

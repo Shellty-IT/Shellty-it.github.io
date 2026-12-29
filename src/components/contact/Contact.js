@@ -6,13 +6,14 @@ import SectionTitle from "../sectionTitle/SectionTitle";
 import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import { recordVisit } from "../../analytics/visit";
-import { submitErrorMessage } from "../leadQualifier/PhoneStep";
+import { submitErrorKey } from "../leadQualifier/PhoneStep";
 import { FiMail } from "react-icons/fi";
 import SocialPlanets from "./SocialPlanets";
 import ContactEnvelope from "./ContactEnvelope";
 import SendButton from "./SendButton";
 
 const MAX_MESSAGE_LENGTH = 4000;
+const CONTACT_EMAIL = "kontakt@shellty.pl";
 const EMPTY_FORM = { name: "", email: "", message: "" };
 const UNTOUCHED = { name: false, email: false, message: false };
 const ALL_TOUCHED = { name: true, email: true, message: true };
@@ -26,14 +27,16 @@ function addStarter(message, template, starters) {
     return message.includes(template) || extended.length > MAX_MESSAGE_LENGTH ? message : extended;
 }
 
-function Field({ as: Control = "input", name, label, error, ...controlProps }) {
+function Field({ as: Control = "input", name, label, error, required = true, ...controlProps }) {
     const errorId = `err-${name}`;
+    const id = `contact-${name}`;
     return (
-        <label className={error ? "field has-error" : "field"}>
-            <span className="field-label">{label}</span>
+        <div className={error ? "field has-error" : "field"}>
+            <label htmlFor={id} className="field-label">{label}</label>
             <Control
+                id={id}
                 name={name}
-                aria-required="true"
+                aria-required={required}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
                 {...controlProps}
@@ -43,16 +46,16 @@ function Field({ as: Control = "input", name, label, error, ...controlProps }) {
                     {error}
                 </span>
             )}
-        </label>
+        </div>
     );
 }
 
-export default function Contact() {
+export default function Contact({ formEnabled = true }) {
     const { t, i18n } = useTranslation();
     const messageRef = useRef(null);
     const [form, setForm] = useState(draft);
     const [touched, setTouched] = useState(UNTOUCHED);
-    const [status, setStatus] = useState({ loading: false, ok: null, text: "" });
+    const [status, setStatus] = useState({});
     const [showPrivacy, setShowPrivacy] = useState(false);
 
     useEffect(() => {
@@ -69,9 +72,17 @@ export default function Contact() {
     };
 
     const errors = validate(form);
+    const statusKey = status.validation
+        ? Object.keys(errors).length > 0 && "contact.errors.fillAll"
+        : status.key;
+
+    const clearStatusOnEdit = () => {
+        if (status.key && !status.loading) setStatus({});
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+        clearStatusOnEdit();
         setForm((prev) => ({ ...prev, [name]: value }));
         recordVisit("form", { lastField: name });
     };
@@ -83,17 +94,18 @@ export default function Contact() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (status.loading) return;
         setTouched(ALL_TOUCHED);
 
         const [firstInvalid] = Object.keys(errors);
         if (firstInvalid) {
             recordVisit("form", { errors: Object.keys(errors) });
-            setStatus({ loading: false, ok: false, text: t("contact.errors.fillAll") });
+            setStatus({ validation: true });
             e.currentTarget.elements[firstInvalid].focus();
             return;
         }
 
-        setStatus({ loading: true, ok: null, text: "" });
+        setStatus({ loading: true });
 
         try {
             await submitLead({
@@ -105,19 +117,20 @@ export default function Contact() {
                 lang: i18n.language,
             });
             recordVisit("form", { sent: true });
-            setStatus({ loading: false, ok: true, text: t("contact.status.ok") });
-            draft = EMPTY_FORM;
+            setStatus({ ok: true, key: "contact.status.ok" });
+            if (draft === form) draft = EMPTY_FORM;
             setForm(EMPTY_FORM);
             setTouched(UNTOUCHED);
         } catch (error) {
             recordVisit("form", { failed: true });
-            setStatus({ loading: false, ok: false, text: submitErrorMessage(error, t) });
+            setStatus({ key: submitErrorKey(error) });
         }
     };
 
     const fieldProps = (name) => ({
         name,
         value: form[name],
+        readOnly: status.loading,
         error: touched[name] && errors[name],
         onChange: handleChange,
         onBlur: handleBlur,
@@ -126,6 +139,7 @@ export default function Contact() {
     const starters = t("contact.starters.items", { returnObjects: true, defaultValue: [] });
 
     const applyStarter = (template) => {
+        clearStatusOnEdit();
         setForm((prev) => ({ ...prev, message: addStarter(prev.message, template, starters) }));
         recordVisit("form", { lastField: "message" });
         setTimeout(() => {
@@ -135,6 +149,17 @@ export default function Contact() {
                 el.setSelectionRange(el.value.length, el.value.length);
             }
         }, 0);
+    };
+
+    const copyMessage = async () => {
+        try {
+            await navigator.clipboard.writeText(form.message);
+            setStatus({ ok: true, key: "contact.status.copied" });
+        } catch {
+            messageRef.current?.focus();
+            messageRef.current?.select();
+            setStatus({ key: "contact.status.copyFailed" });
+        }
     };
 
     return (
@@ -148,7 +173,7 @@ export default function Contact() {
                     <div className="sec-head-area">
                         <SectionTitle
                             num="07"
-                            title={t("contact.title")}
+                            title={t(formEnabled ? "contact.title" : "contact.emailTitle")}
                             sub={t("contact.sub")}
                         />
                     </div>
@@ -158,16 +183,16 @@ export default function Contact() {
                 <div className="contact-grid">
 
                     <div className="contact-main">
-                        <a href="mailto:kontakt@shellty.pl" className="ct-channel">
+                        <a href={`mailto:${CONTACT_EMAIL}`} className="ct-channel">
                             <span className="ct-channel__label">{t("contact.or")}</span>
                             <span className="ct-channel__value">
-                                <FiMail aria-hidden="true" /> kontakt@shellty.pl
+                                <FiMail aria-hidden="true" /> {CONTACT_EMAIL}
                             </span>
                         </a>
 
                         {/* Formularz */}
                         <div className="contact-card">
-                            <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                            {formEnabled ? <form className="contact-form" onSubmit={handleSubmit} aria-busy={Boolean(status.loading)} noValidate>
 
                                 <p className="contact-form__required">{t("contact.requiredNote")}</p>
 
@@ -203,6 +228,7 @@ export default function Contact() {
                                                     key={i}
                                                     type="button"
                                                     className="msg-starter"
+                                                    disabled={status.loading}
                                                     onClick={() => applyStarter(s.template)}
                                                 >
                                                     {s.label}
@@ -242,17 +268,37 @@ export default function Contact() {
                                     </p>
                                 </div>
 
-                            </form>
-
-                            {status.text && (
-                                <div
-                                    className={`form-status ${status.ok ? "ok" : "error"}`}
-                                    role="status"
-                                    aria-live="polite"
-                                >
-                                    {status.text}
+                            </form> : (
+                                <div className="contact-form">
+                                    <p className="contact-form__required">{t("contact.emailFallback")}</p>
+                                    <Field
+                                        as="textarea"
+                                        ref={messageRef}
+                                        name="message"
+                                        label={t("contact.fields.message")}
+                                        required={false}
+                                        maxLength={MAX_MESSAGE_LENGTH}
+                                        rows="5"
+                                        value={form.message}
+                                        onChange={handleChange}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="msg-starter contact-copy"
+                                        disabled={!form.message.trim()}
+                                        onClick={copyMessage}
+                                    >
+                                        {t("contact.buttons.copy")}
+                                    </button>
                                 </div>
                             )}
+
+                            <div
+                                className={statusKey ? `form-status ${status.ok ? "ok" : "error"}` : undefined}
+                                role="status"
+                            >
+                                {statusKey && t(statusKey)}
+                            </div>
                         </div>
                     </div>
 

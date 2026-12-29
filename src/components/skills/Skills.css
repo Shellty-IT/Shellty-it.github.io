@@ -47,7 +47,6 @@
 }
 
 .sk-group__num {
-    font-family: 'Orbitron', sans-serif;
     font-weight: 700;
     font-size: 11px;
     color: #0cc0ff;
@@ -57,7 +56,6 @@
 }
 
 .sk-group__title {
-    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 700;
     font-size: 13px;
     text-transform: uppercase;
@@ -73,7 +71,6 @@
 }
 
 .sk-group__count {
-    font-family: 'Orbitron', sans-serif;
     font-size: 11px;
     color: var(--fg-mute);
     letter-spacing: .12em;
@@ -185,7 +182,6 @@
 }
 
 .sk-core__meta {
-    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .22em;
     color: var(--fg-mute);

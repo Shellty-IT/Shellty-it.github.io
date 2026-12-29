@@ -44,8 +44,11 @@
 .svc-intro .warning-glow {
     color: #0cc0ff;
     font-weight: 700;
-    animation: svcQuotePulse 2s infinite ease-in-out;
     text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .svc-intro .warning-glow { animation: svcQuotePulse 2s infinite ease-in-out; }
 }
 
 .svc-intro .warning-glow:focus-visible {
@@ -151,7 +154,6 @@
 }
 
 .svc-showreel__kicker {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     letter-spacing: .2em;
     text-transform: uppercase;
@@ -341,14 +343,12 @@
 }
 
 .svc-card__num {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     letter-spacing: .2em;
     color: rgba(12, 192, 255, 0.75);
 }
 
 .svc-card__kicker {
-    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .22em;
     text-transform: uppercase;
@@ -407,7 +407,6 @@
 }
 
 .svc-block-head .num {
-    font-family: 'Orbitron', sans-serif;
     font-size: 11px;
     letter-spacing: .18em;
     color: #0cc0ff;
@@ -474,7 +473,6 @@
 }
 
 .svc-step__n {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     color: var(--accent);
 }
@@ -602,7 +600,6 @@
 }
 
 .svc-review__source {
-    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -709,8 +706,8 @@
 
 @media (max-width: 720px) {
     .svc-icon-wrap {
-        width: 140px;
-        height: 140px;
+        width: 112px;
+        height: 112px;
         margin-bottom: -10px;
     }
 
@@ -731,6 +728,13 @@
         flex-direction: column;
         align-items: flex-start;
         padding: 22px 20px;
+    }
+}
+
+@media (max-height: 680px) and (min-width: 721px) {
+    .svc-icon-wrap {
+        width: 148px;
+        height: 148px;
     }
 }
 

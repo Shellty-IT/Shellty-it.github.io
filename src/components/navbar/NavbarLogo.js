@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { decodeModel, loadModel } from '../sectionIcon/particleModel';
@@ -9,6 +9,7 @@ import './NavbarLogo.css';
 
 export default function NavbarLogo() {
     const canvas = useRef(null);
+    const [imageFailed, setImageFailed] = useState(false);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
     useEffect(() => {
@@ -36,9 +37,9 @@ export default function NavbarLogo() {
     }, [reduced]);
 
     return (
-        <span className="navbar-logo logo-glow-icon">
+        <span className={`navbar-logo logo-glow-icon${imageFailed ? ' is-missing' : ''}`}>
             {!reduced && <canvas ref={canvas} aria-hidden="true" />}
-            <GlowIcon src={homeIcon} srcGlow={homeGlow} className="navbar-logo__image" />
+            {!imageFailed && <GlowIcon src={homeIcon} srcGlow={homeGlow} className="navbar-logo__image" onBaseError={() => setImageFailed(true)} />}
         </span>
     );
 }

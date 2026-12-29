@@ -263,10 +263,10 @@ function earth() {
 }
 
 export const WORLDS = [
-    { create: ringed, size: .86, reach: 1.62, tilt: .5, roll: -.3, spin: .2, clearing: 58 },
-    { create: circuit, size: 1, reach: 1.14, tilt: .22, roll: .16, spin: .2, clearing: 58, plate: 'disc' },
-    { create: banded, size: .94, reach: 1.14, tilt: .16, roll: .12, spin: .2, clearing: 58, plate: 'square' },
-    { create: earth, size: .97, reach: 1.5, tilt: -.3, roll: .41, spin: .2, clearing: 58 },
+    { create: ringed, size: .86, tilt: .5, roll: -.3, spin: .2, clearing: 58 },
+    { create: circuit, size: 1, tilt: .22, roll: .16, spin: .2, clearing: 58, plate: 'disc' },
+    { create: banded, size: .94, tilt: .16, roll: .12, spin: .2, clearing: 58, plate: 'square' },
+    { create: earth, size: .97, tilt: -.3, roll: .41, spin: .2, clearing: 58 },
 ];
 
 function drawIcon(svg, { fit = 1, clearing = 0, blur = 0, plate } = {}) {

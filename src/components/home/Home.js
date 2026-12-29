@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
@@ -61,42 +61,8 @@ function VisualCard() {
 
 export default function Home() {
     const { t } = useTranslation();
-    const titleRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
     const secondaryHeadline = t("home.headline.secondary");
-
-    useLayoutEffect(() => {
-        const title = titleRef.current;
-        let active = true;
-
-        const fitTitle = () => {
-            if (!active) return;
-            if (window.matchMedia("(max-width: 560px)").matches) {
-                title.style.removeProperty("--hero-title-size");
-                return;
-            }
-
-            const widestLine = Math.max(...Array.from(title.children,
-                line => line.getBoundingClientRect().width));
-            if (!widestLine || title.clientWidth <= 1) return;
-
-            const currentSize = parseFloat(getComputedStyle(title).fontSize);
-            const fittedSize = Math.floor(currentSize * (title.clientWidth - 1) / widestLine * 10) / 10;
-            title.style.setProperty("--hero-title-size", `${fittedSize}px`);
-        };
-
-        fitTitle();
-        const observer = new ResizeObserver(() => requestAnimationFrame(fitTitle));
-        observer.observe(title);
-        document.fonts.ready.then(fitTitle);
-        document.fonts.addEventListener("loadingdone", fitTitle);
-
-        return () => {
-            active = false;
-            observer.disconnect();
-            document.fonts.removeEventListener("loadingdone", fitTitle);
-        };
-    }, [primaryHeadline, secondaryHeadline]);
 
     return (
         <section id="home" className="home">
@@ -108,7 +74,7 @@ export default function Home() {
                 {/* LEWA: hero */}
                 <div className="hero">
 
-                    <h1 className="hero__title" ref={titleRef}>
+                    <h1 className="hero__title">
                         <span className="hero__title-line">{primaryHeadline}</span>
                         <span className="hero__title-line gradient-text">{secondaryHeadline}</span>
                     </h1>
@@ -117,16 +83,6 @@ export default function Home() {
                         <span className="hero__profile-name">{t("home.profile.name")}</span>
                         <span className="hero__profile-roles">{t("home.profile.roles")}</span>
                     </p>
-
-                    <div className="hero__lead">
-                        <p>
-                            <strong>{t("home.intro.question")}</strong>{" "}
-                            {t("home.intro.answer")}
-                        </p>
-                        <p className="hero__collaboration">
-                            {t("home.intro.collaboration")}
-                        </p>
-                    </div>
 
                     <CtaButton
                         className="hero__services-link"
@@ -157,6 +113,16 @@ export default function Home() {
                             hoverArrow
                             arrow
                         />
+                    </div>
+
+                    <div className="hero__lead">
+                        <p>
+                            <strong>{t("home.intro.question")}</strong>{" "}
+                            {t("home.intro.answer")}
+                        </p>
+                        <p className="hero__collaboration">
+                            {t("home.intro.collaboration")}
+                        </p>
                     </div>
 
                     {/* Meta stats */}

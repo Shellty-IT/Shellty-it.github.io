@@ -222,6 +222,7 @@ const PROJECTS = [
         categories: ['web', 'wordpress'],
         image: shelltyBlogThumbnail,
         demoLink: 'https://blog.shellty.pl',
+        wakeDemo: true,
         githubLink: 'https://github.com/Shellty-IT/Shellty_Blog',
         videoLink: 'https://vimeo.com/1175749805',
         highlightIcons: [AdminVoteIcon, MvcStructureIcon, ImageUploadIcon, ContainerIcon],

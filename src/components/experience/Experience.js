@@ -156,7 +156,7 @@ const JobItem = ({ job: { key, bulletCount, tags }, collapsible }) => {
                                 const Icon = TAG_ICONS[tag];
                                 return (
                                     <span key={tag} className="tag">
-                                        <Icon />
+                                        <Icon aria-hidden="true" />
                                         {t(`experience.jobs.${key}.tags.${tag}`)}
                                     </span>
                                 );
