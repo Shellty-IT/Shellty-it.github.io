@@ -212,7 +212,13 @@ function traceShores() {
         });
     return () => {
         const at = random() * length, t = random();
-        const { from, to } = edges.find(({ until }) => until >= at);
+        let low = 0, high = edges.length - 1;
+        while (low < high) {
+            const middle = (low + high) >>> 1;
+            if (edges[middle].until < at) low = middle + 1;
+            else high = middle;
+        }
+        const { from, to } = edges[low];
         return near(onEarth(from.map((value, axis) => value + (to[axis] - value) * t)), .008);
     };
 }
