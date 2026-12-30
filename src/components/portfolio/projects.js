@@ -62,6 +62,8 @@ import meenotlyMotion from '../../assets/thumbnails/meenotly-motion.mp4';
 import ppFastenersThumbnail from '../../assets/thumbnails/pp-fasteners.webp';
 import ppFastenersThumbnailEn from '../../assets/thumbnails/pp-fasteners_en.webp';
 
+export const SHELLTY_PULSE_URL = 'https://pulse.shellty.pl/';
+
 const PROJECTS = [
     {
         id: "tomiForno",
@@ -156,8 +158,8 @@ const PROJECTS = [
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
         videoOverlay: { src: transeuroGlobeMotion, className: 'transeuro-globe-motion' },
-        demoLink: 'https://shellty-cms.vercel.app/',
-        demoLinkEn: 'https://shellty-cms.vercel.app/en',
+        demoLink: 'https://logistics.shellty.pl/',
+        demoLinkEn: 'https://logistics.shellty.pl/en',
         githubLink: null,
         videoLink: 'https://vimeo.com/1213704067',
         highlightIcons: [QuickLaunchIcon, RouteGlobeIcon, PolishEnglishIcon, CloudMediaIcon, SiteAssistantIcon],
@@ -199,7 +201,7 @@ const PROJECTS = [
         categories: ['web', 'tools'],
         image: shelltyPulseThumbnail,
         videoOverlay: { src: shelltyPulseMotion, className: 'shellty-pulse-motion' },
-        demoLink: 'https://pulse.shellty.pl',
+        demoLink: SHELLTY_PULSE_URL,
         githubLink: 'https://github.com/Shellty-IT/Shellty-Pulse',
         highlightIcons: [RequestShieldIcon, WorkingHoursIcon, InfrastructureCodeIcon, AutoDeployIcon],
         year: '2026',
