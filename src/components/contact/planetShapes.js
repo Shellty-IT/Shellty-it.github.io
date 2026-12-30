@@ -225,6 +225,8 @@ function traceShores() {
     };
 }
 
+const MOON_SHARE = .07;
+
 function earth() {
     const isLand = drawEarth();
     const shore = traceShores();
@@ -244,29 +246,33 @@ function earth() {
             : onGlobe((random() - .5) * Math.PI, line * TAU), .3, { size: .75 });
     };
     return () => {
-        const share = random();
+        const share = random() * (1 - MOON_SHARE);
         if (share < .47) return inland();
         if (share < .67) return point(KIND.surface, shore(), 1.2, { size: .9 });
         if (share < .74) return point(KIND.surface, direction(), .2);
         if (share < .78) return grid();
         if (share < .82) return point(KIND.surface, near(pick(cities), .012 + random() ** 2 * .06), 1.55, { size: .9 });
-        if (share < .93) {
-            const { from, to, angle, phase } = pick(links);
-            const t = random();
-            return point(KIND.aloft, arch(from, to, t, angle * .19), .5, { size: .85, flow: t + phase });
-        }
-        if (random() < .3) return point(KIND.orbit, [random() * TAU, 0, 0], .3, { size: .7 });
+        const { from, to, angle, phase } = pick(links);
+        const t = random();
+        return point(KIND.aloft, arch(from, to, t, angle * .19), .5, { size: .85, flow: t + phase });
+    };
+}
+
+function buildMoon(total) {
+    const count = Math.round(total * MOON_SHARE);
+    return Array.from({ length: count }, (_, i) => {
+        if (i < count * .3) return point(KIND.orbit, [random() * TAU, 0, 0], .3, { size: .7 });
         const place = direction();
         const crater = Math.sin(7 * place[0] + 3) * Math.sin(8 * place[1]) * Math.sin(7 * place[2] + 1) > .3;
         return point(KIND.moon, place, crater ? .45 : 1, { size: .8 });
-    };
+    });
 }
 
 export const WORLDS = [
     { create: ringed, size: .86, tilt: .5, roll: -.3, spin: .2, clearing: 58 },
     { create: circuit, size: 1, tilt: .22, roll: .16, spin: .2, clearing: 58, plate: 'disc' },
     { create: banded, size: .94, tilt: .16, roll: .12, spin: .2, clearing: 58, plate: 'square' },
-    { create: earth, size: .97, tilt: -.3, roll: .41, spin: .2, clearing: 58 },
+    { create: earth, moon: buildMoon, size: .97, tilt: -.3, roll: .41, spin: .2, clearing: 58 },
 ];
 
 function drawIcon(svg, { fit = 1, clearing = 0, blur = 0, plate } = {}) {

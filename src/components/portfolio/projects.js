@@ -1,7 +1,7 @@
 import { FaCheckCircle } from 'react-icons/fa';
 import { AnimalSpeciesIcon, TriviaPageIcon } from './featureIcons/animalsOnePage';
 import {
-    CustomThemeIcon, FieldEditorIcon, RocketDeployIcon,
+    BudMaxBuildIcon, BudMaxExportIcon, BudMaxHouseIcon, BudMaxLanguagesIcon,
 } from './featureIcons/budmaxTheme';
 import { LayeredArchitectureIcon, MonorepoIcon, QrInvoiceIcon, TaxGatewayIcon } from './featureIcons/ksefMaster';
 import { EnglishThaiIcon, PolishEnglishIcon } from './featureIcons/languages';
@@ -14,7 +14,7 @@ import {
 } from './featureIcons/promptCoach';
 import { CookingTimerIcon, IngredientPotIcon, OfflinePhoneIcon } from './featureIcons/pwaCookbook';
 import { AdminVoteIcon, ContainerIcon, ImageUploadIcon, MvcStructureIcon } from './featureIcons/shelltyBlog';
-import { CloudMediaIcon, QuickLaunchIcon, RateLimitShieldIcon, SiteAssistantIcon } from './featureIcons/shelltyCMS';
+import { CloudMediaIcon, QuickLaunchIcon, RouteGlobeIcon, SiteAssistantIcon } from './featureIcons/shelltyCMS';
 import { LiveBoardIcon, PipelineIcon, PushNotificationIcon, TokenRotationIcon } from './featureIcons/shelltyKanban';
 import {
     ConversationQualityIcon, CoursePathIcon, ProductEcosystemIcon, SpacedRepetitionIcon,
@@ -44,7 +44,9 @@ import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
 import kanbanRotation from '../../assets/thumbnails/kanban-rotation.mp4';
 import shelltyCmsThumbnail from '../../assets/thumbnails/shellty_cms.webp';
 import shelltyCmsThumbnailAng from '../../assets/thumbnails/shellty_cms_en.webp';
-import budmaxThumbnail from '../../assets/thumbnails/wordpress_theme.webp';
+import transeuroGlobeMotion from '../../assets/thumbnails/transeuro-globe-motion.mp4';
+import budmaxThumbnail from '../../assets/thumbnails/budmax.webp';
+import budmaxThumbnailEn from '../../assets/thumbnails/budmax_en.webp';
 import tomiFornoPoster from '../../assets/thumbnails/tomi-forno-cover.webp';
 import tomiFornoCoverVideo from '../../assets/thumbnails/tomi-forno-cover.mp4';
 import tomiFornoPosterEn from '../../assets/thumbnails/tomi-forno-cover-en.webp';
@@ -82,6 +84,7 @@ const PROJECTS = [
         image: ppFastenersThumbnail,
         imageEn: ppFastenersThumbnailEn,
         demoLink: 'https://ppfasteners.pl/',
+        demoLinkEn: 'https://ppfasteners.pl/en/',
         highlightIcons: [WorkshopThemeIcon, NailGunModelIcon, ProductAdvisorIcon],
         year: '2026',
     },
@@ -148,25 +151,28 @@ const PROJECTS = [
     },
     {
         id: "shelltyCMS",
-        slug: 'shellty-cms',
-        categories: ['sites', 'ai', 'wordpress'],
+        slug: 'transeuro-logistics',
+        categories: ['sites', 'ai'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
+        videoOverlay: { src: transeuroGlobeMotion, className: 'transeuro-globe-motion' },
         demoLink: 'https://cms.shellty.pl/',
+        demoLinkEn: 'https://cms.shellty.pl/en',
         githubLink: null,
         videoLink: 'https://vimeo.com/1213704067',
-        highlightIcons: [QuickLaunchIcon, PolishEnglishIcon, CloudMediaIcon, RateLimitShieldIcon, SiteAssistantIcon],
+        highlightIcons: [QuickLaunchIcon, RouteGlobeIcon, PolishEnglishIcon, CloudMediaIcon, SiteAssistantIcon],
         year: '2026',
     },
     {
         id: "budmaxTheme",
         slug: 'budmax-theme',
-        categories: ['sites', 'wordpress'],
+        categories: ['sites'],
         image: budmaxThumbnail,
-        demoLink: 'https://dev-customer-test.pantheonsite.io/',
+        imageEn: budmaxThumbnailEn,
+        demoLink: 'https://budmax.shellty.pl/',
+        demoLinkEn: 'https://budmax.shellty.pl/en/',
         githubLink: null,
-        videoLink: 'https://vimeo.com/1210625892?share=copy&fl=sv&fe=ci',
-        highlightIcons: [CustomThemeIcon, PolishEnglishIcon, FieldEditorIcon, RocketDeployIcon],
+        highlightIcons: [BudMaxBuildIcon, BudMaxHouseIcon, BudMaxLanguagesIcon, BudMaxExportIcon],
         year: '2026',
     },
     {
@@ -290,12 +296,13 @@ const PROJECTS = [
 ];
 
 export function getProjects(t, language) {
-    return PROJECTS.map(({ imageEn, coverVideoEn, highlightIcons, hasSetupNote, ...project }) => {
+    return PROJECTS.map(({ imageEn, coverVideoEn, demoLinkEn, highlightIcons, hasSetupNote, ...project }) => {
         const key = `portfolio.projects.${project.id}`;
         return {
             ...project,
             image: language === 'en' && imageEn ? imageEn : project.image,
             coverVideo: language === 'en' ? coverVideoEn : project.coverVideo,
+            demoLink: language === 'en' && demoLinkEn ? demoLinkEn : project.demoLink,
             title: t(`${key}.title`),
             status: t(`${key}.status`, { defaultValue: '' }),
             description: t(`${key}.description`),

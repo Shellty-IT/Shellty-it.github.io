@@ -26,6 +26,8 @@ const REST = 2500;
 const WOUNDS = 8;
 const WOUND_GAP = 18;
 const HEALING = 480;
+const MOON_SPEED = .34;
+const MOON_REACH = 1.56;
 
 const POSE = `
 const vec3 SUN = vec3(-.52, -.58, .627);
@@ -69,6 +71,7 @@ in vec4 a_look;
 in vec4 a_seed;
 in vec4 a_state;
 uniform vec2 u_poses[${WORLDS.length}];
+uniform float u_moonAngle;
 uniform vec3 u_cursor;
 uniform vec2 u_sweep;
 uniform vec2 u_heading;
@@ -77,6 +80,7 @@ uniform float u_step;
 uniform float u_glow;
 out float v_light;
 out float v_alpha;
+flat out vec4 v_occluder;
 out vec4 v_state;
 ${POSE}
 vec3 pose(vec3 p, vec2 lean) {
@@ -94,6 +98,8 @@ void main() {
     gl_Position = vec4(2., 2., 0., 1.);
     gl_PointSize = 1.;
     int kind = int(a_point.w), owner = int(a_look.w);
+    bool satellite = kind == ${KIND.moon} || kind == ${KIND.orbit};
+    v_occluder = vec4(0.);
     vec4 planet = u_planets[owner], state = u_states[owner];
     float light = a_look.x, size = a_look.y, flow = a_look.z;
     float radius = planet.z, shown = planet.w;
@@ -142,12 +148,18 @@ void main() {
             light = light * (.72 + .5 * smoothstep(.6, -.8, p.x * .5 + p.y * .7)) + .5 * glint * p.z;
             p = facing(vec3(p.xy * bend, cos(angle)) * (1.005 + .075 * p.z), sway(owner));
         } else {
-            float angle = kind == ${KIND.moon} ? -state.x * 1.7 : p.x;
-            vec3 center = pose(vec3(cos(angle), 0., sin(angle)) * 1.42, vec2(-.72, .3));
-            if (kind == ${KIND.moon}) light = .22 + 1.2 * max(0., dot(p, SUN));
-            p = kind == ${KIND.moon} ? center + p * .105 : center;
+            float angle = kind == ${KIND.moon} ? u_moonAngle : p.x;
+            vec2 tilt = vec2(-.55, .3);
+            vec3 center = pose(vec3(cos(angle), 0., sin(angle)) * 1.42, tilt);
+            if (kind == ${KIND.moon}) {
+                vec3 normal = pose(spun(p, -angle), tilt);
+                light *= .22 + 1.2 * max(0., dot(normal, SUN));
+                p = center + normal * .105;
+            } else {
+                p = center;
+            }
         }
-        if (kind != ${KIND.surface} && kind != ${KIND.icon} && p.z < 0. && dot(p.xy, p.xy) < 1.) shown = 0.;
+        if ((kind == ${KIND.aloft} || kind == ${KIND.ring}) && p.z < 0. && dot(p.xy, p.xy) < 1.) shown = 0.;
 
         float drift = u_time * .1 + a_seed.y * 40.;
         vec2 home = a_seed.zw * u_canvas + vec2(sin(drift), cos(drift * .83)) * 46.;
@@ -160,6 +172,7 @@ void main() {
         float zoom = CAMERA / (CAMERA - p.z);
         place = planet.xy + turn * mix((home - planet.xy) * turn, p.xy * zoom * radius, formed);
         float arrived = smoothstep(.72, 1., formed);
+        if (satellite && p.z < 0.) v_occluder = vec4(planet.xyz, arrived);
         float flight = dust ? .4 + .35 * a_seed.x : .62 * smoothstep(.3, .8, formed);
         shown = mix(flight * planet.w, shown, arrived);
         light = mix(.4 + .5 * a_seed.x, light, arrived) + state.y * .16 + .1 * sin(u_time * 2.2 + a_seed.y * ${TAU});
@@ -169,11 +182,11 @@ void main() {
 
     vec2 away = place - u_cursor.xy;
     float reach = state.w * .5;
-    float push = max(0., 1. - dot(away, away) / (reach * reach)) * u_cursor.z;
+    float push = satellite ? 0. : max(0., 1. - dot(away, away) / (reach * reach)) * u_cursor.z;
     push *= .35 + .65 * a_seed.w;
 
     vec2 shift = a_state.xy, speed = a_state.zw;
-    if (u_step != 0. && kind != ${KIND.route}) {
+    if (u_step != 0. && !satellite && kind != ${KIND.route}) {
         float loose = kind == ${KIND.icon} ? .4 : kind == ${KIND.surface} ? .85 : 1.3;
         float tension = (kind == ${KIND.icon} ? .0065 : .0045) * (.85 + .3 * a_seed.y);
         vec2 gap = u_cursor.xy - place - shift;
@@ -230,12 +243,19 @@ uniform float u_ratio;
 uniform float u_glow;
 in float v_light;
 in float v_alpha;
+flat in vec4 v_occluder;
 out vec4 color;
 ${FADE}
 ${RAMP}
 void main() {
     float distance = length(gl_PointCoord - .5) * 2.;
     float alpha = v_alpha * inside();
+    if (v_occluder.w > 0.) {
+        vec2 pixel = gl_FragCoord.xy / u_ratio;
+        pixel.y = u_canvas.y - pixel.y;
+        float edge = length(pixel - v_occluder.xy) - v_occluder.z;
+        alpha *= mix(1., smoothstep(-1.5, .45, edge), v_occluder.w);
+    }
     if (u_glow > 0.) {
         float glow = alpha * exp(-4.5 * distance * distance) * (1. - smoothstep(.7, 1., distance));
         color = vec4(vec3(.12, .62, 1.) * glow, 0.);
@@ -335,6 +355,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     let frame = 0;
     let previous = 0;
     let time = 0;
+    let moonAngle = Math.PI / 2;
 
     const locate = (program, names) => Object.fromEntries(
         names.map(name => [name, gl.getUniformLocation(program, `u_${name}`)]),
@@ -342,7 +363,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const shared = ['planets', 'states', 'canvas', 'ratio', 'time', 'edge'];
     const programs = [
         [bodies, locate(bodies, [...shared, 'owner', 'wounds'])],
-        [points, locate(points, [...shared, 'cursor', 'sweep', 'heading', 'tear', 'step', 'glow', 'poses'])],
+        [points, locate(points, [...shared, 'cursor', 'sweep', 'heading', 'tear', 'step', 'glow', 'poses', 'moonAngle'])],
     ];
     const [[, bodyUniforms], [, uniforms]] = programs;
 
@@ -360,7 +381,9 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const jobs = icons.map((icon, owner) => () => {
         const extras = buildIcon(createIconMask(icon), amount.icon);
         if (owner + 1 < WORLDS.length) extras.push(...buildRoute(owner + 1));
-        const surface = amount.surface;
+        const moon = WORLDS[owner].moon?.(amount.surface) ?? [];
+        extras.push(...moon);
+        const surface = amount.surface - moon.length;
         return { owner, surface, extras, data: new Float32Array((surface + extras.length) * STRIDE), done: 0 };
     });
     const clouds = [];
@@ -445,9 +468,14 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         const area = canvas.getBoundingClientRect();
         globes.forEach((globe, i) => {
             const place = globe.getBoundingClientRect();
-            worlds[i].x = place.left - area.left + place.width / 2;
+            const centerX = place.left + place.width / 2;
+            worlds[i].x = centerX - area.left;
             worlds[i].y = place.top - area.top + place.height / 2;
             worlds[i].radius = place.width / 2 * WORLDS[i].size;
+            if (WORLDS[i].moon) {
+                const room = document.documentElement.clientWidth - centerX - 6;
+                worlds[i].radius = Math.min(worlds[i].radius, Math.max(1, room / MOON_REACH));
+            }
         });
     }
 
@@ -475,7 +503,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         worlds.forEach((world, i) => {
             world.hover += ((hovered === i ? 1 : 0) - world.hover) * ease;
             world.spin += dt * WORLDS[i].spin * (1 + world.hover * 1.4);
-            if (revealed && clouds[i]) world.age = Math.min(FORMED, world.age + dt);
+            if (revealed && clouds[i]) {
+                world.age = Math.min(FORMED, world.age + dt);
+                if (!still && WORLDS[i].moon) moonAngle -= dt * MOON_SPEED * (1 + world.hover * .2);
+            }
             const at = i * 4;
             planets[at] = world.x;
             planets[at + 1] = world.y;
@@ -554,6 +585,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         gl.uniform2f(uniforms.sweep, cursor.sweepX, cursor.sweepY);
         gl.uniform2f(uniforms.heading, cursor.sweepX / length, cursor.sweepY / length);
         gl.uniform1f(uniforms.tear, cursor.tear);
+        gl.uniform1f(uniforms.moonAngle, moonAngle);
         gl.uniform1f(uniforms.step, stirred > 0 ? step : 0);
         for (const i of order) {
             if (worlds[i].age > BODY_START) {
@@ -616,6 +648,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     if (!still) canvas.dataset.free = 'true';
     sizeObserver.observe(stage);
     sizeObserver.observe(canvas);
+    window.addEventListener('resize', resize, options);
 
     return {
         hover(index) {

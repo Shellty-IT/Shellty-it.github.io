@@ -392,20 +392,32 @@ export const smooth = value => {
     return t * t * (3 - 2 * t);
 };
 
-function seed(target, halfWidth, wall) {
-    const phase = Math.random() * TAU;
-    const x = (target.x / SIDE + (Math.random() - .5) * .12) * halfWidth * 1.8;
-    const spread = 3 + Math.random() ** 3 * 62;
-    const wave = Math.sin(x / 42 + Math.floor(phase) * .32);
-    const y = wave * 30 - x * .24 + Math.cos(phase) * spread;
-    return {
-        x, y, z: 0, opacity: .64 * Math.max(0, 1 - Math.abs(x) / halfWidth),
-        phase, wall, delay: 0, bend: phase, fromX: x, fromY: y, fromZ: 0, target, halfTurns: 0,
-        drift: Math.random() ** 3,
-        stretch: .45 + Math.random() * .75,
-        size: 1.15 + Math.random() ** 2 * 1.15,
-        dx: 0, dy: 0, dz: 0, vx: 0, vy: 0, vz: 0, brightness: 0, heat: 0,
-    };
+class Particle {
+    constructor(target, halfWidth, wall) {
+        this.target = target;
+        this.wall = wall;
+        this.phase = Math.random() * TAU;
+        this.x = (target.x / SIDE + (Math.random() - .5) * .12) * halfWidth * 1.8;
+        const spread = 3 + Math.random() ** 3 * 62;
+        const wave = Math.sin(this.x / 42 + Math.floor(this.phase) * .32);
+        this.y = wave * 30 - this.x * .24 + Math.cos(this.phase) * spread;
+        this.z = 0;
+        this.opacity = .64 * Math.max(0, 1 - Math.abs(this.x) / halfWidth);
+        this.drift = Math.random() ** 3;
+        this.stretch = .45 + Math.random() * .75;
+        this.size = 1.15 + Math.random() ** 2 * 1.15;
+        this.dx = this.dy = this.dz = 0;
+        this.vx = this.vy = this.vz = 0;
+        this.brightness = this.heat = 0;
+        this.halfTurns = 0;
+        this.delay = 0;
+        this.bend = this.phase;
+        this.fromX = this.x;
+        this.fromY = this.y;
+        this.fromZ = 0;
+        this.travelX = this.travelY = this.travelZ = 0;
+        this.sizeDelta = this.targetLight = this.flowDelta = 0;
+    }
 }
 
 export function createProfileParticles(canvas, icons, {
@@ -491,7 +503,7 @@ export function createProfileParticles(canvas, icons, {
     if (copies > 1) glowLayer = createGlowLayer?.(gl);
     gl.useProgram(program);
     gl.uniform1f(uniforms.copies, copies);
-    const points = shapes[0].map(target => seed(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1));
+    const points = shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1));
     const vertices = new Float32Array(count * STRIDE);
 
     gl.bindVertexArray(cloud);
@@ -651,6 +663,13 @@ export function createProfileParticles(canvas, icons, {
             p.fromZ = p.z;
             p.target = shapes[selected][i];
             p.halfTurns = twoSided && isTurned(p.target.normalX, p.target.normalZ, cosY, sinY) ? 1 : 0;
+            const side = p.halfTurns ? -1 : 1;
+            p.travelX = side * p.target.x - p.fromX;
+            p.travelY = p.target.y - p.fromY;
+            p.travelZ = side * p.target.z - p.fromZ;
+            p.sizeDelta = p.target.size - 1;
+            p.targetLight = p.target.light;
+            p.flowDelta = p.target.flow - 1;
             const across = style.streaming ? (p.target.x + p.target.y) / 2 : p.target.x;
             const order = style === FIRST || style.streaming
                 ? Math.min(1, Math.max(0, across / SIDE + .5)) * .85 + Math.random() * .15
@@ -795,12 +814,6 @@ export function createProfileParticles(canvas, icons, {
 
         function simulate(p, i) {
             const wall = radius * p.wall, limit = halfHeight * p.wall;
-            const atRest = !p.vx && !p.vy && !p.vz && !p.dx && !p.dy && !p.dz;
-            if (open && atRest && motion <= .003 && p.x * p.x + p.y * p.y + p.z * p.z < wall * wall) {
-                p.heat *= cooling;
-                return 0;
-            }
-
             let impact = 0;
             const at = i * SURFACE_STRIDE;
             const side = mirrored && isTurned(surfaces[at], surfaces[at + 2], cosY, sinY) ? -1 : 1;
@@ -861,37 +874,50 @@ export function createProfileParticles(canvas, icons, {
             return impact;
         }
 
-        for (let i = 0; i < count; i++) {
+        updatePoints(elapsed, dt, ease, motion, cooling, simulate);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+    }
+
+    function updatePoints(elapsed, dt, ease, motion, cooling, simulate) {
+        const duration = 1 - motionStyle.stagger;
+        const swirlStrength = motionStyle.swirl;
+        const first = motionStyle === FIRST;
+        const free = open && motion <= .003;
+        for (let i = 0; i < points.length; i++) {
             const p = points[i];
-            const t = Math.min(1, Math.max(0, (elapsed - p.delay) / (1 - motionStyle.stagger)));
+            const t = Math.min(1, Math.max(0, (elapsed - p.delay) / duration));
             const travel = t * t * (3 - 2 * t);
             const oldX = p.x + p.dx, oldY = p.y + p.dy;
-            const targetSide = p.halfTurns % 2 ? -1 : 1;
-            p.x = p.fromX + (targetSide * p.target.x - p.fromX) * travel;
-            p.y = p.fromY + (p.target.y - p.fromY) * travel;
-            p.z = p.fromZ + (targetSide * p.target.z - p.fromZ) * travel;
-            if (motionStyle.swirl && t > 0 && t < 1) {
-                const swirl = Math.sin(t * Math.PI) * motionStyle.swirl;
+            p.x = p.fromX + p.travelX * travel;
+            p.y = p.fromY + p.travelY * travel;
+            p.z = p.fromZ + p.travelZ * travel;
+            if (swirlStrength && t > 0 && t < 1) {
+                const swirl = Math.sin(t * Math.PI) * swirlStrength;
                 const angle = p.bend + travel * 2.5;
                 const lift = swirl * Math.sin(angle);
                 p.x += swirl * Math.cos(angle) * 32;
                 p.y += lift * 26;
                 p.z += lift * 34;
             }
-            const impact = simulate(p, i);
+            let impact = 0;
+            if (free && !p.vx && !p.vy && !p.vz && !p.dx && !p.dy && !p.dz
+                && p.x * p.x + p.y * p.y + p.z * p.z < (radius * p.wall) ** 2) {
+                p.heat *= cooling;
+            } else {
+                impact = simulate(p, i);
+            }
             const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
             p.brightness = Math.max(Math.min(1, speed * 2.4 + impact * 3), p.brightness * (1 - ease));
             peakHeat = Math.max(peakHeat, p.heat);
             if (t < 1 || p.brightness > .012 || p.heat > HEAT_THRESHOLD) moving = true;
 
-            const size = p.size * (1 + (p.target.size - 1) * travel) * (1 + p.brightness * .28);
+            const size = p.size * (1 + p.sizeDelta * travel) * (1 + p.brightness * .28);
             const shape = Math.min(1, Math.max(.19, .62 + p.brightness * .28));
-            const alpha = motionStyle === FIRST ? p.opacity + (shape - p.opacity) * travel : shape;
-            const flow = 1 + (p.target.flow - 1) * travel * (1 - p.brightness);
-            write(i, p, size, p.target.light + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
+            const alpha = first ? p.opacity + (shape - p.opacity) * travel : shape;
+            const flow = 1 + p.flowDelta * travel * (1 - p.brightness);
+            write(i, p, size, p.targetLight + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
         }
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
     }
 
     function draw(now) {

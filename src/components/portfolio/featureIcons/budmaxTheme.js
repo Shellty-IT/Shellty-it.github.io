@@ -1,41 +1,41 @@
 import React from 'react';
 import { FeatureIcon } from './FeatureIcon';
 
-export const CustomThemeIcon = () => (
+export const BudMaxBuildIcon = () => (
     <FeatureIcon>
-        <rect className="feature-icon__body" x="5" y="7" width="86" height="82" rx="9" />
-        <path className="feature-icon__shape" d="M5 62h86v18a9 9 0 0 1-9 9H14a9 9 0 0 1-9-9z" />
-        <path className="feature-icon__line" d="M5 22h86M5 75.5h86M34 62v13.5M63 62v13.5M20 75.5V89M48 75.5V89M77 75.5V89" />
-        <path className="feature-icon__dots" d="M14 14.5h.01M23 14.5h.01" />
-        <circle className="feature-icon__glow" cx="48" cy="42" r="40" />
-        <rect className="feature-icon__accent" x="19" y="29" width="58" height="26" rx="6" />
-        <path className="feature-icon__accent-letters" d="M34.5 36l-6.5 6 6.5 6M61.5 36l6.5 6-6.5 6M50.5 35.5l-5 13" />
+        <path className="feature-icon__body" d="M7 67h82v17H7zM20 50h69v17H20zM39 33h50v17H39z" />
+        <path className="feature-icon__line" d="M33 67v17m30-17v17M46 50v17m24-17v17M63 33v17" />
+        <circle className="feature-icon__glow" cx="51" cy="27" r="36" />
+        <path className="feature-icon__accent-line" d="M12 49 24 31l14-6 13-13h26m-8-7 8 7-8 7" />
     </FeatureIcon>
 );
 
-export const FieldEditorIcon = () => (
+export const BudMaxHouseIcon = () => (
     <FeatureIcon>
-        <rect className="feature-icon__body" x="6" y="6" width="80" height="82" rx="9" />
-        <path className="feature-icon__line" d="M18 18h16M18 45h22" />
-        <rect className="feature-icon__shape" x="17" y="25" width="58" height="11" rx="3" />
-        <rect className="feature-icon__gap" x="17" y="52" width="58" height="21" rx="5" />
-        <circle className="feature-icon__glow" cx="46" cy="62" r="40" />
-        <rect className="feature-icon__accent" x="17" y="52" width="58" height="21" rx="5" />
-        <path className="feature-icon__accent-dots" d="M27 58.5v8M35 62.5h13" />
-        <path className="feature-icon__gap" d="M62 62l30 11-13 5-5 13z" />
-        <path className="feature-icon__body" d="M62 62l30 11-13 5-5 13z" />
+        <path className="feature-icon__body" d="M17 43 48 14l31 29v34H17z" />
+        <path className="feature-icon__outline" d="M9 49 48 12l39 37M17 57h62M48 38v39" />
+        <circle className="feature-icon__glow" cx="48" cy="54" r="38" />
+        <path className="feature-icon__accent" d="M25 42h15v9H25zM55 64h16v13H55z" />
+        <path className="feature-icon__line" d="M11 76c-13 13 43 19 68 8m-8-5h11l-4 9" />
     </FeatureIcon>
 );
 
-export const RocketDeployIcon = () => (
+export const BudMaxLanguagesIcon = () => (
     <FeatureIcon>
-        <g transform="rotate(45 48 48)">
-        <path className="feature-icon__shape" d="M29 41L14 57v18l15-8zM67 41l15 16v18l-15-8z" />
-        <circle className="feature-icon__glow" cx="48" cy="30" r="34" />
-        <path className="feature-icon__accent" d="M38 62h20c1 13-4 23-10 33-6-10-11-20-10-33z" />
-        <path className="feature-icon__body" d="M48-11c14 12 19 27 19 43v28H29V32c0-16 5-31 19-43z" />
-        <path className="feature-icon__line" d="M39 50h18" />
-        <circle className="feature-icon__accent" cx="48" cy="27" r="11" />
-        </g>
+        <path className="feature-icon__body" d="M57 40h29a6 6 0 0 1 6 6v27a6 6 0 0 1-6 6h-5v10L68 79H52a6 6 0 0 1-6-6V52" />
+        <path className="feature-icon__shape" d="M11 13h46a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H29L15 63V51h-4a6 6 0 0 1-6-6V19a6 6 0 0 1 6-6z" />
+        <circle className="feature-icon__glow" cx="48" cy="48" r="40" />
+        <path className="feature-icon__accent-line" d="M18 42V23h8a5 5 0 0 1 0 10h-8m19-10v19h12M67 71H56V55h11m-11 8h8m10 8V55l11 16V55" />
+    </FeatureIcon>
+);
+
+export const BudMaxExportIcon = () => (
+    <FeatureIcon>
+        <rect className="feature-icon__body" x="7" y="12" width="82" height="61" rx="8" />
+        <path className="feature-icon__line" d="M7 28h82" />
+        <path className="feature-icon__dots" d="M17 20h.01M26 20h.01M35 20h.01" />
+        <circle className="feature-icon__glow" cx="48" cy="57" r="36" />
+        <path className="feature-icon__accent" d="M41 39h14v18h10L48 74 31 57h10z" />
+        <path className="feature-icon__outline" d="M22 78v8h52v-8" />
     </FeatureIcon>
 );

@@ -395,8 +395,7 @@
     "animateIconAria": "Transform the briefcase into a monitor with the Shellty logo",
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
-    "intro": "Selected apps and websites I built independently or for clients, shared with their permission.",
-    "demoWake": "The first launch may take a moment. You can wake the service up with <pulse>Shellty Pulse</pulse>.",
+    "demoWake": "The demo may take a moment to start. You can wake it up with <pulse>Shellty Pulse</pulse>.",
     "results_one": "{{count}} project",
     "results_other": "{{count}} projects",
     "actions": {
@@ -500,17 +499,17 @@
         "tech": ["React Native", "Expo", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "Next.js", "TanStack Query", "Zustand", "i18next"]
       },
       "shelltyCMS": {
-        "title": "Shellty CMS",
-        "goal": "A ready-made foundation for a business website with a content panel, lighter than WordPress: content is edited in the panel, without writing code.",
-        "description": "Next.js and Payload CMS as a lightweight alternative to WordPress. Full control over code and content without unnecessary baggage.",
+        "title": "TransEuro Logistics",
+        "goal": "A universal website template with a CMS, demonstrated through a logistics company website.",
+        "description": "TransEuro Logistics is a bilingual demo website for a transport company, built on a universal Next.js and Payload CMS template. It showcases the company's services and an interactive route map. Both the Polish and English content can be edited in the admin panel without writing code.",
         "highlights": [
-          "Clone & Deploy: 12 ready-made collections, replace content in CMS instead of writing code from scratch",
-          "i18n PL/EN: Payload localization, [locale] routing and URL helpers out of the box",
-          "Cloudinary Plugin: Automatic upload and auto-delete of media on free tier",
-          "Security: Upstash rate limit, SHA-256 IP hashing, CSRF and honeypot",
-          "AI Lead Agent: Chat widget based on Gemini 2.5 Flash and Vercel AI SDK"
+          "Ready-to-use template and CMS: Edit pages, services and posts in Payload CMS without changing the code.",
+          "Interactive route map: Choose a route on the 3D globe and open a request for a freight quote.",
+          "Polish and English: Navigation, page URLs and content are available in both languages.",
+          "Media library: Files uploaded through the admin panel are stored in Cloudinary.",
+          "AI assistant: A Groq-powered chat answers questions about the services and can pass on a contact request."
         ],
-        "tech": ["Next.js 16", "Payload 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Vercel", "Framer Motion"]
+        "tech": ["Next.js 16", "Payload CMS 3", "TypeScript", "MongoDB Atlas", "Cloudinary", "Tailwind CSS", "Three.js", "Framer Motion", "Vercel AI SDK", "Groq"]
       },
       "shelltyPromptCoach": {
         "title": "Prompt Coach",
@@ -642,16 +641,16 @@
         "tech": ["React 19", ".NET 8", "PostgreSQL", "TypeScript", "Vite 7", "QuestPDF", "Docker", "CI/CD"]
       },
       "budmaxTheme": {
-        "title": "BudMax Theme",
-        "goal": "A WordPress theme for a construction company: all website content is edited in the admin panel, without heavy page builders.",
-        "description": "A custom WordPress theme for the construction industry, focused on clean code and high performance. All content is edited through ACF, without heavy and unpredictable page builders.",
+        "title": "BudMax",
+        "goal": "A universal Next.js website template demonstrated through a construction company website.",
+        "description": "BudMax shows how a universal Next.js template can be adapted to a construction company. The demo brings together an animated construction story, an interactive 3D house, a service offering, a project gallery, and a journal. The full site is available in Polish and English.",
         "highlights": [
-          "Custom PHP theme: An optimized theme without the block editor, giving full control over the page structure and loading speed",
-          "Bilingual without plugins: A multilingual system (PL/EN) that works without the overhead of heavy plugins such as WPML or WooCommerce Multilingual",
-          "Editing in the ACF panel: Advanced field configuration (focal point, SEO, Open Graph) that allows complete visual editing from the admin panel",
-          "Deployment on Pantheon: A professional Git-based workflow with a local DDEV environment and automatic cache busting via filemtime()"
+          "Storytelling: Scroll through an animated story from the foundations to the finished house.",
+          "Interactive 3D model: Rotate the house and select rooms in the cutaway to explore related parts of the site.",
+          "Polish and English: Navigation, content, and metadata are available in both languages.",
+          "Static Next.js export: The project generates HTML pages ready to publish on Cloudflare Pages."
         ],
-        "tech": ["WordPress", "PHP 8.2", "ACF", "Pantheon", "DDEV", "AJAX", "JavaScript", "SEO"]
+        "tech": ["Next.js", "React", "TypeScript", "WebGL", "Cloudflare Pages"]
       },
       "tomiForno": {
         "title": "Tomi Forno",

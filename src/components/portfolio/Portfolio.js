@@ -161,7 +161,6 @@ const Portfolio = () => {
                             sub={t('portfolio.sub')}
                         />
                     </div>
-                    <p className="portfolio-intro">{t('portfolio.intro')}</p>
 
                     <div
                         className="portfolio-filters"
