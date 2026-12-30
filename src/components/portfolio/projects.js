@@ -44,6 +44,7 @@ import kanbanThumbnailAng from '../../assets/thumbnails/kanban_ang.webp';
 import kanbanRotation from '../../assets/thumbnails/kanban-rotation.mp4';
 import shelltyCmsThumbnail from '../../assets/thumbnails/shellty_cms.webp';
 import shelltyCmsThumbnailAng from '../../assets/thumbnails/shellty_cms_en.webp';
+import transeuroGlobeMotion from '../../assets/thumbnails/transeuro-globe-motion.mp4';
 import budmaxThumbnail from '../../assets/thumbnails/budmax.webp';
 import budmaxThumbnailEn from '../../assets/thumbnails/budmax_en.webp';
 import tomiFornoPoster from '../../assets/thumbnails/tomi-forno-cover.webp';
@@ -154,6 +155,7 @@ const PROJECTS = [
         categories: ['sites', 'ai'],
         image: shelltyCmsThumbnail,
         imageEn: shelltyCmsThumbnailAng,
+        videoOverlay: { src: transeuroGlobeMotion, className: 'transeuro-globe-motion' },
         demoLink: 'https://cms.shellty.pl/',
         demoLinkEn: 'https://cms.shellty.pl/en',
         githubLink: null,
