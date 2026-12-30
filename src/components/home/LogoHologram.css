@@ -1,0 +1,71 @@
+.logo-hologram {
+    position: relative;
+    width: 112%;
+    margin: 0 -6%;
+    touch-action: pan-y pinch-zoom;
+}
+
+.logo-hologram ~ * {
+    position: relative;
+    z-index: 1;
+}
+
+.logo-hologram canvas {
+    position: absolute;
+    inset: -40%;
+    width: 180%;
+    height: 180%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.logo-hologram .hero-logo:focus-visible {
+    border-radius: var(--radius-md);
+}
+
+.logo-hologram canvas:not([data-ready]) {
+    visibility: hidden;
+}
+
+.logo-hologram--projected canvas {
+    opacity: 1;
+}
+
+.logo-hologram--projected .hero-logo img {
+    visibility: hidden;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .logo-hologram {
+        transition: scale .3s cubic-bezier(.2, .65, .2, 1);
+    }
+
+    .logo-hologram:has(.hero-logo:active) {
+        scale: .97;
+    }
+
+    .logo-hologram canvas {
+        transition: opacity .5s ease;
+    }
+
+    .logo-hologram--projected canvas {
+        animation: hologram-float 4.5s ease-in-out infinite alternate;
+    }
+
+    .logo-hologram--projected .hero-logo img {
+        transition: opacity .5s ease, visibility 0s .5s;
+    }
+}
+
+@keyframes hologram-float {
+    to { translate: 0 -8px; }
+}
+
+@media (max-width: 980px) {
+    .logo-hologram {
+        margin: 0;
+        grid-row: span 2;
+        width: 76px;
+    }
+}

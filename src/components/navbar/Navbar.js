@@ -1,14 +1,13 @@
 import React, { useEffect, useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './Navbar.css';
-import GlowIcon from '../glowIcon/GlowIcon';
+import SoundToggle from './SoundToggle';
+import NavbarLogo from './NavbarLogo';
 import { changeLanguage } from '../../i18n';
-import { useDialogKeys } from '../../hooks/useDialog';
+import { useDialog } from '../../hooks/useDialog';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-
-import homeIcon from '../../assets/icons/home/home.webp';
-import homeGlow from '../../assets/icons/home/home_glow.webp';
 
 const LanguageSwitcher = ({ className, label, language, onChange }) => (
     <div className={className} data-lang={language} role="group" aria-label={label}>
@@ -26,7 +25,7 @@ const LanguageSwitcher = ({ className, label, language, onChange }) => (
     </div>
 );
 
-const DESKTOP_QUERY = '(min-width: 961px)';
+const DESKTOP_QUERY = '(min-width: 1025px)';
 const SHIMMER_TONES = ['accent', 'peak'];
 
 const NAV_ITEMS = [
@@ -52,12 +51,64 @@ const ShimmerLabel = ({ text }) => (
     </span>
 );
 
+function NavItems({ t, onSelect, currentLinkRef }) {
+    return NAV_ITEMS.map((item) => (
+        <NavLink
+            key={item.to}
+            to={item.to}
+            ref={currentLinkRef && (link => {
+                if (link?.getAttribute('aria-current') === 'page') currentLinkRef.current = link;
+            })}
+            className={({ isActive }) =>
+                `nav__link${item.accent ? ' nav__link--accent' : ''}${isActive ? ' is-active' : ''}`
+            }
+            end={item.end}
+            onClick={onSelect}
+        >
+            <span className="num" aria-hidden="true">{item.num}</span>
+            {item.accent
+                ? <ShimmerLabel text={t(item.labelKey)} />
+                : <span className="nav__label">{t(item.labelKey)}</span>}
+        </NavLink>
+    ));
+}
+
+function BurgerBars() {
+    return <><span /><span /><span /></>;
+}
+
+function MobileMenu({ t, languageProps, onClose, openerRef }) {
+    const dialogRef = useRef(null);
+    const currentLinkRef = useRef(null);
+    useDialog(dialogRef, onClose, { initialFocusRef: currentLinkRef, returnFocusRef: openerRef });
+
+    return createPortal(
+        <div className="menu-overlay" onClick={event => {
+            if (event.target === event.currentTarget) onClose();
+        }}>
+            <div className="nav__drawer" id="mobile-navigation" ref={dialogRef} role="dialog"
+                aria-modal="true" aria-label={t('nav.mainAria')} tabIndex={-1}
+            >
+                <div className="nav__drawer-header">
+                    <button className="nav__burger open" type="button" onClick={onClose} aria-label={t('nav.closeMenu')}>
+                        <BurgerBars />
+                    </button>
+                </div>
+                <nav className="nav__drawer-links" aria-label={t('nav.mainAria')}>
+                    <NavItems t={t} onSelect={onClose} currentLinkRef={currentLinkRef} />
+                    <LanguageSwitcher className="nav__lang--drawer" {...languageProps} />
+                </nav>
+            </div>
+        </div>,
+        document.body
+    );
+}
+
 const Navbar = () => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
-    const navRef = useRef(null);
     const burgerRef = useRef(null);
 
     const handleLangChange = (newLang) => {
@@ -67,28 +118,17 @@ const Navbar = () => {
         });
     };
 
-    const toggleMenu = () => setIsMenuOpen((prev) => !prev);
-    const closeMenu  = useCallback(() => setIsMenuOpen(false), []);
-
-    const dismissMenu = useCallback(() => {
-        closeMenu();
-        burgerRef.current?.focus();
-    }, [closeMenu]);
-
-    useDialogKeys(navRef, dismissMenu, isMenuOpen);
+    const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+    const menuOpen = isMenuOpen && !isDesktop;
+    const languageProps = { label: t('nav.languageAria'), language: i18n.language, onChange: handleLangChange };
 
     useEffect(() => {
         closeMenu();
     }, [location.pathname, isDesktop, closeMenu]);
 
-    useEffect(() => {
-        document.body.style.overflow = isMenuOpen ? 'hidden' : '';
-        return () => { document.body.style.overflow = ''; };
-    }, [isMenuOpen]);
-
     return (
         <>
-            <nav ref={navRef} className="nav">
+            <nav className="nav">
 
                 {/* Logo - lewa krawędź */}
                 <NavLink
@@ -97,12 +137,7 @@ const Navbar = () => {
                     aria-label={t('logo.ariaLabel')}
                     onClick={closeMenu}
                 >
-                    <GlowIcon
-                        src={homeIcon}
-                        srcGlow={homeGlow}
-                        alt=""
-                        className="logo-glow-icon"
-                    />
+                    <NavbarLogo />
                     <span className="logo-text">
                         <span className="logo-text-shell">Shell</span>
                         <span className="logo-text-ty">ty</span>
@@ -111,65 +146,35 @@ const Navbar = () => {
 
                 {/* Rail - środek */}
                 <div
-                    className={`nav__rail${isMenuOpen ? ' open' : ''}`}
+                    className="nav__rail"
                     role="navigation"
                     aria-label={t('nav.mainAria')}
                 >
-                    {NAV_ITEMS.map((item) => (
-                        <NavLink
-                            key={item.to}
-                            to={item.to}
-                            className={({ isActive }) =>
-                                `nav__link${item.accent ? ' nav__link--accent' : ''}${isActive ? ' is-active' : ''}`
-                            }
-                            end={item.end}
-                            onClick={closeMenu}
-                        >
-                            <span className="num">{item.num}</span>
-                            {item.accent
-                                ? <ShimmerLabel text={t(item.labelKey)} />
-                                : <span className="nav__label">{t(item.labelKey)}</span>}
-                        </NavLink>
-                    ))}
-
-                    {/* Language switcher w szufladzie (tylko mobile) */}
-                    <LanguageSwitcher
-                        className="nav__lang--drawer"
-                        label={t('nav.languageAria')}
-                        language={i18n.language}
-                        onChange={handleLangChange}
-                    />
+                    <NavItems t={t} />
                 </div>
 
-                {/* Language switcher - prawa krawędź */}
-                <LanguageSwitcher
-                    className="nav__lang"
-                    label={t('nav.languageAria')}
-                    language={i18n.language}
-                    onChange={handleLangChange}
-                />
+                <div className="nav__tools">
+                    <SoundToggle />
+                    <LanguageSwitcher className="nav__lang" {...languageProps} />
+                </div>
 
                 {/* Hamburger */}
                 <button
                     ref={burgerRef}
-                    className={`nav__burger${isMenuOpen ? ' open' : ''}`}
-                    onClick={toggleMenu}
-                    aria-label={t(isMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')}
-                    aria-expanded={isMenuOpen}
+                    className="nav__burger"
+                    type="button"
+                    onClick={() => setIsMenuOpen(true)}
+                    aria-label={t('nav.openMenu')}
+                    aria-expanded={menuOpen}
+                    aria-haspopup="dialog"
+                    aria-controls={menuOpen ? 'mobile-navigation' : undefined}
                 >
-                    <span />
-                    <span />
-                    <span />
+                    <BurgerBars />
                 </button>
 
             </nav>
 
-            {/* Overlay (mobile) */}
-            <div
-                className={`menu-overlay${isMenuOpen ? ' open' : ''}`}
-                aria-hidden="true"
-                onClick={closeMenu}
-            />
+            {menuOpen && <MobileMenu t={t} languageProps={languageProps} onClose={closeMenu} openerRef={burgerRef} />}
         </>
     );
 };

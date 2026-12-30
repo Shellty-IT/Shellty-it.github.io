@@ -1,22 +1,6 @@
-import React from 'react';
 import './PulseGlow.css';
 
 const SPACES = /(\s+)/;
-
-const glowWord = (word, key) => (
-    <span key={key} className="pulse-glow__word">
-        <span className="pulse-glow__halo" data-text={word} aria-hidden="true" />
-        {word}
-    </span>
-);
-
-const glowText = (text) => text.split(SPACES).map((part, i) => (part.trim() ? glowWord(part, i) : part));
-
-const PulseGlow = ({ as: Tag = 'span', children, ...props }) => (
-    <Tag {...props}>
-        {React.Children.map(children, (child) => (typeof child === 'string' ? glowText(child) : child))}
-    </Tag>
-);
 
 export function withPulseGlow(html) {
     const template = document.createElement('template');
@@ -39,5 +23,3 @@ export function withPulseGlow(html) {
     }
     return template.innerHTML;
 }
-
-export default PulseGlow;

@@ -1,0 +1,145 @@
+.planets {
+    position: relative;
+    flex: 1;
+    display: flex;
+}
+
+.planets__sky {
+    position: absolute;
+    z-index: -1;
+    inset: -110px;
+    width: calc(100% + 220px);
+    height: calc(100% + 220px);
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: none;
+}
+
+.planets__sky[data-free] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+}
+
+.planets__sky:not([data-ready]) {
+    visibility: hidden;
+}
+
+.planets__list {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-between;
+    margin: 0;
+    padding: 56px 0 104px 22px;
+    list-style: none;
+}
+
+.planets__list li:nth-child(even) {
+    transform: translateY(104px);
+}
+
+.planet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: fit-content;
+    min-width: 82%;
+    margin: 0 auto;
+    color: #eafaff;
+    text-align: center;
+    text-decoration: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.planet__globe {
+    display: grid;
+    place-items: center;
+    width: min(100%, 236px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.planet__globe svg {
+    width: 46%;
+    height: 46%;
+    color: #35d3ff;
+}
+
+.planets__sky[data-ready] + .planets__list .planet__globe svg {
+    visibility: hidden;
+}
+
+.planet__name {
+    margin-top: 16px;
+    font: 600 16px/1.3 var(--font-ui);
+}
+
+.planet__handle {
+    margin-top: 3px;
+    font-size: 14px;
+    color: #a6bace;
+}
+
+.planet:is(:hover, :focus-visible) .planet__name {
+    color: #7deaff;
+}
+
+.planet:is(:hover, :focus-visible) .planet__handle {
+    color: #eafaff;
+}
+
+.planet:focus-visible .planet__globe {
+    outline: 2px solid #fff;
+    outline-offset: 6px;
+}
+
+@media (max-width: 960px) {
+    .planets {
+        margin-top: 24px;
+    }
+
+    .planets__list {
+        row-gap: 34px;
+        padding: 0 0 48px;
+    }
+
+    .planets__list li:nth-child(even) {
+        transform: translateY(48px);
+    }
+}
+
+@media (max-width: 640px) {
+    .planets__sky {
+        inset: -30px -20px;
+        width: calc(100% + 40px);
+        height: calc(100% + 60px);
+    }
+
+    .planet {
+        min-width: 88%;
+    }
+
+    .planet__name {
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .planet__handle {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .planet__name,
+    .planet__handle {
+        transition: color .25s;
+    }
+}

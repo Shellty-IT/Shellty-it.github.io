@@ -50,7 +50,7 @@
 
 .nav__logo .logo-text {
     display: flex;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--font-brand);
     font-weight: 700;
     letter-spacing: .05em;
     font-size: 17px;
@@ -82,10 +82,10 @@
     align-items: center;
     gap: 1px;
     padding: 8px var(--pad-x) 9px;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11.5px;
+    font-size: .875rem;
+    font-weight: 650;
     line-height: 1.3;
-    letter-spacing: .18em;
+    letter-spacing: .04em;
     text-transform: uppercase;
     color: #c3cedd;
     border-radius: 10px;
@@ -95,8 +95,8 @@
 }
 
 .nav__link .num {
-    font-size: 9px;
-    letter-spacing: .22em;
+    font: 500 .625rem/1.3 var(--font-ui);
+    letter-spacing: .14em;
     color: var(--fg-mute);
 }
 
@@ -202,7 +202,8 @@
 
 /* ─── Language switcher (prawa krawędź) ─── */
 .nav__lang--drawer {
-    display: none;
+    display: grid;
+    margin-top: 12px;
     grid-template-columns: 1fr 1fr;
     padding: 4px;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -233,8 +234,7 @@
 .nav__lang--drawer button {
     position: relative;
     z-index: 1;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10px;
+    font-size: .8125rem;
     letter-spacing: .18em;
     background: transparent;
     border: 0;
@@ -247,9 +247,15 @@
 
 .nav__lang--drawer button.is-active { color: #fff; }
 
-.nav__lang {
+.nav__tools {
     grid-column: 3;
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav__lang {
     display: inline-grid;
     grid-template-columns: 1fr 1fr;
     padding: 4px;
@@ -281,8 +287,7 @@
 .nav__lang button {
     position: relative;
     z-index: 1;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10px;
+    font-size: .8125rem;
     letter-spacing: .18em;
     background: transparent;
     border: 0;
@@ -363,71 +368,98 @@
     .nav__burger span { transition: none; }
 }
 
-/* ─── Menu overlay (mobile) ─── */
 .menu-overlay {
-    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: rgba(0, 0, 0, .6);
+    backdrop-filter: blur(4px);
+}
+
+.nav__drawer {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: min(320px, 85vw);
+    margin-left: auto;
+    background: rgba(7, 11, 20, .98);
+    border-left: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, .5);
+}
+
+.nav__drawer-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: max(14px, env(safe-area-inset-top)) 14px 0;
+}
+
+.nav__drawer .nav__burger {
+    display: inline-flex;
+}
+
+.nav__drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 22px 16px max(30px, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav__drawer { animation: navDrawerIn .3s ease both; }
+}
+
+@keyframes navDrawerIn {
+    from { transform: translateX(100%); }
 }
 
 /* ─── Responsive ─── */
 
-@media (max-width: 1280px) {
+@media (max-width: 1300px) {
     .nav__link {
         --pad-x: 10px;
-        letter-spacing: .12em;
-        font-size: 10.5px;
     }
 }
 
 @media (max-width: 1100px) {
-    .nav__link {
-        --pad-x: 8px;
-        letter-spacing: .08em;
-    }
-}
-
-/* Mobile - szuflada */
-@media (max-width: 960px) {
-    .nav {
-        grid-template-columns: auto 1fr auto;
-    }
-
     .nav__logo .logo-glow-icon {
         width: 36px;
         height: 36px;
     }
 
-    /* Rail staje się szufladą (position: fixed - poza gridem) */
-    .nav__rail {
-        grid-column: 2;
-        display: flex !important;
-        position: fixed;
-        top: 0;
-        right: 0;
-        width: min(320px, 85vw);
-        height: 100vh;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        padding: 80px 16px 30px;
-        border-radius: 0;
-        border: none;
-        border-left: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(7, 11, 20, .98);
-        box-shadow: -10px 0 40px rgba(0, 0, 0, .5);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        transform: translateX(100%);
-        visibility: hidden;
-        transition: transform .3s ease, visibility 0s .3s;
-        overflow-y: auto;
-        z-index: 999;
+    .nav__tools {
+        gap: 4px;
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1100px) {
+    .nav {
+        padding: 0 14px;
+        gap: 12px;
     }
 
-    .nav__rail.open {
-        transform: translateX(0);
-        visibility: visible;
-        transition: transform .3s ease;
+    .nav__rail {
+        gap: 3px;
     }
+
+    .nav__link {
+        --pad-x: 6px;
+    }
+}
+
+/* Mobile - szuflada */
+@media (max-width: 1024px) {
+    .nav__tools {
+        grid-column: 2;
+    }
+
+    .nav {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    .nav__rail { display: none; }
 
     /* Linki w szufladzie */
     .nav__link {
@@ -437,8 +469,8 @@
         justify-content: flex-start;
         gap: 8px;
         padding: 14px 16px;
-        font-size: 11px;
-        letter-spacing: .16em;
+        font-size: .875rem;
+        letter-spacing: .07em;
         border-radius: 10px;
         background: rgba(255, 255, 255, .03);
         border: 1px solid rgba(255, 255, 255, .06);
@@ -454,36 +486,8 @@
     /* Schowaj lang (desktop), pokaż burger */
     .nav__lang { display: none; }
 
-    /* Lang switcher wewnątrz szuflady */
-    .nav__lang--drawer {
-        display: inline-grid;
-        justify-self: start;
-        margin-top: 12px;
-    }
-
     .nav__burger {
         display: inline-flex;
-    }
-
-    /* Overlay */
-    .menu-overlay {
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, .6);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        opacity: 0;
-        visibility: hidden;
-        transition: all .3s ease;
-        z-index: 998;
-    }
-    .menu-overlay.open {
-        opacity: 1;
-        visibility: visible;
     }
 }
 

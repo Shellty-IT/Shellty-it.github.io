@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Navbar from "./components/navbar/Navbar";
@@ -21,31 +21,40 @@ const ProjectPage = lazy(() => import(/* webpackPrefetch: true */ "./components/
 const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
 const CustomCursor = lazy(() => import("./components/customCursor/CustomCursor"));
+const Showcase = lazy(() => import("./components/showcase/Showcase"));
 
-const LEAD_FUNNEL_ENABLED = Boolean(process.env.REACT_APP_LEAD_API_URL);
+const LEAD_FUNNEL_ENABLED = Boolean(process.env.REACT_APP_LEAD_API_URL?.trim());
+const CHAT_ENABLED = Boolean(process.env.REACT_APP_TURNSTILE_SITEKEY?.trim());
+
+function ContactPage() {
+    const { state } = useLocation();
+    const { t } = useTranslation();
+    const initialMessage = state?.project ? t("contact.projectIntro", { project: state.project }) : "";
+    return <Contact formEnabled={LEAD_FUNNEL_ENABLED} initialMessage={initialMessage} />;
+}
 
 function App() {
     const { t } = useTranslation();
     const page = (
-        <>
-            <Navbar />
-
-            <main id="main-content" className="main-content" tabIndex={-1}>
-                <Suspense fallback={null}>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/about" element={<About />} />
-                        <Route path="/services" element={<Services />} />
-                        <Route path="/experience" element={<Experience />} />
-                        <Route path="/skills" element={<Skills />} />
-                        <Route path="/portfolio" element={<Portfolio />} />
-                        <Route path="/portfolio/:slug" element={<ProjectPage />} />
-                        <Route path="/contact" element={<Contact />} />
-                        <Route path="*" element={<NotFound />} />
-                    </Routes>
-                </Suspense>
-            </main>
-        </>
+        <main id="main-content" className="main-content" tabIndex={-1}>
+            <Suspense fallback={null}>
+                <Routes>
+                    <Route path="/" element={<>
+                        <Home />
+                        <Suspense fallback={null}><Showcase /></Suspense>
+                    </>} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/services" element={<Services />} />
+                    <Route path="/experience" element={<Experience />} />
+                    <Route path="/skills" element={<Skills />} />
+                    <Route path="/portfolio" element={<Portfolio />} />
+                    <Route path="/portfolio/:slug" element={<ProjectPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route path="*" element={<NotFound />} />
+                </Routes>
+                <ScrollReset />
+            </Suspense>
+        </main>
     );
 
     return (
@@ -53,7 +62,6 @@ function App() {
             <a href="#main-content" className="skip-link">{t("nav.skipToContent")}</a>
 
             <SeoManager />
-            <ScrollReset />
             <VisitTracker />
             <CloudBackground />
 
@@ -61,7 +69,8 @@ function App() {
                 <CustomCursor />
             </Suspense>
 
-            {LEAD_FUNNEL_ENABLED ? <LeadFunnel>{page}</LeadFunnel> : page}
+            <Navbar />
+            {LEAD_FUNNEL_ENABLED ? <LeadFunnel chatEnabled={CHAT_ENABLED}>{page}</LeadFunnel> : page}
         </Router>
     );
 }

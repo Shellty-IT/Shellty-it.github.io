@@ -37,11 +37,11 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
-function renderFunnel(children) {
+function renderFunnel(children, { path = '/', chatEnabled = true } = {}) {
     render(
         <I18nextProvider i18n={i18n}>
-            <MemoryRouter initialEntries={['/']}>
-                <LeadFunnel>{children}</LeadFunnel>
+            <MemoryRouter initialEntries={[path]}>
+                <LeadFunnel chatEnabled={chatEnabled}>{children}</LeadFunnel>
             </MemoryRouter>
         </I18nextProvider>
     );
@@ -52,6 +52,18 @@ describe('LeadFunnel', () => {
         renderFunnel();
         expect(screen.getByRole('button', { name: pl.qualifier.launcher.label })).toBeVisible();
         expect(screen.getByRole('button', { name: pl.chat.launcherAria })).toBeVisible();
+    });
+
+    it('does not duplicate the contact form with a request launcher on the contact page', () => {
+        renderFunnel(null, { path: '/contact/' });
+        expect(screen.queryByRole('button', { name: pl.qualifier.launcher.label })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: pl.chat.launcherAria })).toBeVisible();
+    });
+
+    it('keeps requests available when the assistant configuration is incomplete', () => {
+        renderFunnel(null, { chatEnabled: false });
+        expect(screen.getByRole('button', { name: pl.qualifier.launcher.label })).toBeVisible();
+        expect(screen.queryByRole('button', { name: pl.chat.launcherAria })).not.toBeInTheDocument();
     });
 
     it('tucks the launchers away while scrolling down and brings them back', () => {

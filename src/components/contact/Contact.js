@@ -2,36 +2,18 @@ import React, { useEffect, useState, useRef } from "react";
 import PrivacyPolicyModal from "./PrivacyPolicyModal";
 import "./Contact.css";
 import { useTranslation } from "react-i18next";
-import SectionIcon from '../sectionIcon/SectionIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { MAX_EMAIL_LENGTH, isValidEmail } from "../../leads/email";
 import { submitLead } from "../../leads/leadApi";
 import { recordVisit } from "../../analytics/visit";
-import { submitErrorMessage } from "../leadQualifier/PhoneStep";
-import {
-    FaEnvelope,
-    FaFacebookF,
-    FaGithub,
-    FaInstagram,
-    FaLinkedin,
-    FaPaperPlane,
-} from "react-icons/fa";
-
-import contactIcon from "../../assets/icons/contact/contact.webp";
-import contactGlow from "../../assets/icons/contact/contact_glow.webp";
-
-const ICON_NODES = [
-    { id: 0, x: "25%", y: "15%" },
-    { id: 1, x: "75%", y: "15%" },
-    { id: 2, x: "12%", y: "45%" },
-    { id: 3, x: "50%", y: "38%" },
-    { id: 4, x: "88%", y: "45%" },
-    { id: 5, x: "30%", y: "75%" },
-    { id: 6, x: "50%", y: "90%" },
-    { id: 7, x: "70%", y: "75%" },
-];
+import { submitErrorKey } from "../leadQualifier/PhoneStep";
+import { FiMail } from "react-icons/fi";
+import SocialPlanets from "./SocialPlanets";
+import ContactEnvelope from "./ContactEnvelope";
+import SendButton from "./SendButton";
 
 const MAX_MESSAGE_LENGTH = 4000;
+const CONTACT_EMAIL = "kontakt@shellty.pl";
 const EMPTY_FORM = { name: "", email: "", message: "" };
 const UNTOUCHED = { name: false, email: false, message: false };
 const ALL_TOUCHED = { name: true, email: true, message: true };
@@ -45,14 +27,16 @@ function addStarter(message, template, starters) {
     return message.includes(template) || extended.length > MAX_MESSAGE_LENGTH ? message : extended;
 }
 
-function Field({ as: Control = "input", name, label, error, ...controlProps }) {
+function Field({ as: Control = "input", name, label, error, required = true, ...controlProps }) {
     const errorId = `err-${name}`;
+    const id = `contact-${name}`;
     return (
-        <label className={error ? "field has-error" : "field"}>
-            <span className="field-label">{label}</span>
+        <div className={error ? "field has-error" : "field"}>
+            <label htmlFor={id} className="field-label">{label}</label>
             <Control
+                id={id}
                 name={name}
-                aria-required="true"
+                aria-required={required}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
                 {...controlProps}
@@ -62,20 +46,23 @@ function Field({ as: Control = "input", name, label, error, ...controlProps }) {
                     {error}
                 </span>
             )}
-        </label>
+        </div>
     );
 }
 
-export default function Contact() {
+export default function Contact({ formEnabled = true, initialMessage = "" }) {
     const { t, i18n } = useTranslation();
     const messageRef = useRef(null);
-    const [form, setForm] = useState(draft);
+    const prefilledMessage = useRef(initialMessage);
+    const [form, setForm] = useState(() => draft.message ? draft : { ...draft, message: initialMessage });
     const [touched, setTouched] = useState(UNTOUCHED);
-    const [status, setStatus] = useState({ loading: false, ok: null, text: "" });
+    const [status, setStatus] = useState({});
     const [showPrivacy, setShowPrivacy] = useState(false);
 
     useEffect(() => {
-        draft = form;
+        draft = form.message === prefilledMessage.current && prefilledMessage.current
+            ? { ...form, message: "" }
+            : form;
     }, [form]);
 
     const validate = (values) => {
@@ -88,9 +75,17 @@ export default function Contact() {
     };
 
     const errors = validate(form);
+    const statusKey = status.validation
+        ? Object.keys(errors).length > 0 && "contact.errors.fillAll"
+        : status.key;
+
+    const clearStatusOnEdit = () => {
+        if (status.key && !status.loading) setStatus({});
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+        clearStatusOnEdit();
         setForm((prev) => ({ ...prev, [name]: value }));
         recordVisit("form", { lastField: name });
     };
@@ -102,17 +97,19 @@ export default function Contact() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (status.loading) return;
         setTouched(ALL_TOUCHED);
 
         const [firstInvalid] = Object.keys(errors);
         if (firstInvalid) {
             recordVisit("form", { errors: Object.keys(errors) });
-            setStatus({ loading: false, ok: false, text: t("contact.errors.fillAll") });
+            setStatus({ validation: true });
             e.currentTarget.elements[firstInvalid].focus();
             return;
         }
 
-        setStatus({ loading: true, ok: null, text: "" });
+        setStatus({ loading: true });
+        const submittedDraft = draft;
 
         try {
             await submitLead({
@@ -124,27 +121,32 @@ export default function Contact() {
                 lang: i18n.language,
             });
             recordVisit("form", { sent: true });
-            setStatus({ loading: false, ok: true, text: t("contact.status.ok") });
-            draft = EMPTY_FORM;
+            setStatus({ ok: true, key: "contact.status.ok" });
+            if (draft === submittedDraft) draft = EMPTY_FORM;
             setForm(EMPTY_FORM);
             setTouched(UNTOUCHED);
         } catch (error) {
             recordVisit("form", { failed: true });
-            setStatus({ loading: false, ok: false, text: submitErrorMessage(error, t) });
+            setStatus({ key: submitErrorKey(error) });
         }
     };
 
     const fieldProps = (name) => ({
         name,
         value: form[name],
+        readOnly: status.loading,
         error: touched[name] && errors[name],
         onChange: handleChange,
         onBlur: handleBlur,
     });
 
-    const starters = t("contact.starters.items", { returnObjects: true, defaultValue: [] });
+    const templates = t("contact.starters.items", { returnObjects: true, defaultValue: [] });
+    const starters = initialMessage
+        ? [{ label: t("contact.similar"), template: initialMessage }, ...templates]
+        : templates;
 
     const applyStarter = (template) => {
+        clearStatusOnEdit();
         setForm((prev) => ({ ...prev, message: addStarter(prev.message, template, starters) }));
         recordVisit("form", { lastField: "message" });
         setTimeout(() => {
@@ -156,23 +158,29 @@ export default function Contact() {
         }, 0);
     };
 
+    const copyMessage = async () => {
+        try {
+            await navigator.clipboard.writeText(form.message);
+            setStatus({ ok: true, key: "contact.status.copied" });
+        } catch {
+            messageRef.current?.focus();
+            messageRef.current?.select();
+            setStatus({ key: "contact.status.copyFailed" });
+        }
+    };
+
     return (
         <>
             <section className="contact-section" id="contact">
 
                 {/* Header */}
                 <header className="contact-header">
-                    <SectionIcon
-                        className="ct-icon"
-                        nodes={ICON_NODES}
-                        icon={contactIcon}
-                        glow={contactGlow}
-                    />
+                    <ContactEnvelope />
 
                     <div className="sec-head-area">
                         <SectionTitle
                             num="07"
-                            title={t("contact.title")}
+                            title={t(formEnabled ? "contact.title" : "contact.emailTitle")}
                             sub={t("contact.sub")}
                         />
                     </div>
@@ -181,171 +189,128 @@ export default function Contact() {
                 {/* Grid: formularz + sidebar */}
                 <div className="contact-grid">
 
-                    {/* Formularz */}
-                    <div className="contact-card">
-                        <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                    <div className="contact-main">
+                        <a href={`mailto:${CONTACT_EMAIL}`} className="ct-channel">
+                            <span className="ct-channel__label">{t("contact.or")}</span>
+                            <span className="ct-channel__value">
+                                <FiMail aria-hidden="true" /> {CONTACT_EMAIL}
+                            </span>
+                        </a>
 
-                            <p className="contact-form__required">{t("contact.requiredNote")}</p>
+                        {/* Formularz */}
+                        <div className="contact-card">
+                            {formEnabled ? <form className="contact-form" onSubmit={handleSubmit} aria-busy={Boolean(status.loading)} noValidate>
 
-                            <Field
-                                {...fieldProps("name")}
-                                label={t("contact.fields.name")}
-                                autoComplete="name"
-                                maxLength={60}
-                                placeholder={`// ${t("contact.fields.phName")}`}
-                            />
+                                <p className="contact-form__required">{t("contact.requiredNote")}</p>
 
-                            <Field
-                                {...fieldProps("email")}
-                                label={t("contact.fields.email")}
-                                type="email"
-                                autoComplete="email"
-                                maxLength={MAX_EMAIL_LENGTH}
-                                placeholder={`// ${t("contact.fields.phEmail")}`}
-                            />
+                                <Field
+                                    {...fieldProps("name")}
+                                    label={t("contact.fields.name")}
+                                    autoComplete="name"
+                                    maxLength={60}
+                                    placeholder={`// ${t("contact.fields.phName")}`}
+                                />
 
-                            {Array.isArray(starters) && starters.length > 0 && (
-                                <div
-                                    className="msg-starters"
-                                    role="group"
-                                    aria-label={t("contact.starters.aria")}
-                                >
-                                    <span className="msg-starters__label">
-                                        {t("contact.starters.label")}
-                                    </span>
-                                    <div className="msg-starters__chips">
-                                        {starters.map((s, i) => (
-                                            <button
-                                                key={i}
-                                                type="button"
-                                                className="msg-starter"
-                                                onClick={() => applyStarter(s.template)}
-                                            >
-                                                {s.label}
-                                            </button>
-                                        ))}
+                                <Field
+                                    {...fieldProps("email")}
+                                    label={t("contact.fields.email")}
+                                    type="email"
+                                    autoComplete="email"
+                                    maxLength={MAX_EMAIL_LENGTH}
+                                    placeholder={`// ${t("contact.fields.phEmail")}`}
+                                />
+
+                                {Array.isArray(starters) && starters.length > 0 && (
+                                    <div
+                                        className="msg-starters"
+                                        role="group"
+                                        aria-label={t("contact.starters.aria")}
+                                    >
+                                        <span className="msg-starters__label">
+                                            {t("contact.starters.label")}
+                                        </span>
+                                        <div className="msg-starters__chips">
+                                            {starters.map((s, i) => (
+                                                <button
+                                                    key={i}
+                                                    type="button"
+                                                    className="msg-starter"
+                                                    disabled={status.loading}
+                                                    onClick={() => applyStarter(s.template)}
+                                                >
+                                                    {s.label}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
+                                )}
+
+                                <Field
+                                    {...fieldProps("message")}
+                                    as="textarea"
+                                    ref={messageRef}
+                                    label={t("contact.fields.message")}
+                                    maxLength={MAX_MESSAGE_LENGTH}
+                                    rows="6"
+                                    placeholder={`// ${t("contact.fields.phMessage")}`}
+                                />
+
+                                <div className="contact-send">
+                                    <SendButton sending={status.loading} sent={status.ok}>
+                                        {status.loading
+                                            ? t("contact.buttons.sending")
+                                            : t("contact.buttons.send")}
+                                    </SendButton>
+
+                                    <p className="privacy-note">
+                                        {t("contact.privacyNote.text")}{" "}
+                                        <button
+                                            type="button"
+                                            className="privacy-note__link"
+                                            onClick={() => setShowPrivacy(true)}
+                                        >
+                                            {t("contact.privacyNote.link")}
+                                        </button>
+                                        .
+                                    </p>
+                                </div>
+
+                            </form> : (
+                                <div className="contact-form">
+                                    <p className="contact-form__required">{t("contact.emailFallback")}</p>
+                                    <Field
+                                        as="textarea"
+                                        ref={messageRef}
+                                        name="message"
+                                        label={t("contact.fields.message")}
+                                        required={false}
+                                        maxLength={MAX_MESSAGE_LENGTH}
+                                        rows="5"
+                                        value={form.message}
+                                        onChange={handleChange}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="msg-starter contact-copy"
+                                        disabled={!form.message.trim()}
+                                        onClick={copyMessage}
+                                    >
+                                        {t("contact.buttons.copy")}
+                                    </button>
                                 </div>
                             )}
 
-                            <Field
-                                {...fieldProps("message")}
-                                as="textarea"
-                                ref={messageRef}
-                                label={t("contact.fields.message")}
-                                maxLength={MAX_MESSAGE_LENGTH}
-                                rows="6"
-                                placeholder={`// ${t("contact.fields.phMessage")}`}
-                            />
-
-                            <div className="contact-send">
-                                <button type="submit" disabled={status.loading}>
-                                    <FaPaperPlane />
-                                    {status.loading
-                                        ? t("contact.buttons.sending")
-                                        : t("contact.buttons.send")}
-                                </button>
-
-                                <p className="privacy-note">
-                                    {t("contact.privacyNote.text")}{" "}
-                                    <button
-                                        type="button"
-                                        className="privacy-note__link"
-                                        onClick={() => setShowPrivacy(true)}
-                                    >
-                                        {t("contact.privacyNote.link")}
-                                    </button>
-                                    .
-                                </p>
-                            </div>
-
-                        </form>
-
-                        {status.text && (
                             <div
-                                className={`form-status ${status.ok ? "ok" : "error"}`}
+                                className={statusKey ? `form-status ${status.ok ? "ok" : "error"}` : undefined}
                                 role="status"
-                                aria-live="polite"
                             >
-                                {status.text}
+                                {statusKey && t(statusKey)}
                             </div>
-                        )}
+                        </div>
                     </div>
 
-                    {/* Sidebar - kanały kontaktu */}
                     <aside className="contact-side">
-
-                        {/* Email - klikalny link */}
-                        <a
-                            href="mailto:kontakt@shellty.pl"
-                            className="ct-channel"
-                        >
-                            <span className="corner tl" />
-                            <span className="corner br" />
-                            <span className="ct-channel__icon">
-                                <FaEnvelope />
-                            </span>
-                            <div className="ct-channel__body">
-                                <h4>{t("contact.or")}</h4>
-                                <span className="ct-channel__value">kontakt@shellty.pl</span>
-                            </div>
-                        </a>
-
-                        {/* GitHub + LinkedIn - działające linki */}
-                        <div className="ct-socials-row">
-                            <a
-                                href="https://github.com/Shellty-IT"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="GitHub"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaGithub />
-                                </span>
-                                <span className="ct-channel__label">GitHub</span>
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/in/tomasz-skorupski-shellty/"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="LinkedIn"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaLinkedin />
-                                </span>
-                                <span className="ct-channel__label">LinkedIn</span>
-                            </a>
-                        </div>
-
-                        <div className="ct-socials-row">
-                            <a
-                                href="https://www.instagram.com/skorupski.tomek/"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaInstagram />
-                                </span>
-                                <span className="ct-channel__label">Instagram</span>
-                            </a>
-                            <a
-                                href="https://www.facebook.com/profile.php?id=61591840655522"
-                                className="ct-channel ct-channel--social"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Facebook"
-                            >
-                                <span className="ct-channel__icon">
-                                    <FaFacebookF />
-                                </span>
-                                <span className="ct-channel__label">Facebook</span>
-                            </a>
-                        </div>
-
+                        <SocialPlanets />
                     </aside>
                 </div>
 

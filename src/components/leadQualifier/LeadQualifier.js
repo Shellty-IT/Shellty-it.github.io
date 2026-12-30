@@ -4,31 +4,11 @@ import './LeadQualifier.css';
 
 const QualifierModal = lazy(() => import('./QualifierModal'));
 
-const INTRO_DURATION_MS = 6000;
 const NOTICE_DURATION_MS = 6000;
-const INTRO_SEEN_KEY = 'shellty.qualifierIntroSeen';
 
-function isFirstVisit() {
-    try {
-        return !localStorage.getItem(INTRO_SEEN_KEY);
-    } catch {
-        return false;
-    }
-}
-
-export default function LeadQualifier({ open, tucked, openerRef, onOpen, onClose }) {
+export default function LeadQualifier({ open, showLauncher = true, tucked, openerRef, onOpen, onClose }) {
     const { t } = useTranslation();
-    const [intro, setIntro] = useState(isFirstVisit);
     const [notice, setNotice] = useState('');
-
-    useEffect(() => {
-        if (!intro) return undefined;
-        try {
-            localStorage.setItem(INTRO_SEEN_KEY, '1');
-        } catch {}
-        const timer = setTimeout(() => setIntro(false), INTRO_DURATION_MS);
-        return () => clearTimeout(timer);
-    }, [intro]);
 
     useEffect(() => {
         if (!notice) return undefined;
@@ -38,23 +18,22 @@ export default function LeadQualifier({ open, tucked, openerRef, onOpen, onClose
 
     useEffect(() => {
         if (!open) return;
-        setIntro(false);
         setNotice('');
     }, [open]);
 
     const closeModal = useCallback(({ savedMidway }) => {
         onClose();
         setNotice(savedMidway ? t('qualifier.launcher.saved') : '');
-        openerRef.current?.focus();
-    }, [onClose, openerRef, t]);
+    }, [onClose, t]);
 
     return (
         <>
-            <div className={`lq-launcher-wrap lead-launcher${tucked && !notice ? ' is-tucked' : ''}`}>
+            {showLauncher && <div className={`lq-launcher-wrap lead-launcher${tucked && !notice ? ' is-tucked' : ''}`}>
                 <p className="lq-launcher__notice" role="status">{notice}</p>
                 <button
                     type="button"
-                    className={`lq-launcher${intro ? ' is-intro' : ''}`}
+                    className="lq-launcher"
+                    title={t('qualifier.launcher.label')}
                     onClick={(event) => onOpen({ opener: event.currentTarget })}
                     aria-haspopup="dialog"
                 >
@@ -77,10 +56,10 @@ export default function LeadQualifier({ open, tucked, openerRef, onOpen, onClose
                     </svg>
                     <span className="lq-launcher__label">{t('qualifier.launcher.label')}</span>
                 </button>
-            </div>
+            </div>}
             {open && (
                 <Suspense fallback={null}>
-                    <QualifierModal onClose={closeModal} />
+                    <QualifierModal onClose={closeModal} openerRef={openerRef} />
                 </Suspense>
             )}
         </>

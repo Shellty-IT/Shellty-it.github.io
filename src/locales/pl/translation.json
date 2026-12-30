@@ -8,6 +8,10 @@
     "contact": "Kontakt",
     "services": "Usługi",
     "languageAria": "Wybór języka",
+    "sound": "Muzyka w tle",
+    "soundOn": "Włącz dźwięk",
+    "soundOff": "Wyłącz dźwięk",
+    "soundError": "Nie udało się odtworzyć muzyki.",
     "mainAria": "Nawigacja główna",
     "openMenu": "Otwórz menu",
     "closeMenu": "Zamknij menu",
@@ -28,8 +32,8 @@
       "collaboration": "Oferuję też stałą współpracę zdalną - łączę programowanie, administrację i wsparcie IT, dopasowując rozwiązania do Twoich potrzeb."
     },
     "cta": {
-      "servicesKicker": "Usługi",
-      "servicesTitle": "Strony internetowe, aplikacje i wsparcie IT",
+      "servicesKicker": "Strony, aplikacje i wsparcie IT",
+      "servicesTitle": "Zobacz usługi",
       "portfolioKicker": "Portfolio",
       "portfolioTitle": "Zobacz projekty",
       "contactKicker": "Kontakt",
@@ -40,7 +44,7 @@
       "projects": { "num": "10+", "label": "projektów własnych" },
       "hybrid": { "num": "2 w 1", "label": "programista + informatyk" }
     },
-    "logoGlowLabel": "Podświetlenie logo Shellty",
+    "logoFormLabel": "Zmień formę logo Shellty",
     "caption": "Technologiczny partner Twojego biznesu",
     "scroll": {
       "aria": "Przewiń do sekcji About",
@@ -51,10 +55,57 @@
       "githubAria": "GitHub"
     }
   },
+  "showcase": {
+    "title": "Wybrane strony internetowe",
+    "all": "Pełne portfolio",
+    "open": "O projekcie",
+    "ask": "Chcę podobną stronę",
+    "progress": "W rozbudowie",
+    "closing": "Co ma robić Twoja strona?",
+    "invitation": "Opowiedz mi, z czym przychodzą do Ciebie klienci. Podpowiem, jak ułatwić im pierwszy krok. Pierwsza rozmowa jest bezpłatna.",
+    "tomiForno": {
+      "category": "Gastronomia",
+      "description": "Od wyboru składników po rezerwację stolika. Gość układa własną pizzę w 3D i od razu widzi, ile zapłaci.",
+      "switch": "Zmień pizzę"
+    },
+    "ppFasteners": {
+      "category": "Katalog produktów",
+      "description": "Która gwoździarka sprawdzi się na dachu? Klient ogląda model w 3D, porównuje parametry i korzysta z pomocy w wyborze narzędzia.",
+      "switch": "Zmień model"
+    },
+    "budmaxTheme": {
+      "category": "Budownictwo",
+      "description": "Interaktywny model 3D pozwala obejrzeć dom, a animacja pokazuje kolejne etapy budowy. Demo działa po polsku i angielsku.",
+      "switch": "Zmień ujęcie",
+      "views": [
+        "Widok z ogrodu",
+        "Wnętrze"
+      ]
+    },
+    "shelltyCMS": {
+      "category": "Strona z panelem treści",
+      "description": "Firma logistyczna pokazuje, jak podróżuje ładunek. Zespół sam zmienia ofertę po polsku i angielsku w jednym panelu.",
+      "switch": "Zmień transport",
+      "views": [
+        "Fracht lotniczy",
+        "Fracht morski"
+      ]
+    },
+    "domera": {
+      "category": "Nieruchomości",
+      "description": "Z lotu ptaka widać całe osiedle. Na interaktywnej mapie można prześledzić budowę domu od działki po odbiór kluczy.",
+      "switch": "Zmień porę roku",
+      "views": [
+        "Lato",
+        "Zima"
+      ]
+    }
+  },
   "logo": {
     "ariaLabel": "Przejdź do strony głównej"
   },
   "about": {
+    "animateIconAria": "Pokaż animację DNA",
     "sub": "Kim jestem i jak pracuję",
     "title": "Bio",
     "p1": "Cześć! Tu Tomasz Skorupski. Przez lata dbałem o to, by systemy informatyczne działały bezawaryjnie - administrując serwerami (Windows/Linux), sieciami i bazami danych. Zrozumiałem jednak, że chcę nie tylko naprawiać, utrzymywać i zmieniać, ale przede wszystkim tworzyć. Dziś wykorzystuję to solidne, techniczne zaplecze do budowania i usprawniania rozwiązań.",
@@ -151,7 +202,8 @@
     "intro": "Tworzę strony i aplikacje internetowe oraz zapewniam wsparcie IT dla osób prywatnych i małych firm. W jednej osobie łączę <b>programistę i administratora systemów</b> - dzięki temu dostajesz rozwiązanie nie tylko dobrze wyglądające, ale też stabilne, bezpieczne i gotowe do działania. Jeśli chcesz szybko poznać orientacyjny koszt, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">wypełnij krótki formularz wyceny</a>. Pracuję zdalnie (z okolic Szczecina i Stargardu), z bezpośrednim, prostym kontaktem - bez pośredników i agencyjnych narzutów.",
     "forWhomLabel": "Dla kogo:",
     "ask": "Zapytaj o tę usługę",
-    "spinIconAria": "Zakręć ikoną usług",
+    "askFor": "Zapytaj o tę usługę. {{service}}",
+    "animateIconAria": "Uruchom animację ikony usług",
     "showreel": {
       "kicker": "Prezentacja - 40 s",
       "title": "Zobacz, kim jestem i co mogę dla Ciebie zrobić",
@@ -229,6 +281,7 @@
     "ctaBtn": "Napisz do mnie"
   },
   "skills": {
+    "animateIconAria": "Pokaż kolejną animację umiejętności",
     "sub": "Technologie i narzędzia",
     "title": "Umiejętności",
     "groups": {
@@ -240,15 +293,18 @@
     "names": {
       "administration": "Administracja systemami i sieciami",
       "security": "Bezpieczeństwo apl.",
-      "cloud": "Chmura"
+      "cloud": "Chmura (AWS, Azure, Google Cloud)"
     }
   },
   "portfolio": {
+    "animateIconAria": "Zamień walizkę w monitor z logo Shellty",
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
-    "introHtml": "Pokazuję tu projekty, które powstały <b>z mojej koncepcji</b>: własne aplikacje oraz strony zaprojektowane od podstaw dla klientów, <b>publikowane za ich zgodą</b>.",
-    "introMore": "To tylko część mojej pracy. Wcześniej wykonałem wiele projektów komercyjnych dla pracodawców i klientów, głównie według ich wytycznych. Nie myślałem wtedy o pokazywaniu ich w portfolio, więc nie pytałem o zgodę. Pytam o nią dopiero przy nowych projektach.",
-    "noteHtml": "<warning>Uwaga:</warning> W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulseLink>Shellty Pulse</pulseLink>.",
+    "intro": "Wybrane aplikacje i strony zrealizowane z własnej inicjatywy lub dla klientów, za ich zgodą.",
+    "demoWake": "Pierwsze uruchomienie może chwilę potrwać. Serwis możesz wybudzić przez <pulse>Shellty Pulse</pulse>.",
+    "results_one": "{{count}} projekt",
+    "results_few": "{{count}} projekty",
+    "results_many": "{{count}} projektów",
     "actions": {
       "demo": "Zobacz",
       "code": "Kod",
@@ -267,6 +323,11 @@
       "tools": "Narzędzia"
     },
     "coverLoading": "Ładowanie...",
+    "coverUnavailable": "Grafika jest chwilowo niedostępna.",
+    "coverMotion": {
+      "pause": "Wstrzymaj animacje okładek",
+      "resume": "Wznów animacje okładek"
+    },
     "videoModal": {
       "closeAria": "Zamknij okno wideo",
       "loading": "Ładowanie wideo..."
@@ -513,6 +574,7 @@
     }
   },
   "experience": {
+    "animateIconAria": "Pokaż odznakę doświadczenia",
     "sub": "Ścieżka zawodowa",
     "title": "Doświadczenie",
     "jobs": {
@@ -653,6 +715,12 @@
     }
   },
   "contact": {
+    "animateIconAria": "Zamień kopertę w rozmowę",
+    "profiles": "Wybierz profil społecznościowy",
+    "nextProfile": "Następny profil (teraz {{name}})",
+    "similar": "Nawiąż do projektu",
+    "projectIntro": "Cześć! Zaciekawił mnie projekt {{project}}. Chcę porozmawiać o podobnej stronie dla mojej firmy. Czy możemy omówić zakres i wstępną wycenę?",
+    "openProfile": "Otwórz profil",
     "sub": "Odpowiadam w ciągu 24 godzin",
     "title": "Formularz kontaktowy",
     "subtitle": "Masz pytanie lub propozycję współpracy? Wypełnij formularz lub napisz do mnie bezpośrednio.",
@@ -665,8 +733,11 @@
       "phMessage": "Napisz wiadomość..."
     },
     "requiredNote": "Wszystkie pola są wymagane.",
+    "emailTitle": "Kontakt e-mail",
+    "emailFallback": "Napisz bezpośrednio na podany adres. Możesz przygotować wiadomość poniżej i skopiować ją do poczty.",
     "buttons": {
       "send": "Wyślij wiadomość",
+      "copy": "Skopiuj wiadomość",
       "sending": "Wysyłam..."
     },
     "errors": {
@@ -677,6 +748,8 @@
       "fillAll": "Uzupełnij poprawnie zaznaczone pola."
     },
     "status": {
+      "copied": "Wiadomość została skopiowana.",
+      "copyFailed": "Skopiuj zaznaczoną wiadomość ręcznie.",
       "ok": "Dziękuję - wiadomość wysłana!"
     },
     "starters": {
@@ -701,7 +774,7 @@
         }
       ]
     },
-    "or": "Lub napisz bezpośrednio na:",
+    "or": "Napisz bezpośrednio",
     "privacyNote": {
       "text": "Wysyłając wiadomość, akceptujesz przetwarzanie podanych danych zgodnie z",
       "link": "Polityką Prywatności"
@@ -797,7 +870,7 @@
           {
               "title": "6. Asystent AI",
               "items": [
-                  "Czat w prawym dolnym rogu to asystent AI, a nie Tomek. Odpowiedzi tworzy automatycznie model językowy (Groq lub Google Gemini), dlatego mogą być niepełne lub zawierać błędy.",
+                  "Czat oznaczony awatarem to asystent AI, a nie Tomek. Odpowiedzi tworzy automatycznie model językowy (Groq lub Google Gemini), dlatego mogą być niepełne lub zawierać błędy.",
                   "Odpowiedzi asystenta nie są ofertą ani wiążącą wyceną. Zakres i cenę ustala Tomek osobiście po rozmowie.",
                   "Gdy usługi AI są niedostępne, czat wyświetla przygotowaną wiadomość z prośbą o pozostawienie kontaktu.",
                   "Nie wpisuj w czacie danych wrażliwych, np. informacji o zdrowiu, haseł czy numerów dokumentów.",
@@ -1011,6 +1084,7 @@
     },
     "chat": {
         "launcherAria": "Otwórz czat z asystentem Tomka",
+        "launcherLabel": "Czat",
         "closeAria": "Zamknij czat",
         "closeTeaser": "Zamknij podpowiedź",
         "title": "Asystent Tomka",

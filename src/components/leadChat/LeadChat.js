@@ -134,21 +134,25 @@ export default function LeadChat({ open, tucked, onOpen, onClose }) {
                     className={`lc-launcher${pulse ? ' is-pulse' : ''}`}
                     onClick={open ? closeChat : openChat}
                     aria-label={open ? t('chat.closeAria') : t('chat.launcherAria')}
+                    title={open ? t('chat.closeAria') : t('chat.launcherAria')}
                     aria-expanded={open}
                 >
                     {open ? (
                         <TimesIcon aria-hidden="true" />
                     ) : (
                         <>
-                            <img className="lc-launcher__avatar" src={avatarSmall} alt="" />
-                            <CommentDotsIcon className="lc-launcher__badge" aria-hidden="true" />
+                            <span className="lc-launcher__portrait" aria-hidden="true">
+                                <img className="lc-launcher__avatar" src={avatarSmall} alt="" />
+                                <CommentDotsIcon className="lc-launcher__badge" />
+                            </span>
+                            <span className="lc-launcher__label" aria-hidden="true">{t('chat.launcherLabel')}</span>
                         </>
                     )}
                 </button>
             </div>
             {(open || hasOpened) && (
                 <Suspense fallback={null}>
-                    <ChatWindow open={open} onClose={closeChat} />
+                    <ChatWindow open={open} onClose={closeChat} openerRef={launcherRef} />
                 </Suspense>
             )}
         </>

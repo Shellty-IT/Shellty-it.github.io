@@ -101,7 +101,6 @@
     align-items: center;
     gap: 10px;
     margin: 0 0 10px;
-    font-family: 'Inter', system-ui, sans-serif;
     font-size: 11.5px;
     font-weight: 700;
     letter-spacing: .14em;
@@ -218,78 +217,78 @@
     height: 100%;
 }
 
+.about__facts { margin: 0; }
+
 .about__fact {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 10px;
-    align-items: start;
-    padding: 12px 0;
-    /* ZMIANA: usunięcie border-bottom dashed ze wszystkich faktów */
-    border-bottom: none;
-    transition: transform 0.2s ease;
-}
-
-.about__fact:not(:last-of-type) {
+    position: relative;
+    min-height: 56px;
+    padding: 12px 0 12px 46px;
     border-bottom: 1px solid rgba(255, 255, 255, .08);
-}
-
-.about__fact:last-of-type {
-    border-bottom: 1px solid rgba(255, 255, 255, .08);
-    padding-bottom: 12px;
-    margin-bottom: 0;
 }
 
 .about__fact .ic {
+    position: absolute;
+    left: 0;
+    top: 12px;
     width: 32px;
     height: 32px;
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: rgba(12, 192, 255, .08);
-    border: 1px solid rgba(12, 192, 255, .18);
-    color: #0cc0ff;
+    background: #102737;
+    border: 1px solid #24536c;
+    color: var(--accent);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
-.about__fact svg {
-    color: #0cc0ff;
-    font-size: 1.1rem;
-    transition: filter 0.3s ease, transform 0.3s ease;
+.about__fact:focus-within .ic {
+    background: #163449;
+    border-color: #3b8aa6;
+    color: #7df0ff;
 }
 
-.about__fact:hover svg {
-    filter: drop-shadow(0 0 5px rgba(12, 192, 255, .8));
-    transform: scale(1.1);
+@media (hover: hover) {
+    .about__fact:hover .ic {
+        background: #163449;
+        border-color: #3b8aa6;
+        color: #7df0ff;
+    }
 }
 
-.about__fact h4 {
+@media (prefers-reduced-motion: reduce) {
+    .about__fact .ic {
+        transition: none;
+    }
+}
+
+.about__fact dt {
     margin: 0 0 2px;
     font-size: 12px;
     letter-spacing: .12em;
     text-transform: uppercase;
-    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 700;
     color: #0cc0ff;
     transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-.about__fact:hover h4 {
+.about__fact:hover dt {
     text-shadow: 0 0 8px rgba(12, 192, 255, .5);
 }
 
-.about__fact p {
+.about__fact dd {
     margin: 0;
     font-size: 13.5px;
     color: #e2e8f0;
     line-height: 1.5;
 }
 
-.about__fact p a {
+.about__fact dd a {
     color: inherit;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
-.about__fact p a:hover {
+.about__fact dd a:hover {
     color: #0cc0ff;
     text-decoration: underline;
 }
@@ -301,21 +300,18 @@
     border-top: none;
 }
 
-.about__certs-block h4,
-.about__card > div:nth-last-child(2) h4 {
+.about__certs-block h2 {
     margin: 0 0 10px;
     font-size: 12px;
     letter-spacing: .12em;
     text-transform: uppercase;
-    font-family: 'Inter', system-ui, sans-serif;
     color: #0cc0ff;
     font-weight: 700;
     cursor: default;
     transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-.about__certs-block h4:hover,
-.about__card > div:nth-last-child(2) h4:hover {
+.about__certs-block h2:hover {
     text-shadow: 0 0 8px rgba(12, 192, 255, .5);
 }
 
@@ -368,7 +364,6 @@
     font-size: 12px;
     letter-spacing: .12em;
     text-transform: uppercase;
-    font-family: 'Inter', system-ui, sans-serif;
     color: #0cc0ff;
     font-weight: 700;
     cursor: default;
@@ -612,6 +607,11 @@ html.is-trait-sheet-open .main-content *:not(.trait-sheet-overlay, .trait-sheet-
     .dna {
         width: 140px;
         height: 140px;
+    }
+
+    .dna .particle-icon__stage {
+        bottom: 2%;
+        height: 118%;
     }
 }
 

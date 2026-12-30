@@ -8,6 +8,10 @@
     "contact": "Contact",
     "services": "Services",
     "languageAria": "Language selection",
+    "sound": "Background music",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "soundError": "Unable to play music.",
     "mainAria": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -28,8 +32,8 @@
       "collaboration": "I also offer ongoing remote collaboration - combining development, system administration and IT support to deliver solutions tailored to your needs."
     },
     "cta": {
-      "servicesKicker": "Services",
-      "servicesTitle": "Websites, apps and IT support",
+      "servicesKicker": "Websites, apps and IT support",
+      "servicesTitle": "Explore services",
       "portfolioKicker": "Portfolio",
       "portfolioTitle": "View projects",
       "contactKicker": "Contact",
@@ -40,7 +44,7 @@
       "projects": { "num": "10+", "label": "side projects" },
       "hybrid": { "num": "2-in-1", "label": "developer + IT admin" }
     },
-    "logoGlowLabel": "Shellty logo glow",
+    "logoFormLabel": "Change the form of the Shellty logo",
     "caption": "The technological foundation of your business",
     "scroll": {
       "aria": "Scroll to About section",
@@ -51,10 +55,57 @@
       "githubAria": "GitHub"
     }
   },
+  "showcase": {
+    "title": "Selected websites",
+    "all": "Full portfolio",
+    "open": "Project details",
+    "ask": "I want a similar site",
+    "progress": "In development",
+    "closing": "What should your site do?",
+    "invitation": "Tell me what your customers come to you for. I’ll suggest ways to make their first step easier. Our first call is free.",
+    "tomiForno": {
+      "category": "Restaurants",
+      "description": "From choosing toppings to reserving a table. Guests build their own pizza in 3D and see the price change as they go.",
+      "switch": "Change pizza"
+    },
+    "ppFasteners": {
+      "category": "Product catalogue",
+      "description": "Which nailer works best on a roof? Customers explore tools in 3D, compare specifications and get help choosing the right model.",
+      "switch": "Change model"
+    },
+    "budmaxTheme": {
+      "category": "Construction",
+      "description": "An interactive 3D model lets visitors explore the house, and an animation shows the stages of construction. The demo is available in Polish and English.",
+      "switch": "Change view",
+      "views": [
+        "Garden view",
+        "Interior"
+      ]
+    },
+    "shelltyCMS": {
+      "category": "Business website with CMS",
+      "description": "A logistics team shows customers how cargo travels. Staff update services in both Polish and English from one dashboard.",
+      "switch": "Change transport",
+      "views": [
+        "Air freight",
+        "Sea freight"
+      ]
+    },
+    "domera": {
+      "category": "Real estate",
+      "description": "An aerial view shows the entire estate. Visitors explore an interactive map and follow construction from the empty plot to the handover.",
+      "switch": "Change season",
+      "views": [
+        "Summer",
+        "Winter"
+      ]
+    }
+  },
   "logo": {
     "ariaLabel": "Go to homepage"
   },
   "about": {
+    "animateIconAria": "Show DNA animation",
     "sub": "Who I am and how I work",
     "title": "Bio",
     "p1": "Hi! I’m Tomasz Skorupski. For years, I ensured that IT systems ran smoothly by managing servers (Windows/Linux), networks, and databases. However, I realized that I wanted to do more than just fix and maintain things-I wanted to create them. Today, I use my solid technical background to build and improve digital solutions.",
@@ -146,6 +197,7 @@
     }
   },
   "experience": {
+    "animateIconAria": "Show the experience badge",
     "sub": "Career path",
     "title": "Experience",
     "jobs": {
@@ -291,7 +343,8 @@
     "intro": "I build websites and web applications and provide IT support for individuals and small businesses. I combine the roles of <b>developer and systems administrator</b> - so you get a solution that not only looks great, but is also stable, secure, and ready to go. To quickly get an estimated cost, <a class=\"warning-glow\" href=\"https://wycena.shellty.pl/\" target=\"_blank\" rel=\"noopener noreferrer\">complete the short quote form</a>. I work remotely (from the Szczecin/Stargard area), with direct, straightforward communication - no middlemen, no agency markups.",
     "forWhomLabel": "For whom:",
     "ask": "Ask about this service",
-    "spinIconAria": "Spin the services icon",
+    "askFor": "Ask about this service. {{service}}",
+    "animateIconAria": "Animate the services icon",
     "showreel": {
       "kicker": "Presentation • 40 s",
       "title": "See what working with me looks like",
@@ -369,6 +422,7 @@
     "ctaBtn": "Write to me"
   },
   "skills": {
+    "animateIconAria": "Show next skills animation",
     "sub": "Technologies and tools",
     "title": "Skills",
     "groups": {
@@ -380,15 +434,17 @@
     "names": {
       "administration": "Systems and network administration",
       "security": "App security",
-      "cloud": "Cloud"
+      "cloud": "Cloud (AWS, Azure, Google Cloud)"
     }
   },
   "portfolio": {
+    "animateIconAria": "Transform the briefcase into a monitor with the Shellty logo",
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
-    "introHtml": "Here I show projects built on <b>my own concept</b>: my own apps and websites designed from scratch for clients, <b>published with their consent</b>.",
-    "introMore": "This is only part of my work. Before, I completed many commercial projects for employers and clients, mostly following their guidelines. Back then I didn't think about showing them in my portfolio, so I didn't ask for consent. I only ask for it with new projects.",
-    "noteHtml": "<warning>Note:</warning> I use free‑tier backend services on Render in some projects. It is recommended to wake up the services using <pulseLink>Shellty Pulse</pulseLink> before using the application.",
+    "intro": "Selected apps and websites I built independently or for clients, shared with their permission.",
+    "demoWake": "The first launch may take a moment. You can wake the service up with <pulse>Shellty Pulse</pulse>.",
+    "results_one": "{{count}} project",
+    "results_other": "{{count}} projects",
     "actions": {
       "demo": "View",
       "code": "Code",
@@ -407,6 +463,11 @@
       "tools": "Tools"
     },
     "coverLoading": "Loading...",
+    "coverUnavailable": "The cover image is temporarily unavailable.",
+    "coverMotion": {
+      "pause": "Pause cover animations",
+      "resume": "Resume cover animations"
+    },
     "videoModal": {
       "closeAria": "Close video window",
       "loading": "Loading video..."
@@ -653,6 +714,12 @@
     }
   },
   "contact": {
+    "animateIconAria": "Turn the envelope into a conversation",
+    "profiles": "Choose a social profile",
+    "nextProfile": "Next profile (currently {{name}})",
+    "similar": "Mention this project",
+    "projectIntro": "Hi! I’m interested in the {{project}} project. Could we discuss the scope and estimated cost of a similar website for my business?",
+    "openProfile": "Open profile",
     "sub": "I reply within 24 hours",
     "title": "Contact form",
     "subtitle": "Have a question or a collaboration idea? Fill out the form or email me directly.",
@@ -665,8 +732,11 @@
       "phMessage": "Write a message..."
     },
     "requiredNote": "All fields are required.",
+    "emailTitle": "Email contact",
+    "emailFallback": "Email me directly at the address above. You can draft a message below and copy it to your email app.",
     "buttons": {
       "send": "Send message",
+      "copy": "Copy message",
       "sending": "Sending..."
     },
     "errors": {
@@ -677,6 +747,8 @@
       "fillAll": "Please correct the highlighted fields."
     },
     "status": {
+      "copied": "Message copied.",
+      "copyFailed": "Copy the selected message manually.",
       "ok": "Thanks - your message was sent!"
     },
     "starters": {
@@ -701,7 +773,7 @@
         }
       ]
     },
-    "or": "Or write directly to:",
+    "or": "Email me directly",
     "privacyNote": {
       "text": "By sending a message, you agree to the processing of your data in accordance with the",
       "link": "Privacy Policy"
@@ -797,7 +869,7 @@
           {
               "title": "6. AI assistant",
               "items": [
-                  "The chat in the bottom right corner is an AI assistant, not Tomek. Replies are generated automatically by a language model (Groq or Google Gemini), so they may be incomplete or contain mistakes.",
+                  "The chat with the avatar is an AI assistant, not Tomek. Replies are generated automatically by a language model (Groq or Google Gemini), so they may be incomplete or contain mistakes.",
                   "The assistant's replies are not an offer or a binding quote. Tomek agrees the scope and price personally after a conversation.",
                   "When AI services are unavailable, the chat shows a prepared message asking you to leave your contact details.",
                   "Do not enter sensitive data in the chat, e.g. health information, passwords or document numbers.",
@@ -1011,6 +1083,7 @@
     },
     "chat": {
         "launcherAria": "Open chat with Tomek's assistant",
+        "launcherLabel": "Chat",
         "closeAria": "Close chat",
         "closeTeaser": "Close tip",
         "title": "Tomek's assistant",

@@ -1,0 +1,71 @@
+.send-button {
+    --tip: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 243px;
+    min-height: 53px;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 10px 24px 10px 90px;
+    border: none;
+    background: none;
+    color: #f2fcff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.send-button::before,
+.send-button::after {
+    content: "";
+    position: absolute;
+    inset: 5px 0 5px 36px;
+    background: #34cfff;
+    clip-path: var(--tip);
+}
+
+.send-button::after {
+    inset: 6.5px 2px 6.5px 36px;
+    background: linear-gradient(90deg, #0a2238, #0a86c8);
+    transition: filter .3s ease;
+}
+
+.send-button:hover:not(:disabled)::after {
+    filter: brightness(1.12);
+}
+
+.send-button:disabled {
+    cursor: progress;
+}
+
+.send-button:focus-visible {
+    outline: 2px solid #7deaff;
+    outline-offset: 10px;
+    border-radius: 4px;
+}
+
+.send-button__label {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.send-button canvas {
+    position: absolute;
+    z-index: 2;
+    left: -59.5px;
+    top: calc(50% - 114.5px);
+    width: 442px;
+    height: 204px;
+    pointer-events: none;
+}
+
+@media (max-width: 380px) {
+    .send-button {
+        min-width: 0;
+        padding-inline: 76px 18px;
+    }
+}

@@ -58,3 +58,29 @@ test('shows only the poster when reduced motion is enabled', () => {
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('img')).toHaveAttribute('src', project.image);
 });
+
+test('stops the current cover and keeps subsequent covers still when paused', () => {
+    const { container, rerender } = render(<ProjectCover project={project} alt="" />);
+    const video = container.querySelector('video');
+    intersect(1);
+    expect(video.play).toHaveBeenCalled();
+
+    rerender(<ProjectCover project={project} alt="" paused />);
+    expect(video.pause).toHaveBeenCalled();
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', project.image);
+
+    rerender(<ProjectCover project={{ ...project, coverVideo: 'other.mp4' }} alt="" paused />);
+    expect(container.querySelector('video')).toBeNull();
+});
+
+test.each([
+    [{ title: 'Projekt', image: 'cover.webp' }, false],
+    [{ ...project, title: 'Projekt' }, true],
+])('replaces an unavailable cover with the project title', (entry, paused) => {
+    const { container, getByText } = render(<ProjectCover project={entry} alt={entry.title} paused={paused} />);
+    fireEvent.error(container.querySelector('img'));
+    expect(getByText(entry.title)).toBeVisible();
+    expect(container.querySelector('.project-img-placeholder')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+});

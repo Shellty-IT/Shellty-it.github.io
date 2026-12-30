@@ -36,12 +36,20 @@ import {
 import { TbBrandAzure, TbApi } from "react-icons/tb";
 import { MdSecurity } from "react-icons/md";
 import { useTranslation } from "react-i18next";
-import SectionIcon from '../sectionIcon/SectionIcon';
+import ParticleIcon from '../sectionIcon/ParticleIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 
 import skillsIcon from "../../assets/icons/skills/skills.webp";
 import skillsGlow from "../../assets/icons/skills/skills_glow.webp";
+import treeModel from "../../assets/icons/skills/branded.bin";
+import networkModel from "../../assets/icons/skills/network.bin";
+import atomModel from "../../assets/icons/skills/atom.bin";
 
+const ICON_MODELS = [
+    { url: treeModel },
+    { url: networkModel },
+    { url: atomModel },
+];
 const ICON_NODES = [
     { id: 0, x: "20%", y: "12%" },
     { id: 1, x: "80%", y: "12%" },
@@ -108,7 +116,7 @@ const CoreCard = memo(function CoreCard({ name, Icon, twinIcon: Twin, meta }) {
             <span className="corner tl" aria-hidden="true" />
             <span className="corner br" aria-hidden="true" />
 
-            <div className="sk-core__icon">
+            <div className="sk-core__icon" aria-hidden="true">
                 <Icon />
                 {Twin && <Twin className="sk-icon--twin" />}
             </div>
@@ -125,7 +133,7 @@ const CoreCard = memo(function CoreCard({ name, Icon, twinIcon: Twin, meta }) {
 const SolidCard = memo(function SolidCard({ name, Icon }) {
     return (
         <div className="sk-solid">
-            <span className="sk-solid__icon"><Icon /></span>
+            <span className="sk-solid__icon" aria-hidden="true"><Icon /></span>
             <span className="sk-solid__name">{name}</span>
         </div>
     );
@@ -135,9 +143,9 @@ const SolidCard = memo(function SolidCard({ name, Icon }) {
 const GrowingTag = memo(function GrowingTag({ name, Icon, suffixIcons }) {
     return (
         <span className="sk-tag">
-            <Icon className="sk-tag__icon" />
+            <Icon className="sk-tag__icon" aria-hidden="true" />
             {suffixIcons && suffixIcons.map((S, i) => (
-                <S key={i} className="sk-tag__icon sk-tag__icon--mini" />
+                <S key={i} className="sk-tag__icon sk-tag__icon--mini" aria-hidden="true" />
             ))}
             <span className="sk-tag__name">{name}</span>
         </span>
@@ -161,11 +169,13 @@ const Skills = () => {
 
                 {/* Header */}
                 <header className="skills__header">
-                    <SectionIcon
+                    <ParticleIcon
                         className="sk-icon-wrap"
+                        label={t('skills.animateIconAria')}
                         nodes={ICON_NODES}
                         icon={skillsIcon}
                         glow={skillsGlow}
+                        models={ICON_MODELS}
                     />
 
                     <div className="sec-head-area">

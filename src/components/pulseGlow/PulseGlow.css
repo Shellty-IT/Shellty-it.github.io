@@ -42,3 +42,8 @@
     0%, 100% { opacity: 0; }
     50% { opacity: 1; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .pulse-glow__halo::before,
+    .pulse-glow__halo::after { animation: none; }
+}

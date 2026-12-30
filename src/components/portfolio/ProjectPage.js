@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { FaArrowLeft, FaArrowRight, FaKey } from 'react-icons/fa';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
@@ -12,6 +12,7 @@ import NotFound from '../notFound/NotFound';
 import { getProjects } from './projects';
 import { FeatureIconDefs } from './featureIcons/FeatureIcon';
 import { ProjectCover, ProjectActions, ProjectDescription, TestAccountBox, projectPath } from './ProjectParts';
+import useCoverMotion from './CoverMotion';
 
 const splitHighlight = (text) => {
     const clean = text.trim();
@@ -26,8 +27,11 @@ const splitHighlight = (text) => {
 
 const ProjectPage = () => {
     const { slug } = useParams();
+    const { state } = useLocation();
+    const navigate = useNavigate();
     const { t, i18n } = useTranslation();
     const [video, setVideo] = useState(null);
+    const { paused, control } = useCoverMotion();
 
     const projects = useMemo(() => getProjects(t, i18n.language), [t, i18n.language]);
     const index = projects.findIndex((p) => p.slug === slug);
@@ -35,6 +39,11 @@ const ProjectPage = () => {
 
     const openVideo = (url, title) => setVideo({ url, title });
     const closeVideo = useCallback(() => setVideo(null), []);
+    const returnToPortfolio = event => {
+        if (!state?.fromPortfolio || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate(-1);
+    };
 
     if (!project) return <NotFound />;
 
@@ -123,7 +132,7 @@ const ProjectPage = () => {
             <FeatureIconDefs />
             <div className="project-page__inner">
                 <nav className="project-page__crumbs" aria-label={t('portfolio.page.breadcrumbAria')}>
-                    <HashLink to="/portfolio/#portfolio" className="project-page__back">
+                    <HashLink to="/portfolio/#portfolio" className="project-page__back" onClick={returnToPortfolio}>
                         <FaArrowLeft aria-hidden="true" /> {t('portfolio.page.back')}
                     </HashLink>
                 </nav>
@@ -137,9 +146,17 @@ const ProjectPage = () => {
                             <h1 className="project-page__title" itemProp="name">{project.title}</h1>
                             <p className="project-hero__goal">{project.goal}</p>
                             <ProjectActions project={project} t={t} onVideo={openVideo} />
+                            {project.wakeDemo && (
+                                <p className="project-demo-note">
+                                    <Trans i18nKey="portfolio.demoWake" components={{
+                                        pulse: <Link to="/portfolio/shellty-pulse/" />,
+                                    }} />
+                                </p>
+                            )}
+                            {(project.coverVideo || project.videoOverlay?.src) && control}
                         </div>
                         <div className="project-hero__image">
-                            <ProjectCover project={project} alt={project.title} />
+                            <ProjectCover project={project} alt={project.title} paused={paused} />
                         </div>
                     </div>
 

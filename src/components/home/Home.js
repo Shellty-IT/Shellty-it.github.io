@@ -1,41 +1,16 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import "./Home.css";
 import { useTranslation } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
-import GlowIcon from "../glowIcon/GlowIcon";
+import { BriefcaseIcon, EnvelopeIcon, ToolsIcon } from "../ctaButton/CtaIcons";
+import LogoHologram from "./LogoHologram";
 
-import logo3d from '../../assets/logo/logo_3d.webp';
-import logo3dGlow from '../../assets/logo/logo_3d_glow.webp';
-
-import portfolioIcon from '../../assets/icons/portfolio/portfolio_cta.webp';
-import portfolioGlowIcon from '../../assets/icons/portfolio/portfolio_cta_glow.webp';
-import contactIcon from '../../assets/icons/contact/contact_cta.webp';
-import contactGlowIcon from '../../assets/icons/contact/contact_cta_glow.webp';
-import servicesIcon from '../../assets/icons/services/cta_services.webp';
-import servicesRotating from '../../assets/icons/services/cta_services_rotating.webp';
-import servicesCenter from '../../assets/icons/services/cta_services_center.webp';
 
 const CIRCUIT_SWEEP_PERIOD_MS = 6000;
 
 function VisualCard() {
     const { t } = useTranslation();
-    const [shouldLoadLogoGlow, setShouldLoadLogoGlow] = useState(false);
-    const [isLogoHovered, setIsLogoHovered] = useState(false);
-    const [isLogoPressed, setIsLogoPressed] = useState(false);
-    const isLogoLit = isLogoHovered || isLogoPressed;
     const visualCardRef = useRef(null);
-
-    useEffect(() => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-        if (window.matchMedia("(any-hover: none)").matches) {
-            setShouldLoadLogoGlow(true);
-            return;
-        }
-
-        const idleGlow = setTimeout(() => setShouldLoadLogoGlow(true), 5000);
-        return () => clearTimeout(idleGlow);
-    }, []);
 
     useEffect(() => {
         const card = visualCardRef.current;
@@ -68,32 +43,9 @@ function VisualCard() {
         };
     }, []);
 
-    const handleLogoPointerEnter = (event) => {
-        if (event.pointerType !== "mouse") return;
-        setShouldLoadLogoGlow(true);
-        setIsLogoHovered(true);
-    };
-
-    const handleLogoClick = () => {
-        setShouldLoadLogoGlow(true);
-        setIsLogoPressed(pressed => !pressed);
-    };
-
     return (
         <div className="visual-card" ref={visualCardRef}>
-            <GlowIcon
-                as="button"
-                type="button"
-                aria-label={t("home.logoGlowLabel")}
-                aria-pressed={isLogoPressed}
-                src={logo3d}
-                srcGlow={shouldLoadLogoGlow ? logo3dGlow : undefined}
-                onPointerEnter={handleLogoPointerEnter}
-                onPointerLeave={() => setIsLogoHovered(false)}
-                onClick={handleLogoClick}
-                priority
-                className={isLogoLit ? "hero-logo hero-logo--lit" : "hero-logo"}
-            />
+            <LogoHologram />
 
             <div className="visual-logo-text">
                 <span className="visual-logo-shell">Shell</span>
@@ -109,42 +61,8 @@ function VisualCard() {
 
 export default function Home() {
     const { t } = useTranslation();
-    const titleRef = useRef(null);
     const primaryHeadline = t("home.headline.primary");
     const secondaryHeadline = t("home.headline.secondary");
-
-    useLayoutEffect(() => {
-        const title = titleRef.current;
-        let active = true;
-
-        const fitTitle = () => {
-            if (!active) return;
-            if (window.matchMedia("(max-width: 560px)").matches) {
-                title.style.removeProperty("--hero-title-size");
-                return;
-            }
-
-            const widestLine = Math.max(...Array.from(title.children,
-                line => line.getBoundingClientRect().width));
-            if (!widestLine || title.clientWidth <= 1) return;
-
-            const currentSize = parseFloat(getComputedStyle(title).fontSize);
-            const fittedSize = Math.floor(currentSize * (title.clientWidth - 1) / widestLine * 10) / 10;
-            title.style.setProperty("--hero-title-size", `${fittedSize}px`);
-        };
-
-        fitTitle();
-        const observer = new ResizeObserver(() => requestAnimationFrame(fitTitle));
-        observer.observe(title);
-        document.fonts.ready.then(fitTitle);
-        document.fonts.addEventListener("loadingdone", fitTitle);
-
-        return () => {
-            active = false;
-            observer.disconnect();
-            document.fonts.removeEventListener("loadingdone", fitTitle);
-        };
-    }, [primaryHeadline, secondaryHeadline]);
 
     return (
         <section id="home" className="home">
@@ -156,7 +74,7 @@ export default function Home() {
                 {/* LEWA: hero */}
                 <div className="hero">
 
-                    <h1 className="hero__title" ref={titleRef}>
+                    <h1 className="hero__title">
                         <span className="hero__title-line">{primaryHeadline}</span>
                         <span className="hero__title-line gradient-text">{secondaryHeadline}</span>
                     </h1>
@@ -166,21 +84,10 @@ export default function Home() {
                         <span className="hero__profile-roles">{t("home.profile.roles")}</span>
                     </p>
 
-                    <div className="hero__lead">
-                        <p>
-                            <strong>{t("home.intro.question")}</strong>{" "}
-                            {t("home.intro.answer")}
-                        </p>
-                        <p className="hero__collaboration">
-                            {t("home.intro.collaboration")}
-                        </p>
-                    </div>
-
                     <CtaButton
                         className="hero__services-link"
                         to="/services/#services"
-                        icon={servicesIcon}
-                        iconGlow={[servicesRotating, servicesCenter]}
+                        Icon={ToolsIcon}
                         kicker={t("home.cta.servicesKicker")}
                         title={t("home.cta.servicesTitle")}
                         hoverReveal
@@ -190,9 +97,8 @@ export default function Home() {
                     {/* CTA */}
                     <div className="hero__cta">
                         <CtaButton
-                            to="/portfolio/#portfolio"
-                            icon={portfolioIcon}
-                            iconGlow={portfolioGlowIcon}
+                            to="/#realizacje"
+                            Icon={BriefcaseIcon}
                             kicker={t("home.cta.portfolioKicker")}
                             title={t("home.cta.portfolioTitle")}
                             hoverArrow
@@ -201,13 +107,22 @@ export default function Home() {
 
                         <CtaButton
                             to="/contact/#contact"
-                            icon={contactIcon}
-                            iconGlow={contactGlowIcon}
+                            Icon={EnvelopeIcon}
                             kicker={t("home.cta.contactKicker")}
                             title={t("home.cta.contactTitle")}
                             hoverArrow
                             arrow
                         />
+                    </div>
+
+                    <div className="hero__lead">
+                        <p>
+                            <strong>{t("home.intro.question")}</strong>{" "}
+                            {t("home.intro.answer")}
+                        </p>
+                        <p className="hero__collaboration">
+                            {t("home.intro.collaboration")}
+                        </p>
                     </div>
 
                     {/* Meta stats */}

@@ -1,17 +1,18 @@
 import React, { useState, useEffect, useCallback } from "react";
 import "./About.css";
+import { ReactComponent as LocationIcon } from "../../assets/icons/bio/lokalizacja.svg";
+import { ReactComponent as WorkStatusIcon } from "../../assets/icons/bio/status-zawodowy.svg";
+import { ReactComponent as LanguagesIcon } from "../../assets/icons/bio/jezyki.svg";
+import { ReactComponent as EducationIcon } from "../../assets/icons/bio/wyksztalcenie.svg";
 import {
-    FaMapMarkerAlt,
-    FaBriefcase,
-    FaLanguage,
     FaEnvelope,
     FaGithub,
     FaLinkedin,
-    FaGraduationCap,
 } from "react-icons/fa";
 import { useTranslation, Trans } from "react-i18next";
 import CtaButton from "../ctaButton/CtaButton";
-import SectionIcon from "../sectionIcon/SectionIcon";
+import { BriefcaseIcon, EnvelopeIcon } from "../ctaButton/CtaIcons";
+import ParticleIcon from "../sectionIcon/ParticleIcon";
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { setBackgroundPaused } from "../../background/backgroundPause";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -19,10 +20,8 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import bioPhoto from "../../assets/avatar/tomek_bio.webp";
 import aboutIcon from "../../assets/icons/about/about.webp";
 import aboutGlow from "../../assets/icons/about/about_glow.webp";
-import portfolioIcon from "../../assets/icons/about/portfolio_cta.webp";
-import portfolioGlow from "../../assets/icons/about/portfolio_cta_glow.webp";
-import contactIcon from "../../assets/icons/contact/contact_cta.webp";
-import contactGlow from "../../assets/icons/contact/contact_cta_glow.webp";
+import portraitModel from "../../assets/icons/about/portrait.bin";
+import helixModel from "../../assets/icons/about/helix.bin";
 
 import responsibilityIcon from "../../assets/icons/responsibility/responsibility.webp";
 import responsibilityGlow from "../../assets/icons/responsibility/responsibility_glow.webp";
@@ -44,6 +43,11 @@ const TRAITS_DATA = [
     { key: "independence",   icon: independenceIcon,   glow: independenceGlow },
     { key: "creativity",     icon: creativityIcon,     glow: creativityGlow },
     { key: "flexibility",    icon: flexibilityIcon,    glow: flexibilityGlow },
+];
+
+const ICON_MODELS = [
+    { url: portraitModel, twofold: false },
+    { url: helixModel },
 ];
 
 const DNA_STARS = [
@@ -187,12 +191,14 @@ const About = () => {
                 {/* ── Header sekcji ── */}
                 <header className="about__header">
 
-                    <SectionIcon
+                    <ParticleIcon
                         className="dna"
+                        label={t('about.animateIconAria')}
                         nodes={DNA_STARS}
                         icon={aboutIcon}
                         glow={aboutGlow}
                         size="200"
+                        models={ICON_MODELS}
                     />
 
                     {/* Tytuł sekcji */}
@@ -276,8 +282,7 @@ const About = () => {
                                 <CtaButton
                                     to="/portfolio/#portfolio"
                                     variant="primary"
-                                    icon={portfolioIcon}
-                                    iconGlow={portfolioGlow}
+                                    Icon={BriefcaseIcon}
                                     kicker={t("about.cta.portfolioKicker")}
                                     title={t("about.cta.portfolioTitle")}
                                     arrow
@@ -285,8 +290,7 @@ const About = () => {
 
                                 <CtaButton
                                     to="/contact/#contact"
-                                    icon={contactIcon}
-                                    iconGlow={contactGlow}
+                                    Icon={EnvelopeIcon}
                                     kicker={t("about.cta.contactKicker")}
                                     title={t("about.cta.contactTitle")}
                                 />
@@ -329,58 +333,32 @@ const About = () => {
                         {/* Karta faktów */}
                         <div className="about__card">
 
-                            {/* Fakty */}
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <FaMapMarkerAlt />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.locationTitle")}</h4>
-                                    <p>{t("about.facts.locationValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <FaBriefcase />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.statusTitle")}</h4>
-                                    <p>{t("about.facts.statusValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <FaLanguage />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.languagesTitle")}</h4>
-                                    <p>{t("about.facts.languagesValue")}</p>
-                                </div>
-                            </div>
-
-                            <div className="about__fact">
-                                <span className="ic">
-                                    <FaGraduationCap />
-                                </span>
-                                <div>
-                                    <h4>{t("about.facts.educationTitle")}</h4>
-                                    <p>
-                                        <a
-                                            href={t("about.facts.educationUrl")}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            {t("about.facts.educationValue")}
-                                        </a>
-                                    </p>
-                                </div>
-                            </div>
+                            <dl className="about__facts">
+                                {[
+                                    ['location', LocationIcon],
+                                    ['status', WorkStatusIcon],
+                                    ['languages', LanguagesIcon],
+                                    ['education', EducationIcon],
+                                ].map(([key, Icon]) => (
+                                    <div key={key} className="about__fact">
+                                        <dt>
+                                            <span className="ic" aria-hidden="true"><Icon focusable="false" /></span>
+                                            {t(`about.facts.${key}Title`)}
+                                        </dt>
+                                        <dd>
+                                            {key === 'education' ? (
+                                                <a href={t('about.facts.educationUrl')} target="_blank" rel="noopener noreferrer">
+                                                    {t('about.facts.educationValue')}
+                                                </a>
+                                            ) : t(`about.facts.${key}Value`)}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
 
                             {/* Certyfikaty */}
                             <div className="about__certs-block">
-                                <h4>{t("about.facts.certsTitle")}</h4>
+                                <h2>{t("about.facts.certsTitle")}</h2>
                                 <ul className="certs-list">
                                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
                                         <li key={n}>
@@ -398,9 +376,9 @@ const About = () => {
 
                             {/* Cechy */}
                             <div className="about__traits-block">
-                                <h4 className="about__traits-title">
+                                <h2 className="about__traits-title">
                                     {t("about.softSkillsTitle")}
-                                </h4>
+                                </h2>
                                 <div className="traits-grid">
                                     {TRAITS_DATA.map((trait) => (
                                         <TraitItem

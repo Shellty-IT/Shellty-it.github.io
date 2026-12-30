@@ -27,13 +27,11 @@ const setRevealOrigin = (event) => {
 
 /**
  * Główne CTA używane w hero i w sekcji bio.
- * Ikona ma dwa warianty: bazowy (wygaszony) i glow - przełączane na hover.
  */
 const CtaButton = ({
     to,
     variant = "ghost",
-    icon,
-    iconGlow,
+    Icon,
     kicker,
     title,
     arrow = false,
@@ -42,7 +40,6 @@ const CtaButton = ({
     className = "",
 }) => (
     <HashLink
-        smooth
         to={to}
         className={`btn-cta btn-cta--${variant}${hoverReveal ? " btn-cta--reveal" : ""}${hoverReveal || hoverArrow ? " btn-cta--arrow-swap" : ""}${className ? ` ${className}` : ''}`}
         onPointerEnter={hoverReveal ? setRevealOrigin : undefined}
@@ -50,12 +47,7 @@ const CtaButton = ({
     >
         <span className="btn-cta__bg" aria-hidden="true" />
         <span className="btn-cta__icon" aria-hidden="true">
-            <img src={icon} alt="" className="btn-cta__icon-base" width="38" height="38" />
-            <span className="btn-cta__icon-lit">
-                {(Array.isArray(iconGlow) ? iconGlow : [iconGlow]).map((src) => (
-                    <img key={src} src={src} alt="" width="38" height="38" />
-                ))}
-            </span>
+            <Icon />
         </span>
         <span className="btn-cta__text">
             {(hoverReveal || hoverArrow) && arrow && (

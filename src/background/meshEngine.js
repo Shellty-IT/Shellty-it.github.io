@@ -89,6 +89,7 @@ class MeshEngine {
         this.faller = null;
         this.respawns = [];
         this.tiers = [[], [], []];
+        this.tierLengths = [0, 0, 0];
         this.mouse = { x: -9000, y: -9000, on: false };
         this.hover = null;
         this.drag = null;
@@ -98,6 +99,7 @@ class MeshEngine {
         this.visible = true;
         this.hidden = false;
         this.cells = [];
+        this.fusionCells = [];
         this.candidates = [];
         this.gridCount = 0;
         this._spawn = [];
@@ -168,6 +170,7 @@ class MeshEngine {
         this.gW = Math.max(1, Math.ceil((this.W + 240) / this.P.linkDist));
         this.gH = Math.max(1, Math.ceil((this.H + 240) / this.P.linkDist));
         this.cells = Array.from({ length: this.gW * this.gH }, () => []);
+        this.fusionCells.length = 0;
         this.gridCount = 0;
         this.candidates.length = 0;
     }
@@ -208,7 +211,7 @@ class MeshEngine {
     }
 
     _grid() {
-        const { nodes, cells, gW, gH, candidates } = this;
+        const { nodes, cells, gW, gH, candidates, fusionCells } = this;
         const size = this.P.linkDist;
         let changed = nodes.length !== this.gridCount;
         for (let i = 0; i < nodes.length; i++) {
@@ -227,9 +230,11 @@ class MeshEngine {
         for (const cell of cells) cell.length = 0;
         for (const node of nodes) cells[node.cell].push(node);
         candidates.length = 0;
+        fusionCells.length = 0;
         for (let ci = 0; ci < cells.length; ci++) {
             const current = cells[ci];
             if (!current.length) continue;
+            if (current.length > 1) fusionCells.push(current);
             const cx = ci % gW, cy = (ci / gW) | 0;
             for (let i = 0; i < current.length; i++) {
                 const node = current[i];
@@ -247,20 +252,22 @@ class MeshEngine {
     }
 
     _links() {
-        const { candidates, tiers, L2, T0, T1 } = this;
-        tiers[0].length = tiers[1].length = tiers[2].length = 0;
+        const { candidates, tiers, tierLengths, L2, T0, T1 } = this;
+        tierLengths.fill(0);
         for (let i = 0; i < candidates.length; i += 2) {
             const a = candidates[i], b = candidates[i + 1];
             const dx = a.x - b.x, dy = a.y - b.y;
             const distance = dx * dx + dy * dy;
             if (distance > L2) continue;
             const tier = distance > T0 ? 0 : distance > T1 ? 1 : 2;
-            tiers[tier].push(a, b);
+            tiers[tier][tierLengths[tier]++] = a;
+            tiers[tier][tierLengths[tier]++] = b;
         }
+        for (let i = 0; i < tiers.length; i++) tiers[i].length = tierLengths[i];
     }
 
     _fuse(dt) {
-        for (const A of this.cells) {
+        for (const A of this.fusionCells) {
             for (let i = 0; i < A.length; i++) {
                 const a = A[i]; if (a.dead || a.cd > 0 || a === this.drag) continue;
                 for (let j = i + 1; j < A.length; j++) {
@@ -319,19 +326,21 @@ class MeshEngine {
         const P = this.P, nodes = this.nodes;
         const mOn = this.mouse.on, mx = this.mouse.x, my = this.mouse.y;
         let best = null, bestD = P.grab * P.grab;
-        const ease = dt * FUSE_EASE > 1 ? 1 : dt * FUSE_EASE;
+        const ease = Math.min(1, dt * FUSE_EASE);
+        const popDecay = dt / POP_TIME;
+        const growth = dt * 1.6;
 
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
             n.fz += (n.fused - n.fz) * ease;
-            if (n.pop > 0) n.pop = n.pop > dt / POP_TIME ? n.pop - dt / POP_TIME : 0;
+            if (n.pop > 0) n.pop = Math.max(0, n.pop - popDecay);
             if (n === this.drag) {
                 n.x = mx; n.y = my; n.near = 1;
                 continue;
             }
             n.x += n.vx * dt; n.y += n.vy * dt;
             if (n.cd > 0) n.cd -= dt;
-            if (n.born < 1) n.born = n.born + dt * 1.6 > 1 ? 1 : n.born + dt * 1.6;
+            if (n.born < 1) n.born = Math.min(1, n.born + growth);
             if (mOn) {
                 const dx = n.x - mx, dy = n.y - my, d2 = dx * dx + dy * dy;
                 if (d2 < NEAR_D2) {
@@ -494,11 +503,12 @@ class MeshEngine {
         const nodes = this.nodes;
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
-            const tw = 0.62 + 0.38 * Math.sin(n.ph + time * n.sp);
-            const boost = n === act ? (this.drag ? 2.6 : 1.9) : 1;
             const fl = n.flare ? n.flare / FLARE_TIME : 0;
             const s = n.r * 7 * (1 + n.near * 0.18) * (n === act ? 1.22 : 1) * (0.55 + 0.45 * n.born) * (1 + FLARE_SIZE * fl)
                 * (1 + FUSE_SIZE * n.fz + POP_SIZE * n.pop);
+            if (n.x + s < -1 || n.y + s < -1 || n.x - s > this.W + 1 || n.y - s > this.H + 1) continue;
+            const tw = 0.62 + 0.38 * Math.sin(n.ph + time * n.sp);
+            const boost = n === act ? (this.drag ? 2.6 : 1.9) : 1;
             const a = (0.25 + 0.2 * tw) * (1 + n.near * 1.5) * boost * (0.3 + 0.7 * n.born) * (1 + FLARE_GLOW * fl)
                 * (1 + FUSE_GLOW * n.fz + POP_GLOW * n.pop);
             ctx.globalAlpha = a > 1 ? 1 : a;

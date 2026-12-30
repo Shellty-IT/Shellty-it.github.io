@@ -4,22 +4,32 @@
     margin-bottom: -38px;
 }
 
-.section-icon.pf-icon {
+.pf-icon .section-icon {
     will-change: auto;
     animation-duration: 3s;
 }
 
+.pf-icon .particle-icon__stage {
+    bottom: 17%;
+    height: 118%;
+}
+
 @media (max-width: 720px) {
     .pf-icon {
-        width: 160px;
-        height: 160px;
-        margin-bottom: -30px;
+        width: 112px;
+        height: 112px;
+        margin-bottom: -8px;
+    }
+
+    .pf-icon .particle-icon__stage {
+        bottom: 11%;
     }
 }
 
-@media (max-width: 480px) {
+@media (max-height: 680px) and (min-width: 721px) {
     .pf-icon {
-        width: 140px;
-        height: 140px;
+        width: 148px;
+        height: 148px;
+        margin-bottom: -16px;
     }
 }

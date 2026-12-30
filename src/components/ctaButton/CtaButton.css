@@ -1,7 +1,5 @@
 /* ─── Wspólne CTA (hero + bio) ─── */
 .btn-cta {
-    --icon-scale: 1;
-    --icon-lit: 0;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -14,7 +12,7 @@
     border: 1px solid transparent;
     text-decoration: none;
     cursor: pointer;
-    /* overflow celowo NIE jest hidden - dzięki temu ikona (patrz --icon-scale)
+    /* overflow celowo NIE jest hidden - dzięki temu ikona (patrz .cta-icon)
        może wizualnie wystawać poza swoje miejsce w layoucie bez przycinania.
        Tło i błysk mają WŁASNĄ, przyciętą warstwę: .btn-cta__bg poniżej. */
     transition: transform .2s ease, background .25s ease, border-color .25s ease, box-shadow .3s ease;
@@ -60,35 +58,8 @@
     transition: transform .25s ease, filter .3s ease;
 }
 
-.btn-cta__icon img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    transform: scale(var(--icon-scale));
-    transition: opacity .3s ease, transform .25s ease;
-}
-
-.btn-cta__icon-lit {
-    position: absolute;
-    inset: 0;
-    opacity: var(--icon-lit);
-    transition: opacity .3s ease, filter .3s ease;
-}
-
 .btn-cta:hover .btn-cta__icon {
     transform: scale(1.06);
-}
-
-.btn-cta:hover .btn-cta__icon-base {
-    opacity: 0;
-}
-
-.btn-cta:hover .btn-cta__icon-lit {
-    opacity: 1;
 }
 
 .btn-cta__text {
@@ -102,7 +73,6 @@
 }
 
 .btn-cta__kicker {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: .18em;
@@ -195,17 +165,7 @@
 }
 
 .btn-cta--ghost {
-    --icon-lit: .3;
     border-color: rgba(255, 255, 255, .12);
-}
-
-.btn-cta--ghost .btn-cta__icon-base {
-    opacity: .8;
-    filter: brightness(1.35) saturate(1.2);
-}
-
-.btn-cta--ghost:hover .btn-cta__icon-lit {
-    filter: brightness(1.35) saturate(1.1);
 }
 
 .btn-cta--ghost:hover {
@@ -315,17 +275,6 @@
     transform: translate(12px, 12px);
 }
 
-@media (hover: none) and (pointer: coarse) and (max-width: 560px),
-       (hover: none) and (pointer: coarse) and (max-height: 480px) {
-    .btn-cta .btn-cta__icon-base {
-        opacity: 0;
-    }
-
-    .btn-cta__icon-lit {
-        opacity: 1;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .btn-cta--reveal .btn-cta__bg::before {
         transition: none;
@@ -347,8 +296,6 @@
     .btn-cta--arrow-swap .btn-cta__title,
     .btn-cta,
     .btn-cta__icon,
-    .btn-cta__icon img,
-    .btn-cta__icon-lit,
     .btn-cta__arrow,
     .btn-cta__arrow svg,
     .btn-cta__bg::after {

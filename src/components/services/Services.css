@@ -21,236 +21,10 @@
 }
 
 .svc-icon-wrap {
-    position: relative;
     width: 194px;
     height: 194px;
     margin-bottom: -10px;
     flex-shrink: 0;
-    animation: svcIconFloat 3.5s ease-in-out infinite;
-    will-change: transform;
-    outline: none;
-}
-
-.svc-icon-wrap__base,
-.svc-icon-wrap__rotating-shell,
-.svc-icon-wrap__center {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-}
-
-.svc-icon-wrap__base {
-    opacity: 0;
-    transition: opacity 0.65s ease;
-    z-index: 1;
-    filter: drop-shadow(0 0 18px rgba(12, 192, 255, 0.35));
-}
-
-.svc-icon-wrap__rotating-shell {
-    opacity: 0;
-    z-index: 2;
-    transform-origin: center center;
-    transition: opacity 0.65s ease;
-    filter: drop-shadow(0 0 18px rgba(12, 192, 255, 0.7));
-    will-change: opacity, transform;
-}
-
-.svc-icon-wrap__rotating {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    transform-origin: center center;
-    animation: svcGearSlowSpin 9s linear infinite;
-    will-change: transform;
-}
-
-.svc-icon-wrap__center {
-    opacity: 0;
-    z-index: 3;
-    transition: opacity 0.65s ease;
-}
-
-.svc-icon-wrap__nodes {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 4;
-}
-
-.svc-icon-wrap__node {
-    position: absolute;
-    width: 3px;
-    height: 3px;
-    margin: -1.5px 0 0 -1.5px;
-    border-radius: 50%;
-    background: #0cc0ff;
-    box-shadow: 0 0 6px rgba(12, 192, 255, 0.9);
-    opacity: 0;
-    will-change: opacity, transform;
-}
-
-.svc-icon-wrap--hidden .svc-icon-wrap__base,
-.svc-icon-wrap--hidden .svc-icon-wrap__node {
-    opacity: 0;
-}
-
-.svc-icon-wrap--nodes .svc-icon-wrap__node,
-.svc-icon-wrap--forming .svc-icon-wrap__node {
-    animation: svcNodeActivate 0.6s ease-out forwards;
-}
-
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(1) { animation-delay: 0s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(2) { animation-delay: 0.07s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(3) { animation-delay: 0.14s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(4) { animation-delay: 0.21s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(5) { animation-delay: 0.28s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(6) { animation-delay: 0.35s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(7) { animation-delay: 0.42s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(8) { animation-delay: 0.49s; }
-.svc-icon-wrap--nodes .svc-icon-wrap__node:nth-child(9) { animation-delay: 0.56s; }
-
-.svc-icon-wrap--forming .svc-icon-wrap__base {
-    opacity: 0.45;
-    transition: opacity 1.2s ease;
-}
-
-.svc-icon-wrap--visible .svc-icon-wrap__node {
-    animation: svcNodeFade 0.8s ease-out forwards;
-}
-
-.svc-icon-wrap--visible .svc-icon-wrap__base {
-    opacity: 1;
-    transition: opacity 0.4s ease;
-}
-
-.svc-icon-wrap--pulse .svc-icon-wrap__base {
-    opacity: 0.2;
-}
-
-.svc-icon-wrap--pulse .svc-icon-wrap__rotating-shell {
-    opacity: 1;
-}
-
-.svc-icon-wrap--pulse .svc-icon-wrap__center {
-    opacity: 1;
-    filter: drop-shadow(0 0 14px rgba(12, 192, 255, 0.5));
-}
-
-.sec-head-area:hover .svc-icon-wrap__base {
-    opacity: 0;
-}
-
-.sec-head-area:hover .svc-icon-wrap__rotating-shell {
-    opacity: 1;
-}
-
-.sec-head-area:hover .svc-icon-wrap__center {
-    opacity: 1;
-    filter: drop-shadow(0 0 14px rgba(12, 192, 255, 0.5));
-}
-
-.svc-icon-wrap--kick .svc-icon-wrap__base {
-    opacity: 0;
-}
-
-.svc-icon-wrap--kick .svc-icon-wrap__rotating-shell {
-    opacity: 1;
-    animation: svcGearHandKick 1.6s linear 1;
-}
-
-.svc-icon-wrap--kick .svc-icon-wrap__center {
-    opacity: 1;
-    filter: drop-shadow(0 0 14px rgba(12, 192, 255, 0.5));
-}
-
-@keyframes svcNodeActivate {
-    0% { opacity: 0; transform: scale(0.2); }
-    40% { opacity: 1; transform: scale(1.4); }
-    70% { opacity: 0.7; transform: scale(0.9); }
-    100% { opacity: 0.85; transform: scale(1); }
-}
-
-@keyframes svcNodeFade {
-    0% { opacity: 0.85; transform: scale(1); }
-    100% { opacity: 0; transform: scale(0.2); }
-}
-
-@keyframes svcIconFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-
-@keyframes svcGearSlowSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-@keyframes svcGearHandKick {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    18% {
-        transform: rotate(115deg);
-    }
-
-    42% {
-        transform: rotate(235deg);
-    }
-
-    68% {
-        transform: rotate(320deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .svc-icon-wrap {
-        animation: none;
-    }
-
-    .svc-icon-wrap__node {
-        display: none;
-    }
-
-    .svc-icon-wrap__base,
-    .svc-icon-wrap__rotating-shell,
-    .svc-icon-wrap__rotating,
-    .svc-icon-wrap__center,
-    .svc-icon-wrap--hidden .svc-icon-wrap__base,
-    .svc-icon-wrap--forming .svc-icon-wrap__base,
-    .svc-icon-wrap--visible .svc-icon-wrap__base {
-        animation: none;
-        transition: none;
-    }
-
-    .svc-icon-wrap__base,
-    .svc-icon-wrap--visible .svc-icon-wrap__base {
-        opacity: 1;
-    }
-
-    .svc-icon-wrap__rotating-shell,
-    .svc-icon-wrap__center {
-        opacity: 0;
-        transform: rotate(0deg);
-    }
-
-    .svc-icon-wrap--nodes .svc-icon-wrap__node,
-    .svc-icon-wrap--forming .svc-icon-wrap__node,
-    .svc-icon-wrap--visible .svc-icon-wrap__node {
-        animation: none;
-    }
 }
 
 .svc-intro {
@@ -270,8 +44,11 @@
 .svc-intro .warning-glow {
     color: #0cc0ff;
     font-weight: 700;
-    animation: svcQuotePulse 2s infinite ease-in-out;
     text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .svc-intro .warning-glow { animation: svcQuotePulse 2s infinite ease-in-out; }
 }
 
 .svc-intro .warning-glow:focus-visible {
@@ -377,7 +154,6 @@
 }
 
 .svc-showreel__kicker {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     letter-spacing: .2em;
     text-transform: uppercase;
@@ -524,27 +300,55 @@
     margin-bottom: 10px;
 }
 
+.svc-card__icon,
+.svc-step__icon,
+.svc-why .ic {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #102737;
+    border: 1px solid #24536c;
+    color: var(--accent);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.svc-card:focus-within .svc-card__icon {
+    background: #163449;
+    border-color: #3b8aa6;
+    color: #7df0ff;
+}
+
+@media (hover: hover) {
+    .svc-card:hover .svc-card__icon,
+    .svc-step:hover .svc-step__icon,
+    .svc-why:hover .ic {
+        background: #163449;
+        border-color: #3b8aa6;
+        color: #7df0ff;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svc-card__icon,
+    .svc-step__icon,
+    .svc-why .ic {
+        transition: none;
+    }
+}
+
 .svc-card__icon {
     width: 40px;
     height: 40px;
-    display: grid;
-    place-items: center;
     border-radius: 10px;
-    background: radial-gradient(circle at 30% 30%, rgba(12, 192, 255, 0.18), rgba(12, 192, 255, 0.04) 70%);
-    border: 1px solid rgba(12, 192, 255, 0.18);
-    color: #0cc0ff;
-    font-size: 18px;
 }
 
 .svc-card__num {
-    font-family: 'Orbitron', sans-serif;
     font-size: 12px;
     letter-spacing: .2em;
     color: rgba(12, 192, 255, 0.75);
 }
 
 .svc-card__kicker {
-    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .22em;
     text-transform: uppercase;
@@ -603,7 +407,6 @@
 }
 
 .svc-block-head .num {
-    font-family: 'Orbitron', sans-serif;
     font-size: 11px;
     letter-spacing: .18em;
     color: #0cc0ff;
@@ -634,7 +437,13 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    margin-bottom: 48px;
+    margin: 0 0 48px;
+    padding: 0;
+    list-style: decimal;
+}
+
+.svc-step::marker {
+    color: transparent;
 }
 
 .svc-step {
@@ -650,17 +459,22 @@
     background: rgba(12, 192, 255, 0.035);
 }
 
-.svc-step__n {
+.svc-step__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.svc-step__icon {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(12, 192, 255, 0.4);
-    display: grid;
-    place-items: center;
-    font-family: 'Orbitron', sans-serif;
+}
+
+.svc-step__n {
     font-size: 12px;
-    color: #0cc0ff;
-    margin-bottom: 12px;
+    color: var(--accent);
 }
 
 .svc-step__title {
@@ -703,14 +517,7 @@
 .svc-why .ic {
     width: 38px;
     height: 38px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
     border-radius: 9px;
-    background: radial-gradient(circle at 30% 30%, rgba(12, 192, 255, 0.15), rgba(12, 192, 255, 0.03) 70%);
-    border: 1px solid rgba(12, 192, 255, 0.15);
-    color: #0cc0ff;
-    font-size: 16px;
 }
 
 .svc-why h3 {
@@ -793,7 +600,6 @@
 }
 
 .svc-review__source {
-    font-family: 'Orbitron', sans-serif;
     font-size: 9px;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -876,35 +682,16 @@
     box-shadow: 0 8px 28px rgba(12, 192, 255, 0.3);
 }
 
-/*
- * ─── ROZMIAR IKONY ───
- * JEDEN parametr do zmiany: --icon-scale (domyślnie 1.4 = wizualnie 42px).
- * .svc .btn-icon ma stały footprint 30px w layoucie (przycisk się nie rusza),
- * obrazki są tylko wizualnie skalowane transformem.
- */
 .svc .btn-icon {
-    --icon-scale: 1.4;
-    position: relative;
     display: inline-flex;
+    margin: 0 4px 0 -4px;
     width: 30px;
     height: 30px;
     flex-shrink: 0;
 }
 
-.svc .btn-icon img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    transform: scale(var(--icon-scale));
-    transition: filter 0.3s ease;
-}
-
-.svc .btn:hover .btn-icon img {
-    filter: brightness(1.6) saturate(1.1);
+.svc-cta .btn--primary .cta-icon {
+    transform: scale(1.45);
 }
 
 #services {
@@ -919,9 +706,14 @@
 
 @media (max-width: 720px) {
     .svc-icon-wrap {
-        width: 140px;
-        height: 140px;
+        width: 112px;
+        height: 112px;
         margin-bottom: -10px;
+    }
+
+    .svc-icon-wrap .particle-icon__stage {
+        bottom: 2%;
+        height: 118%;
     }
 
     .svc-grid {
@@ -936,6 +728,13 @@
         flex-direction: column;
         align-items: flex-start;
         padding: 22px 20px;
+    }
+}
+
+@media (max-height: 680px) and (min-width: 721px) {
+    .svc-icon-wrap {
+        width: 148px;
+        height: 148px;
     }
 }
 

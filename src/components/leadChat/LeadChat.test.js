@@ -135,6 +135,34 @@ describe('ChatWindow', () => {
         fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
         expect(close).toHaveBeenCalled();
     });
+
+    it('wraps focus in full-screen mode and gives Escape to the privacy dialog first', async () => {
+        const close = jest.fn();
+        const { container } = renderWithProviders(<ChatWindow onClose={close} />);
+        await screen.findByText(chat.nodes.start);
+        const chatDialog = screen.getByRole('dialog', { name: chat.title });
+        const closeButton = screen.getByRole('button', { name: chat.closeAria });
+        const privacyLink = screen.getByRole('button', { name: chat.privacyLink });
+        expect(chatDialog).toHaveAttribute('aria-modal', 'true');
+        expect(container).toHaveAttribute('inert');
+
+        privacyLink.focus();
+        fireEvent.keyDown(privacyLink, { key: 'Tab' });
+        expect(closeButton).toHaveFocus();
+        fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true });
+        expect(privacyLink).toHaveFocus();
+
+        fireEvent.click(privacyLink);
+        const policy = screen.getByRole('dialog', { name: pl.privacyPolicy.title });
+        expect(chatDialog).toHaveAttribute('inert');
+        fireEvent.keyDown(policy, { key: 'Escape' });
+        expect(policy).not.toBeInTheDocument();
+        expect(privacyLink).toHaveFocus();
+        expect(close).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(privacyLink, { key: 'Escape' });
+        expect(close).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe('ChatWindow with the AI assistant', () => {

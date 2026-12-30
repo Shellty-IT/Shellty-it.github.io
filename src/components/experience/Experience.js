@@ -19,12 +19,14 @@ import {
 } from "react-icons/fa";
 import { SiNextdotjs } from "react-icons/si";
 import { useTranslation } from "react-i18next";
-import SectionIcon from '../sectionIcon/SectionIcon';
+import ParticleIcon from '../sectionIcon/ParticleIcon';
 import SectionTitle from "../sectionTitle/SectionTitle";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 import experienceIcon from "../../assets/icons/experience/experience.webp";
 import experienceGlow from "../../assets/icons/experience/experience_glow.webp";
+import pyramidModel from "../../assets/icons/experience/branded.bin";
+import badgeModel from "../../assets/icons/experience/badge.bin";
 
 const TAG_ICONS = {
     servers: FaServer,
@@ -60,6 +62,11 @@ const JOBS = [
 
 const PHONE_QUERY = "(max-width: 720px)";
 const RECENT_JOBS = 3;
+
+const ICON_MODELS = [
+    { url: pyramidModel },
+    { url: badgeModel },
+];
 
 const NODE_POINTS = [
     { id: 0, x: "20%", y: "20%" },
@@ -149,7 +156,7 @@ const JobItem = ({ job: { key, bulletCount, tags }, collapsible }) => {
                                 const Icon = TAG_ICONS[tag];
                                 return (
                                     <span key={tag} className="tag">
-                                        <Icon />
+                                        <Icon aria-hidden="true" />
                                         {t(`experience.jobs.${key}.tags.${tag}`)}
                                     </span>
                                 );
@@ -172,11 +179,13 @@ const Experience = () => {
 
                 {/* Header */}
                 <header className="exp__header">
-                    <SectionIcon
+                    <ParticleIcon
                         className="exp-icon"
+                        label={t('experience.animateIconAria')}
                         nodes={NODE_POINTS}
                         icon={experienceIcon}
                         glow={experienceGlow}
+                        models={ICON_MODELS}
                     />
 
                     <div className="sec-head-area">

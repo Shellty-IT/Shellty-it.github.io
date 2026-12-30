@@ -4,7 +4,7 @@ const EMPTY = "#eef1f5";
 const TEXT = "#1a1f26";
 const MUTED = "#5c6672";
 const LINE = "#e1e6ec";
-const FONT = "font-family:Arial,Helvetica,sans-serif;";
+const FONT = "font-family:'TASA Orbiter',sans-serif;";
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escape = (value) => String(value).replace(/[&<>"]/g, (character) => ENTITIES[character]);

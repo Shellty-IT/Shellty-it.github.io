@@ -5,7 +5,7 @@ import { OpenQualifierContext } from '../../leads/qualifierContext';
 export default function RequestButton({ service, children, ...props }) {
     const openQualifier = useContext(OpenQualifierContext);
 
-    if (!openQualifier) return <HashLink smooth to="/contact/#contact" {...props}>{children}</HashLink>;
+    if (!openQualifier) return <HashLink to="/contact/#contact" {...props}>{children}</HashLink>;
 
     return (
         <button

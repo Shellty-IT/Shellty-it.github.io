@@ -1,10 +1,40 @@
-.lead-launcher {
-    transition: transform var(--transition-base), opacity var(--transition-base);
+.lead-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: min(var(--page-width), 100% - 40px);
+    margin: 16px auto 0;
 }
 
-.lead-launcher.is-tucked:not(:has(:focus-visible)) {
-    opacity: 0;
-    transform: translateY(calc(100% + 40px));
+.lead-actions:empty { display: none; }
+
+@media (min-width: 1380px) {
+    .lead-actions {
+        display: block;
+        margin: 0;
+    }
+
+    .lead-launcher {
+        transition: transform var(--transition-base), opacity var(--transition-base);
+    }
+
+    .lead-launcher.is-tucked:not(:has(:focus-visible)) {
+        opacity: 0;
+        transform: translateY(calc(100% + 40px));
+    }
+
+    .lead-actions:has(.lc-teaser, .lq-launcher__notice:not(:empty)) {
+        display: flex;
+        margin: 16px auto 0;
+    }
+
+    .lead-actions:has(.lc-teaser, .lq-launcher__notice:not(:empty)) .lead-launcher {
+        position: static;
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

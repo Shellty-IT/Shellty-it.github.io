@@ -73,9 +73,7 @@ const experienceContent = () => Object.values(experience.jobs).flatMap(({ where,
 const skillsContent = () => [paragraph(skills.sub), list(skillNames())];
 
 const portfolioContent = () => [
-    paragraph(portfolio.introHtml),
-    paragraph(portfolio.introMore),
-    paragraph(portfolio.noteHtml),
+    paragraph(portfolio.intro),
     list(Object.values(portfolio.projects).map(({ title, goal }) => `${title}: ${goal}`))
 ];
 
