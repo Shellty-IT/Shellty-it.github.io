@@ -9,7 +9,7 @@ const MIN_COUNT = 9000;
 const FLOAT_ZERO = -0;
 const MAX_COUNT = 30000;
 const HOLOGRAM_BATCH = 2048;
-const PREPARATION_BUDGET = 6;
+const PREPARATION_BUDGET = 8;
 const REST_YAW = -.06;
 const REST_PITCH = -.045;
 const MODEL_PITCH = -.14;
@@ -501,6 +501,44 @@ class ParticleSurface {
     }
 }
 
+function planMotion(points, targets, style, twoSided, yaw, from = 0, to = points.length) {
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    for (let i = from; i < to; i++) {
+        const p = points[i];
+        const target = targets[i];
+        if (style !== FORMED) p.aim(target, twoSided && isTurned(target.normalX, target.normalZ, cosY, sinY));
+        const across = style.streaming ? (p.target.x + p.target.y) / 2 : p.target.x;
+        const order = style === FIRST || style.streaming
+            ? Math.min(1, Math.max(0, across / SIDE + .5)) * .85 + Math.random() * .15
+            : Math.random();
+        p.bend = style.streaming ? p.x * .021 - p.y * .027 + p.phase * .16 : p.phase;
+        const start = style === BURST ? .2 : 0;
+        p.delay = start + order * (style.stagger - start);
+        if (style === BURST) {
+            const angle = p.phase + p.x * .015 + p.y * .01;
+            const speed = .025 + p.stretch * .074;
+            p.vx = Math.cos(angle) * speed - p.y * .0011;
+            p.vy = Math.sin(angle) * speed + p.x * .0011;
+            p.vz = (Math.random() - .5) * .5;
+        }
+    }
+}
+
+function writeVertex(vertices, warmth, i, p, size, light, alpha, flow) {
+    const at = i * STRIDE;
+    vertices[at] = p.x;
+    vertices[at + 1] = p.y;
+    vertices[at + 2] = p.z + 0;
+    vertices[at + 3] = p.dx + 0;
+    vertices[at + 4] = p.dy + 0;
+    vertices[at + 5] = p.dz + 0;
+    vertices[at + 6] = size;
+    vertices[at + 7] = light;
+    vertices[at + 8] = alpha;
+    vertices[at + 9] = p.heat * warmth + 0;
+    vertices[at + 10] = flow;
+}
+
 export async function createHologramParticles(canvas, models, options, signal) {
     const layout = particleLayout(canvas, options);
     if (!layout || signal.aborted) return null;
@@ -512,6 +550,7 @@ export async function createHologramParticles(canvas, models, options, signal) {
     try {
         const shapes = models.map(() => []);
         const points = new Array(sampleCount);
+        const vertices = new Float32Array(sampleCount * STRIDE);
         const surface = new ParticleSurface(sampleCount, options.fields.length > 0);
         const cosY = Math.cos(REST_YAW), sinY = Math.sin(REST_YAW);
         let frameStart = -Infinity;
@@ -541,7 +580,19 @@ export async function createHologramParticles(canvas, models, options, signal) {
         for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
             await waitForBudget();
             if (signal.aborted) return null;
-            surface.write(points, start, Math.min(start + HOLOGRAM_BATCH, sampleCount));
+            const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
+            surface.write(points, start, end);
+            planMotion(points, shapes[0], FORMED, false, REST_YAW, start, end);
+            for (let i = start; i < end; i++) {
+                const p = points[i];
+                writeVertex(vertices, PHYSICS.hologram.warmth, i, p, p.size, p.targetLight, .62, 1);
+            }
+        }
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
+            planMotion(points, shapes[0], FLOW, true, REST_YAW, start, end);
         }
         if (!await programsReady(gl, [program], signal)) return null;
         const glowReady = glowProgram && await programsReady(gl, [glowProgram], signal);
@@ -549,13 +600,8 @@ export async function createHologramParticles(canvas, models, options, signal) {
         if (signal.aborted) return null;
         if (glowProgram && !glowReady) gl.deleteProgram(glowProgram);
         engine = mountParticles(canvas, layout, shapes, options, program, {
-            points, surface, glowProgram: glowReady ? glowProgram : null,
+            points, surface, vertices, glowProgram: glowReady ? glowProgram : null,
         });
-        await waitForBudget();
-        if (signal.aborted) {
-            engine.destroy();
-            return null;
-        }
         return engine;
     } finally {
         if (!engine) {
@@ -660,12 +706,12 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
     gl.useProgram(program);
     gl.uniform1f(uniforms.copies, copies);
     const points = prepared?.points ?? shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1, formed));
-    const vertices = new Float32Array(count * STRIDE);
+    const vertices = prepared?.vertices ?? new Float32Array(count * STRIDE);
 
     gl.bindVertexArray(cloud);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     if (!formed) {
-        points.forEach((p, i) => write(i, p, p.size, .5, p.opacity, 1));
+        points.forEach((p, i) => writeVertex(vertices, warmth, i, p, p.size, .5, p.opacity, 1));
     }
     gl.bufferData(gl.ARRAY_BUFFER, formed ? vertices.byteLength : vertices, gl.DYNAMIC_DRAW);
     [['a_position', 3, 0], ['a_offset', 3, 3], ['a_look', 4, 6], ['a_flow', 1, 10]].forEach(([name, size, offset]) => {
@@ -703,6 +749,7 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
     let moving = false;
     let selected = 0;
     let motionStyle = null;
+    let opening = false;
     let started = 0;
     let previous = 0;
     let created = performance.now();
@@ -769,29 +816,14 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
     }
 
     function form(style) {
+        opening = !!prepared && !motionStyle && selected === 0 && style === FLOW;
         motionStyle = style;
         initialRotation = rotation % TAU;
         if (initialRotation > Math.PI) initialRotation -= TAU;
-        const twoSided = style === morphStyle && doubleSided[selected];
-        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-        points.forEach((p, i) => {
-            const target = shapes[selected][i];
-            if (style !== FORMED) p.aim(target, twoSided && isTurned(target.normalX, target.normalZ, cosY, sinY));
-            const across = style.streaming ? (p.target.x + p.target.y) / 2 : p.target.x;
-            const order = style === FIRST || style.streaming
-                ? Math.min(1, Math.max(0, across / SIDE + .5)) * .85 + Math.random() * .15
-                : Math.random();
-            p.bend = style.streaming ? p.x * .021 - p.y * .027 + p.phase * .16 : p.phase;
-            const start = style === BURST ? .2 : 0;
-            p.delay = start + order * (style.stagger - start);
-            if (style === BURST) {
-                const angle = p.phase + p.x * .015 + p.y * .01;
-                const speed = .025 + p.stretch * .074;
-                p.vx = Math.cos(angle) * speed - p.y * .0011;
-                p.vy = Math.sin(angle) * speed + p.x * .0011;
-                p.vz = (Math.random() - .5) * .5;
-            }
-        });
+        if (!opening) {
+            const twoSided = style === morphStyle && doubleSided[selected];
+            planMotion(points, shapes[selected], style, twoSided, yaw);
+        }
         started = performance.now();
         if (spinStart === Infinity) spinStart = started + FIRST.duration;
         moving = true;
@@ -817,21 +849,6 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
         } else if (motionStyle) {
             form(CHANGE);
         }
-    }
-
-    function write(i, p, size, light, alpha, flow) {
-        const at = i * STRIDE;
-        vertices[at] = p.x;
-        vertices[at + 1] = p.y;
-        vertices[at + 2] = p.z + 0;
-        vertices[at + 3] = p.dx + 0;
-        vertices[at + 4] = p.dy + 0;
-        vertices[at + 5] = p.dz + 0;
-        vertices[at + 6] = size;
-        vertices[at + 7] = light;
-        vertices[at + 8] = alpha;
-        vertices[at + 9] = p.heat * warmth + 0;
-        vertices[at + 10] = flow;
     }
 
     function hit(nx, nz, height, strength) {
@@ -921,7 +938,8 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
         const { cosY, sinY, cosX, sinX } = orient(now);
         const cooling = Math.exp(-dt / 205);
         peakHeat = 0;
-        moving = motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+        if (opening && (elapsed >= motionStyle.stagger || motion > .003)) opening = false;
+        moving = opening || motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
 
         if (!motionStyle) return;
 
@@ -999,7 +1017,7 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
         const free = open && motion <= .003;
         for (let i = 0; i < points.length; i++) {
             const p = points[i];
-            if (free && p.resting) continue;
+            if ((free && p.resting) || (opening && elapsed <= p.delay)) continue;
             const t = Math.min(1, Math.max(0, (elapsed - p.delay) / duration));
             const travel = t * t * (3 - 2 * t);
             const oldX = p.x + p.dx, oldY = p.y + p.dy;
@@ -1033,7 +1051,7 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
             const shape = .62 + p.brightness * .28;
             const alpha = first ? p.opacity + (shape - p.opacity) * travel : shape;
             const flow = 1 + p.flowDelta * travel * (1 - p.brightness);
-            write(i, p, size, p.targetLight + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
+            writeVertex(vertices, warmth, i, p, size, p.targetLight + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
         }
     }
 
@@ -1194,7 +1212,7 @@ function mountParticles(canvas, { gl, stage, copies }, shapes, {
         stage.addEventListener('pointercancel', reset, options);
         if (formed) {
             spread = 0;
-            form(FORMED);
+            if (!prepared) form(FORMED);
         }
         canvas.dataset.ready = 'true';
     }
