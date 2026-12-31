@@ -97,7 +97,7 @@ export default function Home() {
                     {/* CTA */}
                     <div className="hero__cta">
                         <CtaButton
-                            to="/#realizacje"
+                            to="/portfolio/"
                             Icon={BriefcaseIcon}
                             kicker={t("home.cta.portfolioKicker")}
                             title={t("home.cta.portfolioTitle")}

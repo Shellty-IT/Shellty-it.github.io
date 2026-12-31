@@ -35,7 +35,7 @@
       "servicesKicker": "Strony, aplikacje i wsparcie IT",
       "servicesTitle": "Zobacz usługi",
       "portfolioKicker": "Portfolio",
-      "portfolioTitle": "Zobacz projekty",
+      "portfolioTitle": "Zobacz portfolio",
       "contactKicker": "Kontakt",
       "contactTitle": "Darmowa konsultacja"
     },
@@ -53,52 +53,6 @@
     "contact": {
       "emailAria": "Email",
       "githubAria": "GitHub"
-    }
-  },
-  "showcase": {
-    "title": "Wybrane strony internetowe",
-    "all": "Pełne portfolio",
-    "open": "O projekcie",
-    "ask": "Chcę podobną stronę",
-    "progress": "W rozbudowie",
-    "closing": "Co ma robić Twoja strona?",
-    "invitation": "Opowiedz mi, z czym przychodzą do Ciebie klienci. Podpowiem, jak ułatwić im pierwszy krok. Pierwsza rozmowa jest bezpłatna.",
-    "tomiForno": {
-      "category": "Gastronomia",
-      "description": "Od wyboru składników po rezerwację stolika. Gość układa własną pizzę w 3D i od razu widzi, ile zapłaci.",
-      "switch": "Zmień pizzę"
-    },
-    "ppFasteners": {
-      "category": "Katalog produktów",
-      "description": "Która gwoździarka sprawdzi się na dachu? Klient ogląda model w 3D, porównuje parametry i korzysta z pomocy w wyborze narzędzia.",
-      "switch": "Zmień model"
-    },
-    "budmaxTheme": {
-      "category": "Budownictwo",
-      "description": "Interaktywny model 3D pozwala obejrzeć dom, a animacja pokazuje kolejne etapy budowy. Demo działa po polsku i angielsku.",
-      "switch": "Zmień ujęcie",
-      "views": [
-        "Widok z ogrodu",
-        "Wnętrze"
-      ]
-    },
-    "shelltyCMS": {
-      "category": "Strona z panelem treści",
-      "description": "Firma logistyczna pokazuje, jak podróżuje ładunek. Zespół sam zmienia ofertę po polsku i angielsku w jednym panelu.",
-      "switch": "Zmień transport",
-      "views": [
-        "Fracht lotniczy",
-        "Fracht morski"
-      ]
-    },
-    "domera": {
-      "category": "Nieruchomości",
-      "description": "Z lotu ptaka widać całe osiedle. Na interaktywnej mapie można prześledzić budowę domu od działki po odbiór kluczy.",
-      "switch": "Zmień porę roku",
-      "views": [
-        "Lato",
-        "Zima"
-      ]
     }
   },
   "logo": {
@@ -716,7 +670,6 @@
   "contact": {
     "animateIconAria": "Zamień kopertę w rozmowę",
     "profiles": "Wybierz profil społecznościowy",
-    "nextProfile": "Następny profil (teraz {{name}})",
     "similar": "Nawiąż do projektu",
     "projectIntro": "Cześć! Zaciekawił mnie projekt {{project}}. Chcę porozmawiać o podobnej stronie dla mojej firmy. Czy możemy omówić zakres i wstępną wycenę?",
     "openProfile": "Otwórz profil",

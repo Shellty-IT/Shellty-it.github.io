@@ -21,7 +21,6 @@ const ProjectPage = lazy(() => import(/* webpackPrefetch: true */ "./components/
 const Contact     = lazy(() => import(/* webpackPrefetch: true */ "./components/contact/Contact"));
 const NotFound    = lazy(() => import("./components/notFound/NotFound"));
 const CustomCursor = lazy(() => import("./components/customCursor/CustomCursor"));
-const Showcase = lazy(() => import("./components/showcase/Showcase"));
 
 const LEAD_FUNNEL_ENABLED = Boolean(process.env.REACT_APP_LEAD_API_URL?.trim());
 const CHAT_ENABLED = Boolean(process.env.REACT_APP_TURNSTILE_SITEKEY?.trim());
@@ -39,10 +38,7 @@ function App() {
         <main id="main-content" className="main-content" tabIndex={-1}>
             <Suspense fallback={null}>
                 <Routes>
-                    <Route path="/" element={<>
-                        <Home />
-                        <Suspense fallback={null}><Showcase /></Suspense>
-                    </>} />
+                    <Route path="/" element={<Home />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/services" element={<Services />} />
                     <Route path="/experience" element={<Experience />} />

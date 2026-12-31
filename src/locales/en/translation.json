@@ -35,7 +35,7 @@
       "servicesKicker": "Websites, apps and IT support",
       "servicesTitle": "Explore services",
       "portfolioKicker": "Portfolio",
-      "portfolioTitle": "View projects",
+      "portfolioTitle": "View portfolio",
       "contactKicker": "Contact",
       "contactTitle": "Free consultation"
     },
@@ -53,52 +53,6 @@
     "contact": {
       "emailAria": "Email",
       "githubAria": "GitHub"
-    }
-  },
-  "showcase": {
-    "title": "Selected websites",
-    "all": "Full portfolio",
-    "open": "Project details",
-    "ask": "I want a similar site",
-    "progress": "In development",
-    "closing": "What should your site do?",
-    "invitation": "Tell me what your customers come to you for. I’ll suggest ways to make their first step easier. Our first call is free.",
-    "tomiForno": {
-      "category": "Restaurants",
-      "description": "From choosing toppings to reserving a table. Guests build their own pizza in 3D and see the price change as they go.",
-      "switch": "Change pizza"
-    },
-    "ppFasteners": {
-      "category": "Product catalogue",
-      "description": "Which nailer works best on a roof? Customers explore tools in 3D, compare specifications and get help choosing the right model.",
-      "switch": "Change model"
-    },
-    "budmaxTheme": {
-      "category": "Construction",
-      "description": "An interactive 3D model lets visitors explore the house, and an animation shows the stages of construction. The demo is available in Polish and English.",
-      "switch": "Change view",
-      "views": [
-        "Garden view",
-        "Interior"
-      ]
-    },
-    "shelltyCMS": {
-      "category": "Business website with CMS",
-      "description": "A logistics team shows customers how cargo travels. Staff update services in both Polish and English from one dashboard.",
-      "switch": "Change transport",
-      "views": [
-        "Air freight",
-        "Sea freight"
-      ]
-    },
-    "domera": {
-      "category": "Real estate",
-      "description": "An aerial view shows the entire estate. Visitors explore an interactive map and follow construction from the empty plot to the handover.",
-      "switch": "Change season",
-      "views": [
-        "Summer",
-        "Winter"
-      ]
     }
   },
   "logo": {
@@ -715,7 +669,6 @@
   "contact": {
     "animateIconAria": "Turn the envelope into a conversation",
     "profiles": "Choose a social profile",
-    "nextProfile": "Next profile (currently {{name}})",
     "similar": "Mention this project",
     "projectIntro": "Hi! I’m interested in the {{project}} project. Could we discuss the scope and estimated cost of a similar website for my business?",
     "openProfile": "Open profile",
