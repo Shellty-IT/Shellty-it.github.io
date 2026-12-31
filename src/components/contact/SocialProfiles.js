@@ -14,6 +14,7 @@ export default function SocialProfiles() {
     const canvas = useRef(null);
     const controls = useRef(null);
     const particles = useRef(null);
+    const selected = useRef(0);
     const hoverTimer = useRef(null);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
     const { Icon, name, handle } = profiles[active];
@@ -27,14 +28,23 @@ export default function SocialProfiles() {
 
     useEffect(() => {
         if (reduced || !window.IntersectionObserver) return;
-        particles.current = createProfileParticles(canvas.current, controls.current.querySelectorAll('button svg'));
+        const surface = canvas.current;
+        const observer = new IntersectionObserver(entries => {
+            if (canvas.current !== surface || !entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            particles.current = createProfileParticles(surface, controls.current.querySelectorAll('button svg'));
+            particles.current?.select(selected.current);
+        });
+        observer.observe(surface.parentElement);
         return () => {
+            observer.disconnect();
             particles.current?.destroy();
             particles.current = null;
         };
     }, [reduced]);
 
     useEffect(() => {
+        selected.current = active;
         particles.current?.select(active);
     }, [active, reduced]);
 

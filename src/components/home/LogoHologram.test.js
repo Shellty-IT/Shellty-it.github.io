@@ -10,15 +10,43 @@ jest.mock('./hologram', () => ({ createHologram: jest.fn() }));
 
 beforeEach(() => {
     window.matchMedia = () => ({ matches: false });
+    window.Path2D = jest.fn();
     window.IntersectionObserver = jest.fn();
+    window.ResizeObserver = jest.fn();
     window.WebGL2RenderingContext = jest.fn();
     createHologram.mockImplementation(() => ({ select: jest.fn(), destroy: jest.fn(), morphDuration: 1000 }));
 });
 
 afterEach(() => {
     delete window.matchMedia;
+    delete window.Path2D;
     delete window.IntersectionObserver;
+    delete window.ResizeObserver;
     delete window.WebGL2RenderingContext;
+});
+
+test('warms WebGL in idle time without preparing or projecting the model', () => {
+    const callbacks = [];
+    window.requestIdleCallback = jest.fn(callback => callbacks.push(callback));
+    window.cancelIdleCallback = jest.fn();
+    const getContext = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
+    try {
+        const { container, unmount } = render(<LogoHologram />);
+        expect(window.requestIdleCallback).toHaveBeenNthCalledWith(1, expect.any(Function), { timeout: 200 });
+        expect(getContext).not.toHaveBeenCalled();
+        callbacks[0]();
+        fireEvent.load(window);
+        expect(window.requestIdleCallback).toHaveBeenCalledTimes(2);
+        expect(getContext).toHaveBeenCalledWith('webgl2', { antialias: false, depth: false });
+        expect(createHologram).not.toHaveBeenCalled();
+        expect(container.firstChild).not.toHaveClass('logo-hologram--projected');
+        unmount();
+        expect(window.cancelIdleCallback).toHaveBeenCalledWith(1);
+    } finally {
+        getContext.mockRestore();
+        delete window.requestIdleCallback;
+        delete window.cancelIdleCallback;
+    }
 });
 
 test('prepares on focus without projecting and reuses the result on click', async () => {

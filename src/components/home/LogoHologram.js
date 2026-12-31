@@ -47,12 +47,13 @@ export default function LogoHologram() {
             setIsLit(lit => !lit);
         };
 
-        if (reduced || !window.IntersectionObserver || !window.WebGL2RenderingContext) {
+        if (reduced || !window.Path2D || !window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) {
             listen('click', toggleGlow);
             return () => listeners.abort();
         }
 
         let resources;
+        let fields;
         let particles;
         const surface = canvas.current;
         let contextLost = false;
@@ -62,10 +63,18 @@ export default function LogoHologram() {
         let previewTimer;
         let timer;
 
+        const prepareFields = () => {
+            fields ??= Promise.all(FIELDS.map(loadField)).catch(error => {
+                fields = null;
+                throw error;
+            });
+            return fields;
+        };
+
         const prepare = () => {
             resources ??= Promise.all([
                 import('./hologram'),
-                Promise.all(FIELDS.map(loadField)),
+                prepareFields(),
                 ...HOLOGRAMS.map(url => loadModel(url, signal)),
             ]).catch(error => {
                 resources = null;
@@ -76,9 +85,9 @@ export default function LogoHologram() {
 
         const build = async (controller) => {
             try {
-                const [{ createHologram }, fields, ...models] = await prepare();
+                const [{ createHologram }, fieldTextures, ...models] = await prepare();
                 if (controller.signal.aborted) return;
-                const result = await createHologram(surface, models, fields, controller.signal);
+                const result = await createHologram(surface, models, fieldTextures, controller.signal);
                 if (controller.signal.aborted) result?.destroy();
                 else particles = result;
             } catch (error) {
@@ -166,6 +175,22 @@ export default function LogoHologram() {
         listen('pointerenter', preview);
         listen('focus', preview);
         listen('click', () => project((form + 1) % (HOLOGRAMS.length + 1)));
+        const warmWhenIdle = (callback, options) => {
+            const idle = window.requestIdleCallback(() => {
+                if (!contextLost && !particles && !document.hidden) callback();
+            }, options);
+            signal.addEventListener('abort', () => window.cancelIdleCallback(idle), { once: true });
+        };
+        if (window.requestIdleCallback) {
+            warmWhenIdle(() => surface.getContext('webgl2', { antialias: false, depth: false }), { timeout: 200 });
+            const warmAfterLoad = () => warmWhenIdle(() => {
+                prepareFields().catch(error => {
+                    if (!signal.aborted) console.error(error);
+                });
+            });
+            if (document.readyState === 'complete') warmAfterLoad();
+            else window.addEventListener('load', warmAfterLoad, { signal, once: true });
+        }
         return () => {
             listeners.abort();
             clearTimeout(timer);

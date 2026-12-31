@@ -5,6 +5,9 @@ import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import pl from '../../locales/pl/translation.json';
 import SocialProfiles from './SocialProfiles';
+import { createProfileParticles } from './profileParticles';
+
+jest.mock('./profileParticles', () => ({ createProfileParticles: jest.fn() }));
 
 const i18n = i18next.createInstance();
 i18n.use(initReactI18next).init({
@@ -16,6 +19,30 @@ i18n.use(initReactI18next).init({
 const renderProfiles = () => render(<I18nextProvider i18n={i18n}><SocialProfiles /></I18nextProvider>);
 
 describe('SocialProfiles', () => {
+    it('initializes particles on visibility with the profile selected while offscreen', () => {
+        const intersectionObserver = window.IntersectionObserver;
+        const select = jest.fn();
+        const disconnect = jest.fn();
+        let notify;
+        window.IntersectionObserver = jest.fn(callback => {
+            notify = callback;
+            return { observe: jest.fn(), disconnect };
+        });
+        createProfileParticles.mockReturnValueOnce({ select, destroy: jest.fn() });
+        try {
+            renderProfiles();
+            notify([{ isIntersecting: false }]);
+            expect(createProfileParticles).not.toHaveBeenCalled();
+            fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+            notify([{ isIntersecting: true }]);
+            expect(createProfileParticles).toHaveBeenCalledTimes(1);
+            expect(select).toHaveBeenCalledWith(1);
+            expect(disconnect).toHaveBeenCalled();
+        } finally {
+            window.IntersectionObserver = intersectionObserver;
+        }
+    });
+
     it('cycles the large icon and keeps the selected link in sync', () => {
         renderProfiles();
         const stage = screen.getByRole('button', { name: /Następny profil/ });

@@ -8,8 +8,9 @@ const GLOW = .11;
 const MIN_COUNT = 9000;
 const FLOAT_ZERO = -0;
 const MAX_COUNT = 30000;
-const HOLOGRAM_BATCH = 2048;
-const PREPARATION_BUDGET = 8;
+const HOLOGRAM_BATCH = 512;
+const PREPARATION_BUDGET = 5;
+const IDLE_PREPARATION_BUDGET = 8;
 const REST_YAW = -.06;
 const REST_PITCH = -.045;
 const MODEL_PITCH = -.14;
@@ -539,6 +540,19 @@ function writeVertex(vertices, warmth, i, p, size, light, alpha, flow) {
     vertices[at + 10] = flow;
 }
 
+function nextPreparationSlice() {
+    return new Promise(resolve => {
+        if (window.requestIdleCallback) {
+            window.requestIdleCallback(deadline => {
+                const budget = Math.min(IDLE_PREPARATION_BUDGET, Math.max(0, deadline.timeRemaining() - 2));
+                resolve(performance.now() + budget);
+            }, { timeout: 50 });
+        } else {
+            requestAnimationFrame(() => resolve(performance.now() + PREPARATION_BUDGET));
+        }
+    });
+}
+
 export async function createHologramParticles(canvas, models, options, signal) {
     const layout = particleLayout(canvas, options);
     if (!layout || signal.aborted) return null;
@@ -553,15 +567,9 @@ export async function createHologramParticles(canvas, models, options, signal) {
         const vertices = new Float32Array(sampleCount * STRIDE);
         const surface = new ParticleSurface(sampleCount, options.fields.length > 0);
         const cosY = Math.cos(REST_YAW), sinY = Math.sin(REST_YAW);
-        let frameStart = -Infinity;
-        const waitForBudget = async () => {
-            if (performance.now() - frameStart >= PREPARATION_BUDGET) {
-                await new Promise(requestAnimationFrame);
-                frameStart = performance.now();
-            }
-        };
+        let deadline = -Infinity;
         for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
-            await waitForBudget();
+            if (performance.now() >= deadline) deadline = await nextPreparationSlice();
             if (signal.aborted) return null;
             const length = Math.min(HOLOGRAM_BATCH, sampleCount - start);
             for (const [index, model] of models.entries()) {
@@ -578,7 +586,7 @@ export async function createHologramParticles(canvas, models, options, signal) {
             }
         }
         for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
-            await waitForBudget();
+            if (performance.now() >= deadline) deadline = await nextPreparationSlice();
             if (signal.aborted) return null;
             const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
             surface.write(points, start, end);
@@ -589,14 +597,14 @@ export async function createHologramParticles(canvas, models, options, signal) {
             }
         }
         for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
-            await waitForBudget();
+            if (performance.now() >= deadline) deadline = await nextPreparationSlice();
             if (signal.aborted) return null;
             const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
             planMotion(points, shapes[0], FLOW, true, REST_YAW, start, end);
         }
         if (!await programsReady(gl, [program], signal)) return null;
         const glowReady = glowProgram && await programsReady(gl, [glowProgram], signal);
-        await waitForBudget();
+        await nextPreparationSlice();
         if (signal.aborted) return null;
         if (glowProgram && !glowReady) gl.deleteProgram(glowProgram);
         engine = mountParticles(canvas, layout, shapes, options, program, {
