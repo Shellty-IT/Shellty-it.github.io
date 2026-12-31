@@ -37,3 +37,20 @@ test.each([74, 96])('keeps cutouts empty and extrudes only the contour at %i cel
         return z === 1 || edge <= 2 / cells;
     })).toBe(true);
 });
+
+test('aligns the front and sides of a straight stroke across staggered rows', () => {
+    const points = buildIcon(u => u >= -.5 && u < .5, 8);
+    const sides = points.filter(([, , z]) => z < 1);
+    expect(sides).toHaveLength(16);
+    for (const [x, y] of sides) {
+        expect(Math.abs(x)).toBeCloseTo(.375);
+        expect(points.some(([u, v, z]) => u === x && v === y && z === 1)).toBe(true);
+    }
+});
+
+test('keeps an isolated detail when the contour adjustment would leave the mask', () => {
+    const inside = (u, v) => Math.abs(u - .125) < .01 && Math.abs(v - .25) < .01;
+    const points = buildIcon(inside, 4);
+    expect(points).toHaveLength(2);
+    expect(points.every(([u, v]) => inside(u, v))).toBe(true);
+});
