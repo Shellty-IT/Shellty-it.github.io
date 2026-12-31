@@ -21,7 +21,15 @@ for (const [route, entry] of Object.entries(metadata.routes)) {
     assert.equal((html.match(/<title>/gi) || []).length, 1);
     assert.ok(html.includes('id="root"'));
     const texts = html.match(/<main class="seo-fallback"[\s\S]*?<\/main>/)[0];
-    assert.ok((texts.match(/<(p|h2|ul)>/g) || []).length > 3, `${route}: page texts`);
+    if (route === "/portfolio/") {
+        const { projects } = require("../src/locales/pl/translation.json").portfolio;
+        const content = texts.split("<nav")[0];
+        assert.match(content, /<p>[^<]+<\/p>/, `${route}: description`);
+        const items = content.match(/<li>[^<]+<\/li>/g) || [];
+        assert.ok(items.length > 0 && items.length === Object.keys(projects).length, `${route}: project list`);
+    } else {
+        assert.ok((texts.match(/<(p|h2|ul)>/g) || []).length > 3, `${route}: page texts`);
+    }
     assert.doesNotMatch(texts, /undefined|\{\{|&lt;/, `${route}: page texts markup`);
     const shareImage = html.match(/property="og:image" content="([^"]+)"/)[1];
     assert.ok(fs.existsSync(path.join(buildDir, shareImage.replace(metadata.siteUrl, ""))), `${route}: og:image`);
