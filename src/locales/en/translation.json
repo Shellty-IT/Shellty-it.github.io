@@ -442,8 +442,6 @@
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
     "intro": "I’ve completed far more client projects than I show here. I’m just starting to add to this portfolio, sharing projects with clients’ permission.",
-    "backendNote": "I use free-tier backend services on Render in some projects. I recommend waking up the services with <pulse>Shellty Pulse</pulse> before using the app.",
-    "demoWake": "The first launch may take a moment. You can wake the service up with <pulse>Shellty Pulse</pulse>.",
     "results_one": "{{count}} project",
     "results_other": "{{count}} projects",
     "actions": {

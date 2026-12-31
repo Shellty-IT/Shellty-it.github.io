@@ -100,14 +100,6 @@
 
 .project-hero__image :is(img, video.project-image) { object-fit: contain; }
 
-.project-demo-note {
-    margin: 0;
-    font-size: .875rem;
-    color: var(--fg-mute);
-}
-
-.project-demo-note a { color: var(--accent); }
-
 .project-facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { FaArrowLeft, FaArrowRight, FaKey } from 'react-icons/fa';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
@@ -146,13 +146,6 @@ const ProjectPage = () => {
                             <h1 className="project-page__title" itemProp="name">{project.title}</h1>
                             <p className="project-hero__goal">{project.goal}</p>
                             <ProjectActions project={project} t={t} onVideo={openVideo} />
-                            {project.wakeDemo && (
-                                <p className="project-demo-note">
-                                    <Trans i18nKey="portfolio.demoWake" components={{
-                                        pulse: <Link to="/portfolio/shellty-pulse/" />,
-                                    }} />
-                                </p>
-                            )}
                             {(project.coverVideo || project.videoOverlay?.src) && control}
                         </div>
                         <div className="project-hero__image">

@@ -301,8 +301,6 @@
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
     "intro": "Zrealizowałem dla klientów znacznie więcej projektów, niż pokazuję tutaj. Dopiero zaczynam uzupełniać portfolio, publikując kolejne realizacje za ich zgodą.",
-    "backendNote": "W niektórych aplikacjach korzystam z darmowych usług backendowych Render. Przed użyciem zalecane jest wybudzenie serwisów za pomocą <pulse>Shellty Pulse</pulse>.",
-    "demoWake": "Pierwsze uruchomienie może chwilę potrwać. Serwis możesz wybudzić przez <pulse>Shellty Pulse</pulse>.",
     "results_one": "{{count}} projekt",
     "results_few": "{{count}} projekty",
     "results_many": "{{count}} projektów",

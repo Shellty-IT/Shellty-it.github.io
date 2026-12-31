@@ -4,8 +4,8 @@ import './styles/Portfolio.css';
 import './styles/PortfolioIcon.css';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
-import { Trans, useTranslation } from 'react-i18next';
-import { getProjects, SHELLTY_PULSE_URL } from './projects';
+import { useTranslation } from 'react-i18next';
+import { getProjects } from './projects';
 import { ProjectCover, projectPath } from './ProjectParts';
 import cardImage from './cardImage';
 
@@ -162,14 +162,6 @@ const Portfolio = () => {
                         />
                     </div>
                     <p className="portfolio-intro">{t('portfolio.intro')}</p>
-                    <p className="portfolio-backend-note">
-                        <Trans
-                            i18nKey="portfolio.backendNote"
-                            components={{
-                                pulse: <a href={SHELLTY_PULSE_URL} target="_blank" rel="noopener noreferrer">Shellty Pulse</a>,
-                            }}
-                        />
-                    </p>
 
                     <div
                         className="portfolio-filters"

@@ -35,23 +35,6 @@
     color: #cbd5e1;
 }
 
-.portfolio-backend-note {
-    max-width: 680px;
-    margin: 16px 0 0;
-    padding: 10px 16px;
-    border: 1px solid rgba(12, 192, 255, 0.16);
-    border-radius: 10px;
-    background: rgba(12, 192, 255, 0.04);
-    color: #94a3b8;
-    font-size: .875rem;
-    line-height: 1.55;
-}
-
-.portfolio-backend-note a {
-    color: var(--accent);
-    text-underline-offset: .15em;
-}
-
 .portfolio-tools {
     display: flex;
     flex-wrap: wrap;

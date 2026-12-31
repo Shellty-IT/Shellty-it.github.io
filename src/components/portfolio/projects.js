@@ -62,7 +62,7 @@ import meenotlyMotion from '../../assets/thumbnails/meenotly-motion.mp4';
 import ppFastenersThumbnail from '../../assets/thumbnails/pp-fasteners.webp';
 import ppFastenersThumbnailEn from '../../assets/thumbnails/pp-fasteners_en.webp';
 
-export const SHELLTY_PULSE_URL = 'https://pulse.shellty.pl/';
+const SHELLTY_PULSE_URL = 'https://pulse.shellty.pl/';
 
 const PROJECTS = [
     {
@@ -230,7 +230,6 @@ const PROJECTS = [
         categories: ['web', 'wordpress'],
         image: shelltyBlogThumbnail,
         demoLink: 'https://blog.shellty.pl',
-        wakeDemo: true,
         githubLink: 'https://github.com/Shellty-IT/Shellty_Blog',
         videoLink: 'https://vimeo.com/1175749805',
         highlightIcons: [AdminVoteIcon, MvcStructureIcon, ImageUploadIcon, ContainerIcon],

@@ -74,7 +74,6 @@ const skillsContent = () => [paragraph(skills.sub), list(skillNames())];
 
 const portfolioContent = () => [
     paragraph(portfolio.intro),
-    paragraph(portfolio.backendNote),
     list(Object.values(portfolio.projects).map(({ title, goal }) => `${title}: ${goal}`))
 ];
 
