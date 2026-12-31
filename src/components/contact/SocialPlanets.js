@@ -1,16 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useWebGLCanvas } from '../../hooks/useWebGLCanvas';
 import { createPlanetScene } from './planetScene';
 import { profiles } from './profiles';
 import './SocialPlanets.css';
 
 export default function SocialPlanets() {
     const { t } = useTranslation();
-    const canvas = useRef(null);
     const list = useRef(null);
     const scene = useRef(null);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const { canvas, revision } = useWebGLCanvas(reduced);
 
     useEffect(() => {
         if (window.location.hash === '#social') {
@@ -27,7 +28,7 @@ export default function SocialPlanets() {
             scene.current?.destroy();
             scene.current = null;
         };
-    }, [reduced]);
+    }, [canvas, reduced, revision]);
 
     return (
         <div className="planets" id="social">

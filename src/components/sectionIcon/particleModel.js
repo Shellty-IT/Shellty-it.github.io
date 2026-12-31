@@ -28,7 +28,7 @@ export async function loadField(url) {
             const at = y * stride + x * 4;
             const dx = data[x < size - 1 ? at + 4 : at] - data[x > 0 ? at - 4 : at];
             const dy = data[at + below] - data[at - above];
-            const length = Math.hypot(dx, dy) || 1;
+            const length = Math.sqrt(dx * dx + dy * dy) || 1;
             data[at + 3] = data[at + 1];
             data[at + 1] = Math.round((dx / length + 1) * 127.5);
             data[at + 2] = Math.round((dy / length + 1) * 127.5);
@@ -39,6 +39,7 @@ export async function loadField(url) {
 
 export function decodeModel(buffer, count) {
     const total = buffer.byteLength / BYTES;
+    if (!total || !Number.isInteger(total)) throw new Error('Invalid particle model length');
     const positions = new Uint32Array(buffer, 0, total);
     const normals = new Int8Array(buffer, total * 4, total * 2);
     const lights = new Uint8Array(buffer, total * 6, total);
@@ -54,7 +55,7 @@ export function decodeModel(buffer, count) {
             ny = (1 - Math.abs(originalX)) * (ny < 0 ? -1 : 1);
         }
         const faced = normals[i * 2] !== UNFACED;
-        const length = faced ? Math.hypot(nx, ny, nz) : 1;
+        const length = faced ? Math.sqrt(nx * nx + ny * ny + nz * nz) : 1;
         points[i] = {
             x: unpack(positions[i], 11), y: unpack(positions[i] >>> 11, 11), z: unpack(positions[i] >>> 22, 10),
             normalX: faced ? nx / length : 0,

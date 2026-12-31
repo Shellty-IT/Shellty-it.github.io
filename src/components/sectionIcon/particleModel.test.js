@@ -29,3 +29,7 @@ test('keeps unfaced particles and limits the sample to the available points', ()
         viewCenter: Math.PI, viewRange: Math.PI,
     });
 });
+
+test.each([0, 1, 8, 10, 17])('rejects a %i byte model before reading misaligned attributes', length => {
+    expect(() => decodeModel(model.slice(0, length), 2)).toThrow(/invalid particle model/i);
+});

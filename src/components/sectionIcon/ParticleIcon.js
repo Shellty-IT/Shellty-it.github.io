@@ -1,53 +1,59 @@
 import React, { useEffect, useRef } from 'react';
 import SectionIcon from './SectionIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useWebGLCanvas } from '../../hooks/useWebGLCanvas';
 import { createProfileParticles } from '../contact/profileParticles';
 import { decodeModel, loadModel } from './particleModel';
 import './ParticleIcon.css';
 
 export default function ParticleIcon({ className, nodes, icon, glow, size, models, label, sway, swayPeriod }) {
-    const canvas = useRef(null);
+    const selected = useRef(0);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const { canvas, revision } = useWebGLCanvas(reduced);
 
     useEffect(() => {
-        if (reduced || !window.IntersectionObserver) return;
+        if (reduced || !window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) return;
         const stage = canvas.current.parentElement;
         const loading = new AbortController();
         let particles;
-        let loaded = 0;
-        let current = 0;
+        const loaded = [];
         const showNext = () => {
             if (!particles) return;
-            current = (current + 1) % loaded;
+            const current = (loaded.indexOf(selected.current) + 1) % loaded.length;
+            selected.current = loaded[current];
             particles.select(current);
         };
         const load = async () => {
-            for (const { url } of models) {
-                const points = await loadModel(url, loading.signal);
-                if (loading.signal.aborted) return;
-                if (particles) {
-                    particles.add(points);
-                } else {
-                    particles = createProfileParticles(canvas.current, [points], {
-                        glass: false, fill: 1, density: .45, glow: .035, sample: decodeModel,
-                        twofold: models.map(model => model.twofold), sway, swayPeriod,
-                        physics: 'scattered',
-                    });
-                    if (!particles) return;
+            for (const [index, model] of models.entries()) {
+                try {
+                    const points = await loadModel(model.url, loading.signal);
+                    if (loading.signal.aborted) return;
+                    if (particles) {
+                        particles.add(points, model.twofold);
+                    } else {
+                        particles = createProfileParticles(canvas.current, [points], {
+                            glass: false, fill: 1, density: .45, glow: .035, sample: decodeModel,
+                            twofold: [model.twofold], sway, swayPeriod, physics: 'scattered',
+                        });
+                        if (!particles) return;
+                    }
+                    loaded.push(index);
+                    if (index === selected.current && loaded.length > 1) particles.select(loaded.length - 1);
+                } catch (error) {
+                    if (loading.signal.aborted) return;
+                    console.error(error);
                 }
-                loaded++;
             }
+            if (!loaded.includes(selected.current)) selected.current = loaded[0] ?? 0;
         };
-        load().catch(error => {
-            if (!loading.signal.aborted) console.error(error);
-        });
+        load();
         stage.addEventListener('click', showNext);
         return () => {
             loading.abort();
             stage.removeEventListener('click', showNext);
             particles?.destroy();
         };
-    }, [reduced, models, sway, swayPeriod]);
+    }, [canvas, reduced, revision, models, sway, swayPeriod]);
 
     return (
         <div className={`particle-icon ${className}`}>

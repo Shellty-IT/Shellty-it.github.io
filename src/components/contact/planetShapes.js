@@ -10,11 +10,6 @@ const random = Math.random;
 const around = () => (random() + random() + random() - 1.5) / 1.5;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-function normalize(vector) {
-    const length = Math.hypot(...vector);
-    return vector.map(value => value / length);
-}
-
 function direction() {
     const y = 2 * random() - 1;
     const angle = random() * TAU;
@@ -22,7 +17,13 @@ function direction() {
     return [reach * Math.cos(angle), y, reach * Math.sin(angle)];
 }
 
-const near = (center, spread) => normalize(center.map(value => value + around() * spread));
+function near(center, spread) {
+    const x = center[0] + around() * spread;
+    const y = center[1] + around() * spread;
+    const z = center[2] + around() * spread;
+    const length = Math.sqrt(x * x + y * y + z * z);
+    return [x / length, y / length, z / length];
+}
 
 const onGlobe = (latitude, longitude) => [
     Math.cos(latitude) * Math.cos(longitude), Math.sin(latitude), Math.cos(latitude) * Math.sin(longitude),
@@ -275,16 +276,23 @@ export const WORLDS = [
     { create: earth, moon: buildMoon, size: .97, tilt: -.3, roll: .41, spin: .2, clearing: 58 },
 ];
 
-function drawIcon(svg, { fit = 1, clearing = 0, blur = 0, plate } = {}) {
+function maskContext(height) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = MASK;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const { width, height } = svg.viewBox.baseVal;
-    const scale = MASK / 512 * fit;
-    ctx.filter = blur ? `blur(${blur}px)` : 'none';
-    ctx.setTransform(scale, 0, 0, scale, (MASK - width * scale) / 2, (MASK - height * scale) / 2);
-    ctx.lineWidth = clearing;
-    ctx.lineJoin = 'round';
+    canvas.width = MASK;
+    canvas.height = height;
+    return canvas.getContext('2d', { willReadFrequently: true });
+}
+
+function drawIcon(ctx, svg, fit, { clearing, plate } = {}) {
+    const { x, y, width, height } = svg.viewBox.baseVal;
+    const scale = MASK / Math.max(width, height) * fit;
+    const centerY = clearing ? MASK * 1.5 : MASK / 2;
+    ctx.setTransform(scale, 0, 0, scale, MASK / 2 - (x + width / 2) * scale, centerY - (y + height / 2) * scale);
+    if (clearing) {
+        ctx.filter = 'blur(3px)';
+        ctx.lineWidth = clearing;
+        ctx.lineJoin = 'round';
+    }
     for (const path of svg.querySelectorAll('path')) {
         const outline = new Path2D(path.getAttribute('d'));
         ctx.fill(outline);
@@ -292,44 +300,50 @@ function drawIcon(svg, { fit = 1, clearing = 0, blur = 0, plate } = {}) {
     }
     if (plate) {
         ctx.beginPath();
-        if (plate === 'disc') ctx.arc(width / 2, height / 2, width / 2, 0, TAU);
-        else ctx.roundRect(0, (height - width) / 2, width, width, width * .28);
+        if (plate === 'disc') ctx.arc(x + width / 2, y + height / 2, width / 2, 0, TAU);
+        else ctx.roundRect(x, y + (height - width) / 2, width, width, width * .28);
         ctx.fill();
     }
-    return ctx.getImageData(0, 0, MASK, MASK).data;
 }
 
 export function drawLands(icons) {
-    const lands = new Uint8Array(MASK * MASK * 2 * 4);
+    const height = MASK * 2;
+    const ctx = maskContext(height);
+    const lands = new Uint8Array(MASK * height * 4);
     icons.forEach((svg, channel) => {
-        const { clearing, plate } = WORLDS[channel];
-        const layers = [{ blur: 1.5 }, { clearing, plate, blur: 3 }];
-        layers.forEach((layerStyle, layer) => {
-            const data = drawIcon(svg, { fit: LAND_FIT, ...layerStyle });
-            for (let i = 0; i < MASK * MASK; i++) lands[(layer * MASK * MASK + i) * 4 + channel] = data[i * 4 + 3];
-        });
+        ctx.clearRect(0, 0, MASK, height);
+        ctx.save();
+        drawIcon(ctx, svg, LAND_FIT);
+        drawIcon(ctx, svg, LAND_FIT, WORLDS[channel]);
+        ctx.restore();
+        const { data } = ctx.getImageData(0, 0, MASK, height);
+        for (let i = 0; i < data.length; i += 4) lands[i + channel] = data[i + 3];
     });
-    return { data: lands, width: MASK, height: MASK * 2 };
+    return { data: lands, width: MASK, height };
 }
 
 export function createIconMask(svg) {
-    const data = drawIcon(svg);
+    const ctx = maskContext(MASK);
+    drawIcon(ctx, svg, 1);
+    const { data } = ctx.getImageData(0, 0, MASK, MASK);
     return (u, v) => {
-        const x = Math.round((u + 1) / 2 * MASK), y = Math.round((v + 1) / 2 * MASK);
+        const x = Math.floor((u + 1) / 2 * MASK), y = Math.floor((v + 1) / 2 * MASK);
         return x >= 0 && y >= 0 && x < MASK && y < MASK && data[(y * MASK + x) * 4 + 3] > 127;
     };
 }
 
 export function buildIcon(inside, cells) {
-    const step = 2 / cells, rim = 1 / 37;
+    const step = 2 / cells;
     const points = [];
     for (let row = 0; row < cells; row++) {
+        const stagger = row % 2 ? .72 : .28;
         for (let column = 0; column < cells; column++) {
-            const u = (column + random()) * step - 1, v = (row + random()) * step - 1;
+            const u = (column + stagger + (random() - .5) * .5) * step - 1;
+            const v = (row + .25 + random() * .5) * step - 1;
             if (!inside(u, v)) continue;
-            const edge = !inside(u + rim, v) || !inside(u - rim, v) || !inside(u, v + rim) || !inside(u, v - rim);
-            points.push(point(KIND.icon, [u, v, 1], edge ? 1.45 : .72 + random() * .2, { size: 1.05 + random() * .2 }));
-            if (edge) points.push(point(KIND.icon, [u, v, random()], .5));
+            const edge = !inside(u + step, v) || !inside(u - step, v) || !inside(u, v + step) || !inside(u, v - step);
+            if (edge) points.push(point(KIND.icon, [u, v, .12 + random() * .66], .55));
+            points.push(point(KIND.icon, [u, v, 1], edge ? 1.55 : .74 + random() * .2, { size: edge ? 1.15 : 1.1 }));
         }
     }
     return points;

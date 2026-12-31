@@ -1,4 +1,5 @@
-import { createProgram, smooth } from './profileParticles';
+import { createProgram } from '../sectionIcon/particleWebGL';
+import { smooth } from './profileParticles';
 import { KIND, LAND_FIT, WORLDS, buildIcon, buildRoute, createIconMask, drawLands } from './planetShapes';
 
 const TAU = Math.PI * 2;
@@ -23,6 +24,7 @@ const GLOW_STRIDE = 4;
 const TEAR_FROM = .35;
 const TEAR_FULL = 1.1;
 const REST = 2500;
+const SWEEP_REACH = 2.25;
 const WOUNDS = 8;
 const WOUND_GAP = 18;
 const HEALING = 480;
@@ -39,25 +41,22 @@ uniform vec2 u_canvas;
 uniform highp float u_ratio;
 uniform highp float u_time;
 uniform sampler2D u_lands;
-vec2 sway(int owner) {
-    float phase = u_time * (.42 + float(owner) * .045) + float(owner) * 1.7;
-    return vec2(.24 * sin(phase), .1 * sin(phase * 1.37 + 1.));
-}
-vec3 facing(vec3 p, vec2 angle) {
-    vec2 c = cos(angle), s = sin(angle);
+uniform vec4 u_sway[${WORLDS.length}];
+vec3 facing(vec3 p, vec4 rotation) {
+    vec2 c = rotation.xy, s = rotation.zw;
     p = vec3(p.x * c.x + p.z * s.x, p.y, p.z * c.x - p.x * s.x);
     return vec3(p.x, p.y * c.y - p.z * s.y, p.y * s.y + p.z * c.y);
 }
-vec3 unfaced(vec3 p, vec2 angle) {
-    vec2 c = cos(angle), s = sin(angle);
+vec3 unfaced(vec3 p, vec4 rotation) {
+    vec2 c = rotation.xy, s = rotation.zw;
     p = vec3(p.x, p.y * c.y + p.z * s.y, p.z * c.y - p.y * s.y);
     return vec3(p.x * c.x - p.z * s.x, p.y, p.x * s.x + p.z * c.x);
 }
 vec2 landUV(vec3 normal, int owner) {
-    vec3 p = unfaced(normal, sway(owner));
+    vec3 p = unfaced(normal, u_sway[owner]);
     if (p.z < .1) return vec2(0.);
     float angle = acos(min(1., p.z));
-    return p.xy / max(.001, sin(angle)) * angle / ICON_REACH * ${LAND_FIT / 2} + .5;
+    return p.xy / max(.001, length(p.xy)) * angle / ICON_REACH * ${LAND_FIT / 2} + .5;
 }
 float land(vec2 at, int owner, float layer) {
     if (min(at.x, at.y) < .01 || max(at.x, at.y) > .99) return 0.;
@@ -78,11 +77,16 @@ uniform vec2 u_heading;
 uniform float u_tear;
 uniform float u_step;
 uniform float u_glow;
-out float v_light;
-out float v_alpha;
+flat out vec4 v_color;
 flat out vec4 v_occluder;
 out vec4 v_state;
 ${POSE}
+vec3 ramp(float light) {
+    vec3 tint = mix(vec3(.03, .2, .42), vec3(.05, .52, .8), smoothstep(.0, .42, light));
+    tint = mix(tint, vec3(.2, .8, .98), smoothstep(.42, .85, light));
+    tint = mix(tint, vec3(.62, .94, 1.), smoothstep(.85, 1.25, light));
+    return mix(tint, vec3(.93, .99, 1.), smoothstep(1.25, 1.75, light));
+}
 vec3 pose(vec3 p, vec2 lean) {
     float c = cos(lean.x), s = sin(lean.x);
     p = vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c);
@@ -97,6 +101,7 @@ vec3 spun(vec3 p, float angle) {
 void main() {
     gl_Position = vec4(2., 2., 0., 1.);
     gl_PointSize = 1.;
+    v_state = a_state;
     int kind = int(a_point.w), owner = int(a_look.w);
     bool satellite = kind == ${KIND.moon} || kind == ${KIND.orbit};
     v_occluder = vec4(0.);
@@ -116,18 +121,21 @@ void main() {
         place = planet.xy + along * t + vec2(-along.y, along.x) * .12 * sin(t * 3.14159);
         float clear = min(distance(place, planet.xy) / radius, distance(place, next.xy) / next.z);
         float wave = fract(u_time * .16 + float(owner) * .3) * 1.4 - .2;
-        light += 1.1 * exp(-pow((t - wave) * 13., 2.));
+        float offset = (t - wave) * 13.;
+        light += 1.1 * exp(-offset * offset);
         shown *= smoothstep(1.3, 1.5, clear) * smoothstep(1.6, 2.6, min(state.z, u_states[int(flow)].z)) * .75;
     } else {
         vec3 p = a_point.xyz;
         vec2 lean = u_poses[owner];
         if (kind <= ${KIND.aloft}) {
             p = pose(spun(p, state.x), lean);
+            if (kind == ${KIND.surface} && p.z <= 0. && formed == 1. && u_step == 0.) return;
             vec3 normal = normalize(p);
             float sun = max(0., dot(normal, SUN));
             if (kind == ${KIND.surface}) {
                 shown *= smoothstep(0., .16, p.z);
-                light = light * (.34 + 1.05 * sun) + .3 * pow(1. - max(0., p.z), 3.) * (.3 + sun);
+                float rim = 1. - clamp(p.z, 0., 1.);
+                light = light * (.34 + 1.05 * sun) + .3 * rim * rim * rim * (.3 + sun);
             }
             if (p.z > 0.) {
                 float cleared = land(landUV(normal, owner), owner, 1.);
@@ -145,8 +153,9 @@ void main() {
             float angle = length(p.xy) * ICON_REACH;
             float bend = sin(angle) / max(.0001, length(p.xy));
             float glint = pow(max(0., cos((p.x + p.y) * 1.5 - u_time * .9)), 24.);
-            light = light * (.72 + .5 * smoothstep(.6, -.8, p.x * .5 + p.y * .7)) + .5 * glint * p.z;
-            p = facing(vec3(p.xy * bend, cos(angle)) * (1.005 + .075 * p.z), sway(owner));
+            float shade = smoothstep(-.8, .6, p.x * .5 + p.y * .7);
+            light = light * (1.22 - .5 * shade) + .5 * glint * p.z;
+            p = facing(vec3(p.xy * bend, cos(angle)) * (1.005 + .075 * p.z), u_sway[owner]);
         } else {
             float angle = kind == ${KIND.moon} ? u_moonAngle : p.x;
             vec2 tilt = vec2(-.55, .3);
@@ -161,23 +170,29 @@ void main() {
         }
         if ((kind == ${KIND.aloft} || kind == ${KIND.ring}) && p.z < 0. && dot(p.xy, p.xy) < 1.) shown = 0.;
 
-        float drift = u_time * .1 + a_seed.y * 40.;
-        vec2 home = a_seed.zw * u_canvas + vec2(sin(drift), cos(drift * .83)) * 46.;
-        if (!dust) {
-            float apart = a_seed.z * ${TAU};
-            home = planet.xy + vec2(cos(apart), sin(apart)) * sqrt(-2. * log(1. - a_seed.w * .999)) * .24 * max(u_canvas.x, u_canvas.y);
-        }
-        float swirl = (1. - formed) * 2.4;
-        mat2 turn = mat2(cos(swirl), sin(swirl), -sin(swirl), cos(swirl));
         float zoom = CAMERA / (CAMERA - p.z);
-        place = planet.xy + turn * mix((home - planet.xy) * turn, p.xy * zoom * radius, formed);
+        vec2 target = p.xy * zoom * radius;
+        if (formed < 1.) {
+            vec2 start;
+            if (dust) {
+                float drift = u_time * .1 + a_seed.y * 40.;
+                start = a_seed.zw * u_canvas + vec2(sin(drift), cos(drift * .83)) * 46. - planet.xy;
+            } else {
+                float apart = a_seed.z * ${TAU};
+                start = vec2(cos(apart), sin(apart)) * sqrt(-2. * log(1. - a_seed.w * .999)) * .24 * max(u_canvas.x, u_canvas.y);
+            }
+            float swirl = (1. - formed) * 2.4;
+            mat2 turn = mat2(cos(swirl), sin(swirl), -sin(swirl), cos(swirl));
+            target = mix(start, turn * target, formed);
+        }
+        place = planet.xy + target;
         float arrived = smoothstep(.72, 1., formed);
         if (satellite && p.z < 0.) v_occluder = vec4(planet.xyz, arrived);
         float flight = dust ? .4 + .35 * a_seed.x : .62 * smoothstep(.3, .8, formed);
         shown = mix(flight * planet.w, shown, arrived);
         light = mix(.4 + .5 * a_seed.x, light, arrived) + state.y * .16 + .1 * sin(u_time * 2.2 + a_seed.y * ${TAU});
         zoom = mix(1., zoom, formed);
-        grown = zoom * pow(radius / state.w, .5);
+        grown = zoom * sqrt(radius / state.w);
     }
 
     vec2 away = place - u_cursor.xy;
@@ -207,13 +222,13 @@ void main() {
     shown *= mix(1., .5, haze) * (1. - smoothstep(.8, 1.4, flown));
 
     if (shown < .02 || light < .03) return;
-    v_light = light;
-    v_alpha = shown * min(1., .35 + light);
     float dots = max(1., 1.32 * size * (.75 + .5 * a_seed.y)) * grown;
     if (u_glow > 0.) {
         if (light < .95) return;
         dots *= 7.;
-        v_alpha = shown * (light - .9) * u_glow;
+        v_color = vec4(.12, .62, 1., 0.) * (shown * (light - .9) * u_glow);
+    } else {
+        v_color = vec4(ramp(light), 1.) * (shown * min(1., .35 + light));
     }
     gl_PointSize = dots * u_ratio;
     gl_Position = vec4(place / u_canvas * 2. - 1., 0., 1.);
@@ -228,28 +243,19 @@ float inside() {
     return u_edge > 0. ? smoothstep(0., u_edge, min(room.x, room.y)) : 1.;
 }`;
 
-const RAMP = `
-vec3 ramp(float light) {
-    vec3 tint = mix(vec3(.03, .2, .42), vec3(.05, .52, .8), smoothstep(.0, .42, light));
-    tint = mix(tint, vec3(.2, .8, .98), smoothstep(.42, .85, light));
-    tint = mix(tint, vec3(.62, .94, 1.), smoothstep(.85, 1.25, light));
-    return mix(tint, vec3(.93, .99, 1.), smoothstep(1.25, 1.75, light));
-}`;
-
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 u_canvas;
 uniform float u_ratio;
 uniform float u_glow;
-in float v_light;
-in float v_alpha;
+flat in vec4 v_color;
 flat in vec4 v_occluder;
 out vec4 color;
 ${FADE}
-${RAMP}
 void main() {
-    float distance = length(gl_PointCoord - .5) * 2.;
-    float alpha = v_alpha * inside();
+    vec2 offset = gl_PointCoord * 2. - 1.;
+    float radiusSq = dot(offset, offset);
+    float alpha = inside();
     if (v_occluder.w > 0.) {
         vec2 pixel = gl_FragCoord.xy / u_ratio;
         pixel.y = u_canvas.y - pixel.y;
@@ -257,12 +263,10 @@ void main() {
         alpha *= mix(1., smoothstep(-1.5, .45, edge), v_occluder.w);
     }
     if (u_glow > 0.) {
-        float glow = alpha * exp(-4.5 * distance * distance) * (1. - smoothstep(.7, 1., distance));
-        color = vec4(vec3(.12, .62, 1.) * glow, 0.);
+        color = v_color * (alpha * exp(-4.5 * radiusSq) * (1. - smoothstep(.49, 1., radiusSq)));
         return;
     }
-    alpha *= 1. - smoothstep(.62, 1., distance);
-    color = vec4(ramp(v_light) * alpha, alpha);
+    color = v_color * (alpha * (1. - smoothstep(.36, 1., radiusSq)));
 }`;
 
 const BODY_REACH = 1.75;
@@ -297,30 +301,30 @@ void main() {
     float soft = 1.5 / u_planets[v_owner].z;
     float lit = .5 + .5 * dot(v_at / max(r, .001), SUN.xy) / .78;
     float halo = exp(-max(0., r - 1.) * 6.5) * (.1 + .32 * lit + .16 * state.y);
-    halo *= smoothstep(${BODY_REACH}, 1.2, r);
+    halo *= 1. - smoothstep(1.2, ${BODY_REACH}, r);
     vec4 air = vec4(vec3(.06, .5, .95) * halo, halo * .25);
     float disc = 1. - smoothstep(1. - soft, 1. + soft * .3, r);
     if (disc == 0.) {
         color = air * ready;
         return;
     }
-    vec3 normal = vec3(v_at, 0.);
-    for (int i = 0; i < 3; i++) {
-        normal.z = sqrt(max(0., 1. - dot(normal.xy, normal.xy)));
-        normal.xy = v_at * (CAMERA - normal.z) / CAMERA;
-    }
+    float r2 = dot(v_at, v_at);
+    float slope2 = r2 / (CAMERA * CAMERA);
+    float z = (r2 / CAMERA + sqrt(max(0., 1. - r2 + slope2))) / (1. + slope2);
+    vec3 normal = vec3(v_at * (1. - z / CAMERA), z);
     float sun = max(0., dot(normal, SUN));
     vec3 ground = mix(vec3(.012, .035, .075), vec3(.035, .24, .4), pow(sun, 1.4));
-    float rim = pow(1. - normal.z, 3.2);
+    float rim = pow(max(0., 1. - normal.z), 3.2);
     ground += vec3(.1, .62, .95) * rim * (.12 + .85 * lit * lit);
     vec2 at = landUV(normal, v_owner);
     float shore = land(at, v_owner, 1.), icon = land(at, v_owner, 0.);
     ground = mix(ground, ground * .68, smoothstep(.1, .8, shore));
     ground = mix(ground, vec3(.03, .36, .56) * (.7 + .5 * sun), icon * .85);
     float whole = 1.;
+    vec2 pixel = u_planets[v_owner].xy + v_at * u_planets[v_owner].z;
     for (int i = 0; i < ${WOUNDS}; i++) {
         if (u_wounds[i].z == 0.) continue;
-        vec2 off = (u_planets[v_owner].xy + v_at * u_planets[v_owner].z - u_wounds[i].xy) / (state.w * .42);
+        vec2 off = (pixel - u_wounds[i].xy) / (state.w * .42);
         whole *= 1. - u_wounds[i].z * exp(-dot(off, off));
     }
     ground *= mix(.3, 1., whole);
@@ -330,22 +334,27 @@ void main() {
 export function createPlanetScene(canvas, globes, { still = false } = {}) {
     if (!window.Path2D || !window.WebGL2RenderingContext) return null;
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
-    const points = gl && createProgram(gl, VERTEX, FRAGMENT, ['v_state']);
-    const bodies = gl && createProgram(gl, BODY_VERTEX, BODY_FRAGMENT);
-    if (!points || !bodies) return null;
+    if (!gl) return null;
+    const points = createProgram(gl, VERTEX, FRAGMENT, ['v_state']);
+    if (!points) return null;
+    const bodies = createProgram(gl, BODY_VERTEX, BODY_FRAGMENT);
+    if (!bodies) {
+        gl.deleteProgram(points);
+        return null;
+    }
 
     const icons = globes.map(globe => globe.querySelector('svg'));
     const worlds = globes.map((_, i) => ({
-        x: 0, y: 0, radius: 1, spin: i * 1.3, hover: 0, age: still ? FORMED : -i * STAGGER,
+        x: 0, y: 0, radius: 1, spin: i * 1.3, hover: 0, age: still ? FORMED : -i * STAGGER, stirred: 0,
     }));
     const planets = new Float32Array(worlds.length * 4);
     const states = new Float32Array(worlds.length * 4);
+    const sway = new Float32Array(worlds.length * 4);
     const order = worlds.map((_, i) => i);
     const size = { width: 0, height: 0, ratio: 1 };
     const cursor = { x: 0, y: 0, sweepX: 0, sweepY: 0, tear: 0, strength: 0 };
     const wounds = new Float32Array(WOUNDS * 3);
     let wound = 0;
-    let stirred = 0;
     let step = 0;
     let pointer = null;
     let hovered = -1;
@@ -360,7 +369,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const locate = (program, names) => Object.fromEntries(
         names.map(name => [name, gl.getUniformLocation(program, `u_${name}`)]),
     );
-    const shared = ['planets', 'states', 'canvas', 'ratio', 'time', 'edge'];
+    const shared = ['planets', 'states', 'sway', 'canvas', 'ratio', 'time', 'edge'];
     const programs = [
         [bodies, locate(bodies, [...shared, 'owner', 'wounds'])],
         [points, locate(points, [...shared, 'cursor', 'sweep', 'heading', 'tear', 'step', 'glow', 'poses', 'moonAngle'])],
@@ -429,9 +438,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         return { vertices, buffer, states, count, current: 0 };
     }
 
-    function build(budget) {
-        const limit = performance.now() + budget;
+    function build() {
+        const limit = performance.now() + BUILD_BUDGET;
         while (clouds.length < jobs.length) {
+            if (performance.now() >= limit) return;
             job ??= jobs[clouds.length]();
             const total = job.data.length / STRIDE;
             while (job.done < total) {
@@ -442,6 +452,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 for (let i = 8; i < STRIDE; i++) job.data[at + i] = Math.random();
                 job.done++;
             }
+            if (performance.now() >= limit) return;
             clouds.push(createCloud(job.data, !still));
             job = null;
         }
@@ -480,9 +491,15 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     }
 
     function resize() {
+        if (still && clouds.length < jobs.length) return;
         measure();
-        if (still) draw(performance.now());
-        else schedule();
+        if (still) {
+            draw(performance.now());
+            if (size.width) canvas.dataset.ready = 'true';
+        } else {
+            if (!revealed) observeStage();
+            schedule();
+        }
     }
 
     function schedule() {
@@ -490,7 +507,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     }
 
     function advance(now) {
-        const dt = Math.min(50, now - previous) / 1000;
+        const dt = Math.max(0, Math.min(50, now - previous)) / 1000;
         previous = now;
         time += dt;
         const ease = 1 - Math.exp(-dt * 7);
@@ -508,6 +525,12 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 if (!still && WORLDS[i].moon) moonAngle -= dt * MOON_SPEED * (1 + world.hover * .2);
             }
             const at = i * 4;
+            const phase = time * (.42 + i * .045) + i * 1.7;
+            const yaw = .24 * Math.sin(phase), pitch = .1 * Math.sin(phase * 1.37 + 1);
+            sway[at] = Math.cos(yaw);
+            sway[at + 1] = Math.cos(pitch);
+            sway[at + 2] = Math.sin(yaw);
+            sway[at + 3] = Math.sin(pitch);
             planets[at] = world.x;
             planets[at + 1] = world.y;
             planets[at + 2] = world.radius * (1 + world.hover * .05);
@@ -524,8 +547,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
 
     function sweep(elapsed) {
         const decay = Math.exp(-elapsed / HEALING);
-        for (let i = 2; i < wounds.length; i += 3) wounds[i] *= decay;
-        stirred = Math.max(0, stirred - elapsed);
+        for (let i = 2; i < wounds.length; i += 3) {
+            wounds[i] = wounds[i] < .0001 ? 0 : wounds[i] * decay;
+        }
+        for (const world of worlds) world.stirred = Math.max(0, world.stirred - elapsed);
         cursor.sweepX = cursor.sweepY = cursor.tear = 0;
         if (!pointer || !elapsed) return;
         const pace = 1 - Math.exp(-elapsed / 45);
@@ -534,20 +559,27 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         cursor.x += cursor.sweepX;
         cursor.y += cursor.sweepY;
         if (!pointer.tears || !settled) return;
-        const speed = Math.hypot(cursor.sweepX, cursor.sweepY) / elapsed;
+        const distance = Math.hypot(cursor.sweepX, cursor.sweepY);
+        const speed = distance / elapsed;
         cursor.tear = smooth((speed - TEAR_FROM) / (TEAR_FULL - TEAR_FROM));
         if (!cursor.tear) return;
-        stirred = REST;
+        const midX = cursor.x - cursor.sweepX / 2, midY = cursor.y - cursor.sweepY / 2;
+        for (const world of worlds) {
+            const reach = world.radius * SWEEP_REACH + distance / 2;
+            if (Math.hypot(world.x - midX, world.y - midY) < reach) world.stirred = REST;
+        }
         const last = wound * 3;
         if (Math.hypot(cursor.x - wounds[last], cursor.y - wounds[last + 1]) > WOUND_GAP) wound = (wound + 1) % WOUNDS;
         const at = wound * 3;
         wounds.set([cursor.x, cursor.y, Math.max(wounds[at + 2], cursor.tear * .8)], at);
     }
 
-    function drawCloud(cloud, limit = cloud.count) {
+    function drawCloud(cloud, world) {
+        const limit = world.age > 0 ? cloud.count : DUST;
         const next = 1 - cloud.current;
-        const flows = stirred > 0 && cloud.states[next] && limit === cloud.count;
+        const flows = world.stirred > 0 && cloud.states[next] && limit === cloud.count;
         gl.bindVertexArray(cloud.vertices[cloud.current]);
+        gl.uniform1f(uniforms.step, flows ? step : 0);
         gl.uniform1f(uniforms.glow, 0);
         if (flows) {
             gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
@@ -559,10 +591,12 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
             gl.endTransformFeedback();
             gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
             gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+            cloud.current = next;
+            gl.bindVertexArray(cloud.vertices[next]);
+            gl.uniform1f(uniforms.step, 0);
         }
         gl.uniform1f(uniforms.glow, GLOW);
         gl.drawElements(gl.POINTS, Math.ceil(limit / GLOW_STRIDE), gl.UNSIGNED_INT, 0);
-        if (flows) cloud.current = next;
     }
 
     function draw(now) {
@@ -574,6 +608,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
             gl.useProgram(program);
             gl.uniform4fv(at.planets, planets);
             gl.uniform4fv(at.states, states);
+            gl.uniform4fv(at.sway, sway);
             gl.uniform2f(at.canvas, size.width, size.height);
             gl.uniform1f(at.ratio, size.ratio);
             gl.uniform1f(at.time, time);
@@ -586,7 +621,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         gl.uniform2f(uniforms.heading, cursor.sweepX / length, cursor.sweepY / length);
         gl.uniform1f(uniforms.tear, cursor.tear);
         gl.uniform1f(uniforms.moonAngle, moonAngle);
-        gl.uniform1f(uniforms.step, stirred > 0 ? step : 0);
         for (const i of order) {
             if (worlds[i].age > BODY_START) {
                 gl.useProgram(bodies);
@@ -595,9 +629,9 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
                 gl.useProgram(points);
             }
-            if (clouds[i]) drawCloud(clouds[i], worlds[i].age > 0 ? undefined : DUST);
+            if (clouds[i]) drawCloud(clouds[i], worlds[i]);
         }
-        if (clouds.length < jobs.length) build(BUILD_BUDGET);
+        if (clouds.length < jobs.length) build();
         schedule();
     }
 
@@ -615,37 +649,87 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const listeners = new AbortController();
     const options = { signal: listeners.signal, passive: true };
     const stage = canvas.parentElement;
-    const observer = new IntersectionObserver(entries => {
-        const entry = entries[entries.length - 1];
-        visible = entry.isIntersecting;
-        if (entry.intersectionRatio >= REVEAL_RATIO) revealed = true;
-        previous = performance.now();
-        schedule();
-    }, { threshold: [0, REVEAL_RATIO] });
+    let observer;
+    let revealThreshold;
+    function observeStage() {
+        const fraction = window.innerHeight / stage.getBoundingClientRect().height;
+        const threshold = fraction < REVEAL_RATIO ? fraction * REVEAL_RATIO : REVEAL_RATIO;
+        if (threshold === revealThreshold) return;
+        revealThreshold = threshold;
+        observer?.disconnect();
+        observer = new IntersectionObserver(entries => {
+            if (listeners.signal.aborted) return;
+            const entry = entries[entries.length - 1];
+            visible = entry.isIntersecting;
+            if (visible && entry.intersectionRatio >= threshold) revealed = true;
+            previous = performance.now();
+            schedule();
+        }, { threshold: [0, threshold] });
+        observer.observe(stage);
+    }
+
+    async function buildStill() {
+        const channel = window.scheduler?.yield ? null : new MessageChannel();
+        try {
+            while (clouds.length < jobs.length) {
+                if (channel) {
+                    await new Promise(resolve => {
+                        channel.port1.onmessage = resolve;
+                        channel.port2.postMessage(null);
+                    });
+                } else {
+                    await window.scheduler.yield();
+                }
+                if (listeners.signal.aborted) return;
+                build();
+            }
+            resize();
+        } finally {
+            channel?.port1.close();
+            channel?.port2.close();
+        }
+    }
+
     const sizeObserver = new ResizeObserver(resize);
 
     function stop() {
         cancelAnimationFrame(frame);
         listeners.abort();
-        observer.disconnect();
+        observer?.disconnect();
         sizeObserver.disconnect();
         visible = false;
         delete canvas.dataset.free;
         delete canvas.dataset.ready;
     }
 
+    function destroy() {
+        if (listeners.signal.aborted) return;
+        stop();
+        for (const { vertices, buffer, states } of clouds) {
+            for (const used of [buffer, ...states]) gl.deleteBuffer(used);
+            for (const array of vertices) gl.deleteVertexArray(array);
+        }
+        gl.deleteTransformFeedback(feedback);
+        gl.deleteBuffer(glowIndices);
+        gl.deleteTexture(texture);
+        for (const [program] of programs) gl.deleteProgram(program);
+    }
+
+    canvas.addEventListener('webglcontextlost', stop, options);
     if (still) {
-        build(Infinity);
+        buildStill().catch(error => {
+            destroy();
+            console.error(error);
+        });
     } else {
-        observer.observe(stage);
+        observeStage();
         stage.addEventListener('pointermove', locatePointer, options);
         stage.addEventListener('pointerdown', locatePointer, options);
         stage.addEventListener('pointerleave', releasePointer, options);
         stage.addEventListener('pointercancel', releasePointer, options);
+        canvas.dataset.ready = 'true';
+        canvas.dataset.free = 'true';
     }
-    canvas.addEventListener('webglcontextlost', stop, options);
-    canvas.dataset.ready = 'true';
-    if (!still) canvas.dataset.free = 'true';
     sizeObserver.observe(stage);
     sizeObserver.observe(canvas);
     window.addEventListener('resize', resize, options);
@@ -654,16 +738,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         hover(index) {
             hovered = index;
         },
-        destroy() {
-            stop();
-            for (const { vertices, buffer, states } of clouds) {
-                for (const used of [buffer, ...states]) gl.deleteBuffer(used);
-                for (const array of vertices) gl.deleteVertexArray(array);
-            }
-            gl.deleteTransformFeedback(feedback);
-            gl.deleteBuffer(glowIndices);
-            gl.deleteTexture(texture);
-            for (const [program] of programs) gl.deleteProgram(program);
-        },
+        destroy,
     };
 }
