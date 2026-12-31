@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useWebGLCanvas } from '../../hooks/useWebGLCanvas';
 import { decodeModel, loadModel } from '../sectionIcon/particleModel';
 import homeIcon from '../../assets/icons/home/home.webp';
 import homeGlow from '../../assets/icons/home/home_glow.webp';
@@ -8,12 +9,12 @@ import logoModel from '../../assets/logo/particles/navbar.bin';
 import './NavbarLogo.css';
 
 export default function NavbarLogo() {
-    const canvas = useRef(null);
     const [imageFailed, setImageFailed] = useState(false);
     const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const { canvas, revision } = useWebGLCanvas(reduced);
 
     useEffect(() => {
-        if (reduced || !window.IntersectionObserver || !window.WebGL2RenderingContext) return;
+        if (reduced || !window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) return;
         const loading = new AbortController();
         let particles;
         const load = async () => {
@@ -34,7 +35,7 @@ export default function NavbarLogo() {
             loading.abort();
             particles?.destroy();
         };
-    }, [reduced]);
+    }, [canvas, reduced, revision]);
 
     return (
         <span className={`navbar-logo logo-glow-icon${imageFailed ? ' is-missing' : ''}`}>

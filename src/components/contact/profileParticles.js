@@ -1,3 +1,5 @@
+import { createGlowLayer, createProgram, linkGlowProgram, linkProgram, programsReady } from '../sectionIcon/particleWebGL';
+
 const SIDE = 164;
 const MASK = 328;
 const FILL = .84;
@@ -6,6 +8,8 @@ const GLOW = .11;
 const MIN_COUNT = 9000;
 const FLOAT_ZERO = -0;
 const MAX_COUNT = 30000;
+const HOLOGRAM_BATCH = 2048;
+const PREPARATION_BUDGET = 8;
 const REST_YAW = -.06;
 const REST_PITCH = -.045;
 const MODEL_PITCH = -.14;
@@ -65,6 +69,7 @@ in float a_reach;
 uniform vec2 u_extent;
 uniform vec2 u_size;
 uniform vec4 u_rotation;
+uniform float u_heading;
 uniform float u_scale;
 uniform float u_time;
 uniform float u_glow;
@@ -77,8 +82,7 @@ uniform float u_copies;
 uniform float u_fade;
 uniform float u_haze;
 uniform sampler2D u_field;
-out float v_light;
-out float v_alpha;
+flat out vec4 v_color;
 vec4 fieldAt(vec2 at) {
     return textureLod(u_field, at / ${SIDE}. + .5, 0.);
 }
@@ -97,10 +101,10 @@ void main() {
     float side = u_twofold > 0. && normal.z < 0. ? -1. : 1.;
     normal.xz *= side;
     normal.yz = tilt * normal.yz;
-    float heading = atan(u_rotation.y, u_rotation.x) + (side < 0. ? PI : 0.);
+    float heading = u_heading + (side < 0. ? PI : 0.);
     float away = abs(mod(heading - a_view.x + PI, 2. * PI) - PI);
     float surface = a_look.z * 1.5 * mix(1., smoothstep(.02, .22, normal.z), faced);
-    surface *= smoothstep(-.12, .12, a_view.y - away);
+    if (a_view.y < PI) surface *= smoothstep(-.12, .12, a_view.y - away);
     if (u_solid == 1. && surface == 0. && (u_glow == 0. || a_look.w == 0.)) return;
 
     float layer = float(gl_InstanceID) / u_copies;
@@ -110,7 +114,8 @@ void main() {
     float life = 1.;
     float tone = 0.;
     bool halo = gl_VertexID % ${BEAM_SPRITES} == 0 || gl_VertexID % int(u_aura.y) == 0;
-    if (u_current > 0. && abs(a_normal.z) > .5 && (u_glow == 0. || halo)) {
+    bool anchor = gl_InstanceID == 0 && u_glow == 0.;
+    if (!anchor && u_current > 0. && abs(a_normal.z) > .5 && (u_glow == 0. || halo)) {
         float face = a_normal.z < 0. ? -1. : 1.;
         vec2 at = vec2(p.x * face, p.y);
         vec4 field = fieldAt(at);
@@ -141,7 +146,7 @@ void main() {
             at = next + (ahead.gb * 2. - 1.) * mix(max(0., .4 - inside), rest - inside, rim);
             field = fieldAt(at);
         }
-        if (field.r < .47) life = 0.;
+        life = smoothstep(.47, .52, field.r);
         signal = circuit * pow(.5 + .5 * sin(dot(at, outward) * .17 - u_time * 5.), 5.);
         life *= min(1., min(age, 1. - age) * 7.);
         p.xy = mix(p.xy, vec2(at.x * face, at.y), u_current);
@@ -166,9 +171,10 @@ void main() {
     float streamY = cos(p.x * .105 - u_time * 2.1 + streamX);
     float eddy = phase + streamX + streamY + mix(4.1, -3.4, layer) * u_time;
     float depthFlow = sin(phase + u_time * 3.2 + p.x * .085);
-    p.xy += vec2(cos(eddy), sin(eddy)) * (1.5 + .85 * depthFlow) * a_flow;
-    p.xy += vec2(streamX, streamY) * 1.65 * a_flow;
-    p.z += depthFlow * 4.8 * a_flow;
+    float flow = anchor ? a_flow * (1. - u_solid) : a_flow;
+    p.xy += vec2(cos(eddy), sin(eddy)) * (1.5 + .85 * depthFlow) * flow;
+    p.xy += vec2(streamX, streamY) * 1.65 * flow;
+    p.z += depthFlow * 4.8 * flow;
     float thickness = side * p.z * u_rotation.x;
     p.xz = turn * p.xz * side;
     p.yz = tilt * p.yz;
@@ -180,49 +186,50 @@ void main() {
     vec2 room = u_extent - abs(position);
     float volume = clamp(a_look.z + thickness * .023, min(.19, a_look.z), 1.);
     surface *= mix(.3, 1., smoothstep(-46., 4., p.z));
-    v_alpha = mix(volume, min(1., surface), u_solid) * clamp(min(room.x, room.y) / u_fade, 0., 1.);
-    v_alpha *= mix(layer < 2. ? 1. : 0., life, u_current);
-    v_alpha *= mix(1., mix(1., .35, smoothstep(10., 70., flown)) * (1. - smoothstep(110., 190., flown)), u_haze);
-    if (u_glow > 0.) v_alpha = heat * heat * u_glow * u_copies + (aura + beam * u_copies) * v_alpha;
-    if (v_alpha == 0.) return;
+    float alpha = mix(volume, min(1., surface), u_solid) * clamp(min(room.x, room.y) / u_fade, 0., 1.);
+    alpha *= mix(layer < 2. ? 1. : 0., life, u_current);
+    alpha *= mix(1., mix(1., .35, smoothstep(10., 70., flown)) * (1. - smoothstep(110., 190., flown)), u_haze);
+    if (u_glow > 0.) alpha = heat * heat * u_glow * u_copies + (aura + beam * u_copies) * alpha;
+    if (alpha == 0.) return;
     gl_Position = vec4(position.x / u_extent.x, -position.y / u_extent.y, 0., 1.);
     if (u_glow > 0.) {
         gl_PointSize = max(heat > 0. ? 15. + heat * 27. : 13., aura > 0. ? u_aura.x : 0.) * u_scale;
-        v_light = step(aura, heat * heat * u_glow);
+        float hot = step(aura, heat * heat * u_glow);
+        v_color = vec4(mix(vec3(.04, .5, 1.), vec3(.53, .88, 1.), hot), 1.) * alpha;
         return;
     }
     gl_PointSize = max(2.7, a_look.x * zoom * u_scale) * (1. + .15 * power);
     float gleam = sin(p.y * .105 + p.x * .058 - u_time * 2.8 + streamY);
-    v_light = a_look.y + .19 * gleam + .005 * p.z + .12 * depthFlow;
+    float light = a_look.y + .12 * gleam + .006 * p.z + .07 * depthFlow;
     float shine = pow(max(0., dot(normal, vec3(-.24, -.3, .923))), 22.);
-    v_light += faced * u_solid * (.3 * dot(normal, vec3(-.35, -.62, .7)) - .2 + .34 * shine);
+    float rim = 1. - max(0., normal.z);
+    light += faced * u_solid * (.39 * dot(normal, vec3(-.35, -.62, .7)) - .32 + .3 * shine + .42 * rim * rim);
     float spark = pow(.5 + .5 * sin(u_time * 1.7 + phase * 5.), 40.);
-    v_light += logo * (.1 + .8 * spark) + power * .8;
-    float grain = fract(phase * 7.31);
-    float stream = sin(dot(a_position.xy, vec2(.09, .13)) - u_time * 3. + 2. * streamY);
-    v_light += u_current * (tone + .5 * (grain - .5) + .5 * step(.95, grain) + .14 * stream + circuit * (.5 + .6 * signal));
-    v_light -= .5 * haze;
+    light += logo * (.06 + .65 * spark) + power * .66 - .5 * haze;
+    if (u_current > 0.) {
+        float grain = fract(phase * 7.31);
+        float stream = sin(dot(a_position.xy, vec2(.09, .13)) - u_time * 3. + 2. * streamY);
+        light += u_current * (tone + .33 * (grain - .5) + .38 * step(.95, grain) + .12 * stream + circuit * (.36 + .6 * signal));
+    }
+    vec3 tint = mix(vec3(.015, .24, .69), vec3(.045, .72, 1.), smoothstep(0., .55, light));
+    tint = mix(tint, vec3(.36, .92, 1.), smoothstep(.55, 1., light));
+    tint = mix(tint, vec3(.91, .99, 1.), smoothstep(1., 1.7, light));
+    v_color = vec4(tint, 1.) * alpha;
 }`;
 
 const FRAGMENT = `#version 300 es
 precision mediump float;
 uniform highp float u_glow;
-in float v_light;
-in float v_alpha;
+flat in vec4 v_color;
 out vec4 color;
 void main() {
-    float distance = length(gl_PointCoord - .5) * 2.;
+    vec2 offset = gl_PointCoord * 2. - 1.;
+    float radiusSq = dot(offset, offset);
     if (u_glow > 0.) {
-        float glow = v_alpha * exp(-4. * distance * distance) * (1. - smoothstep(.7, 1., distance));
-        color = vec4(mix(vec3(.04, .5, 1.), vec3(.53, .88, 1.), v_light) * glow, glow);
+        color = v_color * exp(-4. * radiusSq) * (1. - smoothstep(.49, 1., radiusSq));
         return;
     }
-    float dot = max(1. - smoothstep(.4, .75, distance), max(0., 1. - distance) * .4);
-    vec3 tint = mix(vec3(0., .38, .82), vec3(.05, .78, 1.), smoothstep(0., .55, v_light));
-    tint = mix(tint, vec3(.42, .93, 1.), smoothstep(.55, 1., v_light));
-    tint = mix(tint, vec3(.87, .99, 1.), smoothstep(1., 1.7, v_light));
-    float alpha = dot * v_alpha;
-    color = vec4(tint * alpha, alpha);
+    color = v_color * (1. - smoothstep(.09, .85, radiusSq));
 }`;
 
 const GLASS_VERTEX = `#version 300 es
@@ -333,20 +340,6 @@ void main() {
     color = vec4(mix(vec3(.18, .68, 1.), vec3(.63, .98, 1.), hit) * alpha, alpha);
 }`;
 
-export function createProgram(gl, vertex, fragment, captured) {
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-        gl.deleteShader(shader);
-    }
-    if (captured) gl.transformFeedbackVaryings(program, captured, gl.INTERLEAVED_ATTRIBS);
-    gl.linkProgram(program);
-    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
-}
-
 function sampleVolume(svg, count) {
     const mask = document.createElement('canvas');
     mask.width = mask.height = MASK;
@@ -420,6 +413,7 @@ class Particle {
 
     aim(target, flipped) {
         this.target = target;
+        this.resting = false;
         this.halfTurns = flipped ? 1 : 0;
         this.fromX = this.x;
         this.fromY = this.y;
@@ -432,21 +426,222 @@ class Particle {
         this.targetLight = target.light;
         this.flowDelta = target.flow - 1;
     }
+
+    flip() {
+        this.x = -this.x;
+        this.z = -this.z;
+        this.halfTurns++;
+    }
 }
 
-export function createProfileParticles(canvas, icons, {
-    glass = true, fill = FILL, density = DENSITY, glow = GLOW, sample = sampleVolume, createGlowLayer,
-    twofold = [], formed = false, sway = 0, swayPeriod = SWAY_PERIOD, minCount = MIN_COUNT, maxCount = MAX_COUNT, fields = [], physics = 'walled',
-} = {}) {
-    if (!window.Path2D || !window.WebGL2RenderingContext) return null;
+function particleLayout(canvas, { fill = FILL, density = DENSITY, minCount = MIN_COUNT, maxCount = MAX_COUNT, physics }) {
+    if (!window.Path2D || !window.WebGL2RenderingContext || !window.ResizeObserver) return null;
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
-    const program = gl && createProgram(gl, VERTEX, FRAGMENT);
+    if (!gl) return null;
+    const stage = canvas.parentElement;
+    const span = Math.min(stage.clientWidth, stage.clientHeight) * fill;
+    if (!span) return null;
+    const wanted = Math.round(Math.max(minCount, Math.min(maxCount, span * span * density)));
+    const copies = physics === 'hologram' && wanted > MAX_COUNT ? 2 : 1;
+    return { gl, stage, copies, sampleCount: Math.ceil(wanted / copies) };
+}
+
+function isTurned(normalX, normalZ, cosY, sinY) {
+    return normalZ * cosY < normalX * sinY;
+}
+
+class ParticleSurface {
+    constructor(count, beams) {
+        this.surfaces = new Float32Array(count * SURFACE_STRIDE);
+        this.glowIndices = new Uint32Array(count * 2);
+        this.beams = beams;
+        this.reset();
+    }
+
+    reset() {
+        this.minX = this.minY = Infinity;
+        this.maxX = this.maxY = -Infinity;
+        this.logoCount = this.glowCount = this.haloCount = 0;
+    }
+
+    include({ target, halfTurns }) {
+        if (!target.logo) return;
+        this.logoCount++;
+        const x = halfTurns % 2 ? -target.x : target.x;
+        this.minX = Math.min(this.minX, x);
+        this.maxX = Math.max(this.maxX, x);
+        this.minY = Math.min(this.minY, target.y);
+        this.maxY = Math.max(this.maxY, target.y);
+    }
+
+    write(points, start, end) {
+        const { minX, maxX, minY, maxY, logoCount, surfaces, glowIndices } = this;
+        const hasLogo = logoCount > 0;
+        const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+        const logoRadius = Math.max(.001, (maxY - minY) / 2);
+        const auraStride = Math.max(1, Math.ceil(logoCount / AURA_SPRITES));
+        this.auraStride = auraStride;
+        this.auraSize = hasLogo ? Math.min(AURA_LIMIT, (maxX - minX) / 2 * AURA_SIZE) : 0;
+        for (let i = start; i < end; i++) {
+            const { target, halfTurns } = points[i];
+            const { x, y, logo: ring } = target;
+            const side = halfTurns % 2 ? -1 : 1;
+            const at = i * SURFACE_STRIDE;
+            surfaces[at] = target.normalX * side;
+            surfaces[at + 1] = target.normalY;
+            surfaces[at + 2] = target.normalZ * side;
+            surfaces[at + 3] = target.viewCenter + halfTurns * Math.PI;
+            surfaces[at + 4] = target.viewRange;
+            surfaces[at + 5] = !hasLogo ? 0
+                : ring || Math.max(1.02, Math.hypot(x * side - centerX, y - centerY) / logoRadius);
+            const halo = (ring && i % auraStride === 0) || (this.beams && i % BEAM_SPRITES === 0);
+            if (halo) glowIndices[points.length + this.haloCount++] = i;
+            if (halo || i % HEAT_STRIDE === 0) glowIndices[this.glowCount++] = i;
+        }
+    }
+}
+
+function planMotion(points, targets, style, twoSided, yaw, from = 0, to = points.length) {
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    for (let i = from; i < to; i++) {
+        const p = points[i];
+        const target = targets[i];
+        if (style !== FORMED) p.aim(target, twoSided && isTurned(target.normalX, target.normalZ, cosY, sinY));
+        const across = style.streaming ? (p.target.x + p.target.y) / 2 : p.target.x;
+        const order = style === FIRST || style.streaming
+            ? Math.min(1, Math.max(0, across / SIDE + .5)) * .85 + Math.random() * .15
+            : Math.random();
+        p.bend = style.streaming ? p.x * .021 - p.y * .027 + p.phase * .16 : p.phase;
+        const start = style === BURST ? .2 : 0;
+        p.delay = start + order * (style.stagger - start);
+        if (style === BURST) {
+            const angle = p.phase + p.x * .015 + p.y * .01;
+            const speed = .025 + p.stretch * .074;
+            p.vx = Math.cos(angle) * speed - p.y * .0011;
+            p.vy = Math.sin(angle) * speed + p.x * .0011;
+            p.vz = (Math.random() - .5) * .5;
+        }
+    }
+}
+
+function writeVertex(vertices, warmth, i, p, size, light, alpha, flow) {
+    const at = i * STRIDE;
+    vertices[at] = p.x;
+    vertices[at + 1] = p.y;
+    vertices[at + 2] = p.z + 0;
+    vertices[at + 3] = p.dx + 0;
+    vertices[at + 4] = p.dy + 0;
+    vertices[at + 5] = p.dz + 0;
+    vertices[at + 6] = size;
+    vertices[at + 7] = light;
+    vertices[at + 8] = alpha;
+    vertices[at + 9] = p.heat * warmth + 0;
+    vertices[at + 10] = flow;
+}
+
+export async function createHologramParticles(canvas, models, options, signal) {
+    const layout = particleLayout(canvas, options);
+    if (!layout || signal.aborted) return null;
+    const { gl, sampleCount } = layout;
+    const program = linkProgram(gl, VERTEX, FRAGMENT);
+    const glowProgram = layout.copies > 1 ? linkGlowProgram(gl) : null;
+    gl.flush();
+    let engine;
+    try {
+        const shapes = models.map(() => []);
+        const points = new Array(sampleCount);
+        const vertices = new Float32Array(sampleCount * STRIDE);
+        const surface = new ParticleSurface(sampleCount, options.fields.length > 0);
+        const cosY = Math.cos(REST_YAW), sinY = Math.sin(REST_YAW);
+        let frameStart = -Infinity;
+        const waitForBudget = async () => {
+            if (performance.now() - frameStart >= PREPARATION_BUDGET) {
+                await new Promise(requestAnimationFrame);
+                frameStart = performance.now();
+            }
+        };
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            const length = Math.min(HOLOGRAM_BATCH, sampleCount - start);
+            for (const [index, model] of models.entries()) {
+                const chunk = options.sample(model, length, start);
+                if (chunk.length !== length) throw new Error('Incomplete particle model');
+                shapes[index].push(...chunk);
+            }
+            for (let i = start; i < start + length; i++) {
+                const target = shapes[0][i];
+                const point = new Particle(target, OPEN_RADIUS, .78 + Math.random() * .22, true);
+                if (isTurned(Math.fround(target.normalX), Math.fround(target.normalZ), cosY, sinY)) point.flip();
+                points[i] = point;
+                surface.include(point);
+            }
+        }
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
+            surface.write(points, start, end);
+            planMotion(points, shapes[0], FORMED, false, REST_YAW, start, end);
+            for (let i = start; i < end; i++) {
+                const p = points[i];
+                writeVertex(vertices, PHYSICS.hologram.warmth, i, p, p.size, p.targetLight, .62, 1);
+            }
+        }
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            const end = Math.min(start + HOLOGRAM_BATCH, sampleCount);
+            planMotion(points, shapes[0], FLOW, true, REST_YAW, start, end);
+        }
+        if (!await programsReady(gl, [program], signal)) return null;
+        const glowReady = glowProgram && await programsReady(gl, [glowProgram], signal);
+        await waitForBudget();
+        if (signal.aborted) return null;
+        if (glowProgram && !glowReady) gl.deleteProgram(glowProgram);
+        engine = mountParticles(canvas, layout, shapes, options, program, {
+            points, surface, vertices, glowProgram: glowReady ? glowProgram : null,
+        });
+        return engine;
+    } finally {
+        if (!engine) {
+            gl.deleteProgram(program);
+            gl.deleteProgram(glowProgram);
+        }
+    }
+}
+
+export function createProfileParticles(canvas, icons, options = {}) {
+    const layout = particleLayout(canvas, options);
+    if (!layout) return null;
+    const { gl, sampleCount } = layout;
+    const { sample = sampleVolume, physics = 'walled' } = options;
+    const shapes = Array.from(icons, icon => sample(icon, sampleCount));
+    const count = shapes[0]?.length;
+    if (physics !== 'walled' && shapes.some(shape => shape.length !== sampleCount)) {
+        throw new Error('Incomplete particle model');
+    }
+    if (!count || shapes.some(shape => shape.length !== count)) return null;
+    const program = createProgram(gl, VERTEX, FRAGMENT);
     if (!program) return null;
+    return mountParticles(canvas, layout, shapes, options, program);
+}
+
+function mountParticles(canvas, { gl, stage, copies }, shapes, {
+    glass = true, fill = FILL, glow = GLOW, sample = sampleVolume,
+    twofold = [], formed = false, sway = 0, swayPeriod = SWAY_PERIOD, fields = [], physics = 'walled',
+}, program, prepared) {
+    const count = shapes[0].length;
+    const doubleSided = shapes.map((_, index) => twofold[index] !== false);
     const glassProgram = glass && createProgram(gl, GLASS_VERTEX, GLASS_FRAGMENT);
     const capProgram = glass && createProgram(gl, CAP_VERTEX, CAP_FRAGMENT);
-    if (glass && (!glassProgram || !capProgram)) return null;
+    if (glass && (!glassProgram || !capProgram)) {
+        gl.deleteProgram(program);
+        gl.deleteProgram(glassProgram);
+        gl.deleteProgram(capProgram);
+        return null;
+    }
 
-    const stage = canvas.parentElement;
     const extent = { x: 0, y: 0, scale: 1 };
     const solid = !glass;
     const open = physics !== 'walled';
@@ -457,7 +652,7 @@ export function createProfileParticles(canvas, icons, {
     const locate = (owner, names) => Object.fromEntries(
         names.map(name => [name, gl.getUniformLocation(owner, `u_${name}`)]),
     );
-    const uniforms = locate(program, ['extent', 'scale', 'time', 'size', 'rotation', 'glow', 'solid', 'twofold', 'pulse', 'aura', 'current', 'copies', 'fade', 'haze']);
+    const uniforms = locate(program, ['extent', 'scale', 'time', 'size', 'rotation', 'heading', 'glow', 'solid', 'twofold', 'pulse', 'aura', 'current', 'copies', 'fade', 'haze']);
     const glassUniforms = glass && locate(glassProgram, ['extent', 'size', 'cursor', 'reveal', 'hits']);
     const capUniforms = glass && locate(capProgram, ['extent', 'size', 'side', 'cursor', 'reveal', 'hits']);
     const cloud = gl.createVertexArray();
@@ -507,23 +702,16 @@ export function createProfileParticles(canvas, icons, {
     }
 
     resize();
-    if (!radius) return null;
-    const area = (SIDE * extent.scale) ** 2;
-    const wanted = Math.round(Math.max(minCount, Math.min(maxCount, area * density)));
-    const copies = physics === 'hologram' && wanted > MAX_COUNT ? 2 : 1;
-    const shapes = Array.from(icons, icon => sample(icon, Math.ceil(wanted / copies)));
-    if (!shapes.length || shapes.some(shape => !shape.length)) return null;
-    const count = shapes[0].length;
-    if (copies > 1) glowLayer = createGlowLayer?.(gl);
+    if (copies > 1 || physics === 'scattered') glowLayer = createGlowLayer(gl, prepared?.glowProgram);
     gl.useProgram(program);
     gl.uniform1f(uniforms.copies, copies);
-    const points = shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1, formed));
-    const vertices = new Float32Array(count * STRIDE);
+    const points = prepared?.points ?? shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1, formed));
+    const vertices = prepared?.vertices ?? new Float32Array(count * STRIDE);
 
     gl.bindVertexArray(cloud);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     if (!formed) {
-        points.forEach((p, i) => write(i, p, p.size, .5, p.opacity, 1));
+        points.forEach((p, i) => writeVertex(vertices, warmth, i, p, p.size, .5, p.opacity, 1));
     }
     gl.bufferData(gl.ARRAY_BUFFER, formed ? vertices.byteLength : vertices, gl.DYNAMIC_DRAW);
     [['a_position', 3, 0], ['a_offset', 3, 3], ['a_look', 4, 6], ['a_flow', 1, 10]].forEach(([name, size, offset]) => {
@@ -531,13 +719,11 @@ export function createProfileParticles(canvas, icons, {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, STRIDE * 4, offset * 4);
     });
-    let hasLogo = false;
-    let glowCount = 0;
-    let haloCount = 0;
-    const glowIndices = new Uint32Array(count * 2);
+    const surface = prepared?.surface ?? new ParticleSurface(count, fields.length > 0);
+    const { surfaces, glowIndices } = surface;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glowBuffer);
-    const surfaces = new Float32Array(count * SURFACE_STRIDE);
-    setSurfaces();
+    if (prepared) uploadSurfaces();
+    else setSurfaces();
     [['a_normal', 3, 0], ['a_view', 2, 3], ['a_reach', 1, 5]].forEach(([name, size, offset]) => {
         const location = gl.getAttribLocation(program, name);
         gl.enableVertexAttribArray(location);
@@ -563,9 +749,10 @@ export function createProfileParticles(canvas, icons, {
     let moving = false;
     let selected = 0;
     let motionStyle = null;
+    let opening = false;
     let started = 0;
     let previous = 0;
-    const created = performance.now();
+    let created = performance.now();
     let spinStart = Infinity;
     let pointer = null;
     let trailX = 0, trailY = 0;
@@ -578,60 +765,26 @@ export function createProfileParticles(canvas, icons, {
     let pitch = restPitch;
     let spread = solid ? 1 : 0;
     let spreadStart = 0;
-    let mirrored = isTwofold(0);
+    let mirrored = !prepared && doubleSided[0];
     let swapped = true;
     let releaseTimer;
     let revealTimer;
 
-    function isTwofold(index) {
-        return twofold[index] !== false;
+    function setSurfaces() {
+        surface.reset();
+        for (const point of points) surface.include(point);
+        surface.write(points, 0, count);
+        uploadSurfaces();
     }
 
-    function setSurfaces() {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        let logoCount = 0;
-        for (const { target, halfTurns } of points) {
-            if (!target.logo) continue;
-            logoCount++;
-            const x = halfTurns % 2 ? -target.x : target.x;
-            minX = Math.min(minX, x);
-            maxX = Math.max(maxX, x);
-            minY = Math.min(minY, target.y);
-            maxY = Math.max(maxY, target.y);
-        }
-        hasLogo = logoCount > 0;
-        const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
-        const logoRadius = (maxY - minY) / 2;
-        const auraStride = Math.max(1, Math.ceil(logoCount / AURA_SPRITES));
-        glowCount = 0;
-        haloCount = 0;
-        for (let i = 0; i < count; i++) {
-            const { target, halfTurns } = points[i];
-            const { x, y, logo: ring } = target;
-            const side = halfTurns % 2 ? -1 : 1;
-            const at = i * SURFACE_STRIDE;
-            surfaces[at] = target.normalX * side;
-            surfaces[at + 1] = target.normalY;
-            surfaces[at + 2] = target.normalZ * side;
-            surfaces[at + 3] = target.viewCenter + halfTurns * Math.PI;
-            surfaces[at + 4] = target.viewRange;
-            surfaces[at + 5] = !hasLogo ? 0
-                : ring || Math.max(1.02, Math.hypot(x * side - centerX, y - centerY) / logoRadius);
-            const halo = (ring && i % auraStride === 0) || (fields.length && i % BEAM_SPRITES === 0);
-            if (halo) glowIndices[count + haloCount++] = i;
-            if (halo || i % HEAT_STRIDE === 0) glowIndices[glowCount++] = i;
-        }
+    function uploadSurfaces() {
+        const { glowCount, haloCount, auraSize, auraStride } = surface;
         gl.useProgram(program);
-        const auraSize = hasLogo ? Math.min(AURA_LIMIT, (maxX - minX) / 2 * AURA_SIZE) : 0;
         gl.uniform2f(uniforms.aura, auraSize, auraStride);
         glowIndices.copyWithin(glowCount, count, count + haloCount);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, glowIndices, gl.STATIC_DRAW, 0, glowCount + haloCount);
         gl.bindBuffer(gl.ARRAY_BUFFER, surfaceBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, surfaces, gl.DYNAMIC_DRAW);
-    }
-
-    function isTurned(normalX, normalZ, cosY, sinY) {
-        return normalZ * cosY < normalX * sinY;
     }
 
     function unfold(now) {
@@ -641,10 +794,7 @@ export function createProfileParticles(canvas, icons, {
         for (let i = 0; i < count; i++) {
             const at = i * SURFACE_STRIDE;
             if (!isTurned(surfaces[at], surfaces[at + 2], cosY, sinY)) continue;
-            const p = points[i];
-            p.x = -p.x;
-            p.z = -p.z;
-            p.halfTurns++;
+            points[i].flip();
         }
         setSurfaces();
         mirrored = false;
@@ -666,29 +816,14 @@ export function createProfileParticles(canvas, icons, {
     }
 
     function form(style) {
+        opening = !!prepared && !motionStyle && selected === 0 && style === FLOW;
         motionStyle = style;
         initialRotation = rotation % TAU;
         if (initialRotation > Math.PI) initialRotation -= TAU;
-        const twoSided = style === morphStyle && isTwofold(selected);
-        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-        points.forEach((p, i) => {
-            const target = shapes[selected][i];
-            if (style !== FORMED) p.aim(target, twoSided && isTurned(target.normalX, target.normalZ, cosY, sinY));
-            const across = style.streaming ? (p.target.x + p.target.y) / 2 : p.target.x;
-            const order = style === FIRST || style.streaming
-                ? Math.min(1, Math.max(0, across / SIDE + .5)) * .85 + Math.random() * .15
-                : Math.random();
-            p.bend = style.streaming ? p.x * .021 - p.y * .027 + p.phase * .16 : p.phase;
-            const start = style === BURST ? .2 : 0;
-            p.delay = start + order * (style.stagger - start);
-            if (style === BURST) {
-                const angle = p.phase + p.x * .015 + p.y * .01;
-                const speed = .025 + p.stretch * .074;
-                p.vx = Math.cos(angle) * speed - p.y * .0011;
-                p.vy = Math.sin(angle) * speed + p.x * .0011;
-                p.vz = (Math.random() - .5) * .5;
-            }
-        });
+        if (!opening) {
+            const twoSided = style === morphStyle && doubleSided[selected];
+            planMotion(points, shapes[selected], style, twoSided, yaw);
+        }
         started = performance.now();
         if (spinStart === Infinity) spinStart = started + FIRST.duration;
         moving = true;
@@ -696,6 +831,11 @@ export function createProfileParticles(canvas, icons, {
     }
 
     function select(index, burst = false) {
+        if (listeners.signal.aborted) return;
+        if (!observer) {
+            created = performance.now();
+            activate();
+        }
         if (solid) {
             clearTimeout(revealTimer);
             morph(index);
@@ -709,21 +849,6 @@ export function createProfileParticles(canvas, icons, {
         } else if (motionStyle) {
             form(CHANGE);
         }
-    }
-
-    function write(i, p, size, light, alpha, flow) {
-        const at = i * STRIDE;
-        vertices[at] = p.x;
-        vertices[at + 1] = p.y;
-        vertices[at + 2] = p.z + 0;
-        vertices[at + 3] = p.dx + 0;
-        vertices[at + 4] = p.dy + 0;
-        vertices[at + 5] = p.dz + 0;
-        vertices[at + 6] = size;
-        vertices[at + 7] = light;
-        vertices[at + 8] = alpha;
-        vertices[at + 9] = p.heat * warmth + 0;
-        vertices[at + 10] = flow;
     }
 
     function hit(nx, nz, height, strength) {
@@ -765,6 +890,7 @@ export function createProfileParticles(canvas, icons, {
         const cosY = Math.cos(heading), sinY = Math.sin(heading);
         const cosX = Math.cos(tilt), sinX = Math.sin(tilt);
         gl.uniform4f(uniforms.rotation, cosY, sinY, cosX, sinX);
+        gl.uniform1f(uniforms.heading, heading % TAU);
         return { cosY, sinY, cosX, sinX };
     }
 
@@ -805,14 +931,15 @@ export function createProfileParticles(canvas, icons, {
                 if (currents.length) gl.bindTexture(gl.TEXTURE_2D, currents[selected]);
                 swapped = true;
             }
-            if (elapsed === 1) mirrored = isTwofold(selected);
+            if (elapsed === 1) mirrored = doubleSided[selected];
         } else if (motionStyle) {
             spread = 1 - smooth(elapsed * 2 - 1);
         }
         const { cosY, sinY, cosX, sinX } = orient(now);
         const cooling = Math.exp(-dt / 205);
         peakHeat = 0;
-        moving = motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
+        if (opening && (elapsed >= motionStyle.stagger || motion > .003)) opening = false;
+        moving = opening || motion > .003 || Math.abs(turn - yaw) + Math.abs(tilt - pitch) > .001;
 
         if (!motionStyle) return;
 
@@ -890,6 +1017,7 @@ export function createProfileParticles(canvas, icons, {
         const free = open && motion <= .003;
         for (let i = 0; i < points.length; i++) {
             const p = points[i];
+            if ((free && p.resting) || (opening && elapsed <= p.delay)) continue;
             const t = Math.min(1, Math.max(0, (elapsed - p.delay) / duration));
             const travel = t * t * (3 - 2 * t);
             const oldX = p.x + p.dx, oldY = p.y + p.dy;
@@ -905,22 +1033,25 @@ export function createProfileParticles(canvas, icons, {
                 p.z += lift * 34;
             }
             let impact = 0;
-            if (free && !p.vx && !p.vy && !p.vz && !p.dx && !p.dy && !p.dz
-                && p.x * p.x + p.y * p.y + p.z * p.z < (radius * p.wall) ** 2) {
+            const undisturbed = free && !p.vx && !p.vy && !p.vz && !p.dx && !p.dy && !p.dz
+                && p.x * p.x + p.y * p.y + p.z * p.z < (radius * p.wall) ** 2;
+            if (undisturbed) {
                 p.heat *= cooling;
             } else {
                 impact = simulate(p, i);
             }
             const speed = (Math.abs(p.x + p.dx - oldX) + Math.abs(p.y + p.dy - oldY)) / dt;
             p.brightness = Math.max(Math.min(1, speed * 2.4 + impact * 3), p.brightness * (1 - ease));
+            p.resting = undisturbed && t === 1 && p.brightness <= .012 && !p.heat;
+            if (p.resting) p.brightness = 0;
             peakHeat = Math.max(peakHeat, p.heat);
             if (t < 1 || p.brightness > .012 || p.heat > HEAT_THRESHOLD) moving = true;
 
             const size = p.size * (1 + p.sizeDelta * travel) * (1 + p.brightness * .28);
-            const shape = Math.min(1, Math.max(.19, .62 + p.brightness * .28));
+            const shape = .62 + p.brightness * .28;
             const alpha = first ? p.opacity + (shape - p.opacity) * travel : shape;
             const flow = 1 + p.flowDelta * travel * (1 - p.brightness);
-            write(i, p, size, p.targetLight + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
+            writeVertex(vertices, warmth, i, p, size, p.targetLight + p.brightness * shine + p.heat * warmth * 1.05, alpha, flow);
         }
     }
 
@@ -944,12 +1075,13 @@ export function createProfileParticles(canvas, icons, {
         const pulse = lit < PULSE_PERIOD / 2 ? lit : (lit - PULSE_PERIOD / 2) % PULSE_PERIOD;
         gl.uniform1f(uniforms.pulse, pulse / 1000);
         gl.drawArraysInstanced(gl.POINTS, 0, count, copies * (current > .02 ? STREAM_LAYERS : 2));
-        if (peakHeat > HEAT_THRESHOLD || (hasLogo && (!glowLayer || current > 0))) {
+        if (peakHeat > HEAT_THRESHOLD || (surface.logoCount && spread < 1)) {
             gl.blendEquation(gl.FUNC_ADD);
             gl.blendFunc(gl.ONE, gl.ONE);
             if (glowLayer) gl.uniform1f(uniforms.scale, extent.scale * PIXEL_RATIO * glowLayer.begin());
             gl.uniform1f(uniforms.glow, glow);
             const heated = Math.fround(peakHeat * warmth) >= Math.fround(HEAT_THRESHOLD);
+            const { glowCount, haloCount } = surface;
             const offset = heated ? 0 : glowCount * glowIndices.BYTES_PER_ELEMENT;
             gl.drawElements(gl.POINTS, heated ? glowCount : haloCount, gl.UNSIGNED_INT, offset);
             gl.uniform1f(uniforms.glow, 0);
@@ -986,18 +1118,33 @@ export function createProfileParticles(canvas, icons, {
         }
     }
 
-    const observer = new IntersectionObserver(entries => {
+    function observeVisibility(entries) {
+        if (listeners.signal.aborted) return;
         const entry = entries[entries.length - 1];
         visible = entry.isIntersecting;
         clearTimeout(revealTimer);
-        if (!motionStyle && entry.intersectionRatio >= REVEAL_RATIO) {
+        if (visible && !motionStyle && entry.intersectionRatio >= revealThreshold) {
             revealTimer = setTimeout(() => form(FIRST), REVEAL_DELAY);
         }
         schedule();
-    }, { threshold: [0, REVEAL_RATIO] });
-    observer.observe(stage);
-    const sizeObserver = new ResizeObserver(resize);
-    sizeObserver.observe(stage);
+    }
+
+    let observer, revealThreshold;
+    function observeStage() {
+        if (observer && motionStyle) return;
+        const fraction = window.innerHeight / stage.clientHeight;
+        const threshold = fraction < REVEAL_RATIO ? fraction * REVEAL_RATIO : REVEAL_RATIO;
+        if (threshold === revealThreshold) return;
+        revealThreshold = threshold;
+        observer?.disconnect();
+        observer = new IntersectionObserver(observeVisibility, { threshold: [0, threshold] });
+        observer.observe(stage);
+    }
+
+    const sizeObserver = new ResizeObserver(() => {
+        resize();
+        observeStage();
+    });
 
     function wake(next) {
         pointer = next;
@@ -1039,7 +1186,7 @@ export function createProfileParticles(canvas, icons, {
         clearTimeout(releaseTimer);
         clearTimeout(revealTimer);
         cancelAnimationFrame(frame);
-        observer.disconnect();
+        observer?.disconnect();
         sizeObserver.disconnect();
         listeners.abort();
         visible = false;
@@ -1048,30 +1195,40 @@ export function createProfileParticles(canvas, icons, {
 
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
-    stage.addEventListener('pointermove', move, options);
-    stage.addEventListener('pointerdown', move, options);
-    stage.addEventListener('pointerup', releaseTouch, options);
-    if (physics === 'scattered') {
-        window.addEventListener('pointermove', follow, options);
-        document.documentElement.addEventListener('pointerleave', reset, options);
-    } else {
-        stage.addEventListener('pointerleave', reset, options);
-    }
-    stage.addEventListener('pointercancel', reset, options);
     canvas.addEventListener('webglcontextlost', stop, options);
-    if (formed) {
-        spread = 0;
-        form(FORMED);
+    function activate() {
+        observeStage();
+        sizeObserver.observe(stage);
+        stage.addEventListener('pointermove', move, options);
+        stage.addEventListener('pointerdown', move, options);
+        stage.addEventListener('pointerup', releaseTouch, options);
+        if (physics === 'scattered') {
+            window.addEventListener('resize', observeStage, options);
+            window.addEventListener('pointermove', follow, options);
+            document.documentElement.addEventListener('pointerleave', reset, options);
+        } else {
+            stage.addEventListener('pointerleave', reset, options);
+        }
+        stage.addEventListener('pointercancel', reset, options);
+        if (formed) {
+            spread = 0;
+            if (!prepared) form(FORMED);
+        }
+        canvas.dataset.ready = 'true';
     }
-    canvas.dataset.ready = 'true';
+    if (!prepared) activate();
 
     return {
         select,
         morphDuration: morphStyle.duration,
-        add(icon) {
-            shapes.push(sample(icon, count));
+        add(icon, twoSided = twofold[shapes.length]) {
+            const shape = sample(icon, count);
+            if (shape.length !== count) throw new Error('Incomplete particle model');
+            doubleSided.push(twoSided !== false);
+            shapes.push(shape);
         },
         destroy() {
+            if (listeners.signal.aborted) return;
             stop();
             glowLayer?.destroy();
             for (const used of [buffer, surfaceBuffer, glowBuffer]) gl.deleteBuffer(used);

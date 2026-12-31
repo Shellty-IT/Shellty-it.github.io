@@ -1,3 +1,24 @@
+a.warning-glow {
+    color: #0cc0ff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    a.warning-glow { animation: pulseGlowLink 2s infinite ease-in-out; }
+}
+
+a.warning-glow:focus-visible {
+    outline: 2px solid rgba(12, 192, 255, 0.75);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+@keyframes pulseGlowLink {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 1; }
+}
+
 .pulse-glow__word {
     white-space: nowrap;
 }
