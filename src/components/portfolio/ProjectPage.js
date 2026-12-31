@@ -1,13 +1,12 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { FaArrowLeft, FaArrowRight, FaKey } from 'react-icons/fa';
 import './styles/ProjectCard.css';
 import './styles/ProjectImage.css';
 import './styles/TestAccount.css';
 import './styles/ProjectPage.css';
-import '../pulseGlow/PulseGlow.css';
 import VideoModal from '../video/VideoModal';
 import NotFound from '../notFound/NotFound';
 import { getProjects } from './projects';
@@ -25,13 +24,6 @@ const splitHighlight = (text) => {
     const body = match[2].trim();
     return { title: match[1].trim(), body: body.charAt(0).toUpperCase() + body.slice(1) };
 };
-
-const PulseLink = ({ children }) => (
-    <Link className="warning-glow pulse-glow__word" to="/portfolio/shellty-pulse/">
-        <span className="pulse-glow__halo" data-text={children} aria-hidden="true" />
-        {children}
-    </Link>
-);
 
 const ProjectPage = () => {
     const { slug } = useParams();
@@ -154,11 +146,6 @@ const ProjectPage = () => {
                             <h1 className="project-page__title" itemProp="name">{project.title}</h1>
                             <p className="project-hero__goal">{project.goal}</p>
                             <ProjectActions project={project} t={t} onVideo={openVideo} />
-                            {project.wakeDemo && (
-                                <p className="project-demo-note">
-                                    <Trans i18nKey="portfolio.demoWake" components={{ pulse: <PulseLink /> }} />
-                                </p>
-                            )}
                             {(project.coverVideo || project.videoOverlay?.src) && control}
                         </div>
                         <div className="project-hero__image">

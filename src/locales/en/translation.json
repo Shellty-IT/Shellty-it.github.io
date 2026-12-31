@@ -395,7 +395,6 @@
     "animateIconAria": "Transform the briefcase into a monitor with the Shellty logo",
     "sub": "Selected personal and client projects",
     "title": "Portfolio",
-    "demoWake": "The demo may take a moment to start. You can wake it up with <pulse>Shellty Pulse</pulse>.",
     "results_one": "{{count}} project",
     "results_other": "{{count}} projects",
     "actions": {

@@ -254,7 +254,6 @@
     "animateIconAria": "Zamień walizkę w monitor z logo Shellty",
     "sub": "Wybrane projekty i realizacje dla klientów",
     "title": "Portfolio",
-    "demoWake": "Uruchomienie dema może chwilę potrwać. Możesz je wybudzić przez <pulse>Shellty Pulse</pulse>.",
     "results_one": "{{count}} projekt",
     "results_few": "{{count}} projekty",
     "results_many": "{{count}} projektów",
