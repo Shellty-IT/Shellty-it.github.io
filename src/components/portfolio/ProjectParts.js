@@ -77,9 +77,15 @@ const VideoWithPoster = ({ src, poster, overlay, alt, onReady, onError, onPoster
         }
 
         const startRatio = 0.25;
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) video.pause();
-            else if (entry.intersectionRatio >= startRatio && video.paused) play();
+        const observer = new IntersectionObserver((entries) => {
+            for (let i = entries.length - 1; i >= 0; i--) {
+                const entry = entries[i];
+                if (!entry.isIntersecting) return video.pause();
+                if (entry.intersectionRatio >= startRatio) {
+                    if (video.paused) play();
+                    return;
+                }
+            }
         }, { threshold: [0, startRatio] });
         observer.observe(video);
         return () => {

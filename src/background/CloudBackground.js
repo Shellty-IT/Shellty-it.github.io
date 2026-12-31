@@ -15,18 +15,18 @@ function createMeshWorker(canvas) {
 
 const CloudBackground = () => {
     const wrapperRef = useRef(null);
-    const canvasRef = useRef(null);
 
     useEffect(() => {
         const wrapper = wrapperRef.current;
-        const canvas = canvasRef.current;
-        if (!wrapper || !canvas) return;
+        if (!wrapper) return;
+        let canvas = document.createElement('canvas');
+        canvas.className = 'cloud-bg-canvas';
+        wrapper.appendChild(canvas);
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let visible = true;
         let paused = false;
         let canGrab = false;
-        let started = false;
         let send = () => {};
         let stop = () => {};
 
@@ -53,7 +53,6 @@ const CloudBackground = () => {
         });
 
         const startLocal = () => {
-            started = true;
             let cancelled = false;
             stop = () => { cancelled = true; };
             import('./meshEngine').then(({ createMeshHost }) => {
@@ -67,22 +66,39 @@ const CloudBackground = () => {
 
         const worker = createMeshWorker(canvas);
         if (worker) {
-            stop = () => worker.terminate();
+            let transferred = false;
+            stop = () => {
+                worker.onerror = null;
+                worker.onmessage = null;
+                worker.terminate();
+            };
+            const recover = () => {
+                stop();
+                send = () => {};
+                canGrab = false;
+                setDragging(false);
+                if (transferred) {
+                    const replacement = canvas.cloneNode(false);
+                    canvas.replaceWith(replacement);
+                    canvas = replacement;
+                }
+                startLocal();
+            };
             worker.onmessage = ({ data }) => {
                 if (data.type !== 'ready') {
                     onReply(data);
                     return;
                 }
-                started = true;
-                const offscreen = canvas.transferControlToOffscreen();
-                send = (msg) => worker.postMessage(msg);
-                worker.postMessage(initMessage(offscreen), [offscreen]);
+                try {
+                    const offscreen = canvas.transferControlToOffscreen();
+                    transferred = true;
+                    worker.postMessage(initMessage(offscreen), [offscreen]);
+                    send = (msg) => worker.postMessage(msg);
+                } catch {
+                    recover();
+                }
             };
-            worker.onerror = () => {
-                if (started) return;
-                worker.terminate();
-                startLocal();
-            };
+            worker.onerror = recover;
         } else {
             startLocal();
         }
@@ -151,6 +167,8 @@ const CloudBackground = () => {
             window.removeEventListener('pointercancel', onPointerRelease);
             window.removeEventListener('pointerleave', onPointerLeave);
             stop();
+            setDragging(false);
+            canvas.remove();
         };
     }, []);
 
@@ -159,7 +177,6 @@ const CloudBackground = () => {
             <div className="cloud-bg-grid-mask">
                 <div className="cloud-bg-grid" />
             </div>
-            <canvas ref={canvasRef} className="cloud-bg-canvas" />
         </div>
     );
 };

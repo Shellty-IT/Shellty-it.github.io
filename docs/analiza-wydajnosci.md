@@ -1,5 +1,81 @@
 # Płynność i niezawodność strony Shellty
 
+## Wyniki wdrożenia
+
+Punktem odniesienia była kopia katalogu z chwili rozpoczęcia prac. Dla portfolio porównałem wersje z takim samym układem kart, już po niezależnej zmianie tekstów. Porównania modułów izolują wskazane funkcje, a pomiary całej strony obejmują łącznie zmiany włączone w danej kompilacji. W żadnym z etapów nie zmniejszyłem liczby cząstek, liczby warstw, rozdzielczości, czasu animacji ani jakości filmów. Pozostawiłem istniejące progi adaptacyjne tła.
+
+### 1. Silnik cząstek
+
+[Silnik](../src/components/contact/profileParticles.js) oblicza różnice współrzędnych, rozmiaru i przepływu raz na zmianę modelu. Pełne obliczenia fizyki omija na dotychczasowych warunkach spoczynku. Dane wierzchołków nadal trafiają do WebGL jednym ciągłym zapisem. Eksperymenty ze zmianą formatu danych i z pomijaniem interpolacji po osiągnięciu celu nie pokazały powtarzalnej korzyści przy pracy kursora.
+
+W izolowanym teście w Chrome przy CPU ×1 odtwarzałem 175 wywołań na fazę z tym samym zegarem i wejściem. Poniżej mediany trzech prób. Na czas tego pomiaru wyłączyłem w skrypcie pomiarowym wysyłkę bufora i wywołania rysowania. Osobno sprawdziłem obraz z aktywnym WebGL.
+
+| Faza | Suma czasu JS przed → po | p95 wywołania przed → po |
+|---|---:|---:|
+| Pierwsza forma | 1301 → 902 ms | 10,9 → 8,8 ms |
+| Zmiana modelu | 1019 → 880 ms | 10,8 → 9,2 ms |
+| Ruch kursora i przerwanie przejścia | 1769 → 1562 ms | 13,7 → 13,9 ms |
+
+Koszt całej sekwencji spadł w trzech przypadkach. Przy ruchu kursora p95 nie poprawiło się. Same te pomiary nie określają FPS.
+
+### 2. Otwarcie logo
+
+Punkty gotowego modelu powstają od razu we właściwej pozycji. Inicjalizacja pól zmiennoprzecinkowych przez `-0` ograniczyła jednorazowy koszt pierwszego zapisu wartości ułamkowych w testowanym Chrome. Dodanie `+ 0` przy zapisie do bufora przywraca dodatnie zero. Efekt wydajnościowy tej reprezentacji zależy od silnika JS. W próbie z poprzedniej tabeli mediana inicjalizacji spadła ze 156,1 do 77,8 ms, a czas przygotowania dwóch map z 37,2 do 31,8 ms. [Normalizacja wektorów](../src/components/sectionIcon/particleModel.js) korzysta z dokładnego kwadratu całkowitych różnic kanałów. Dla wszystkich 261 121 par z zakresu od −255 do 255 obie metody dały takie same zaokrąglone bajty.
+
+#### Pomiary całej strony
+
+Chrome 159 na Intel UHD, lokalna kompilacja produkcyjna, okno 1366 × 768, DPR 1. Rejestrację rAF zaczynałem przed kliknięciem. Okna miały 3,45 s dla otwarcia i 2,6 s dla kolejnego kliknięcia. Porównanie dotyczy rytmu wywołań głównego dokumentu. Liczba klatek faktycznie wyświetlonych przez monitor może być inna.
+
+W każdej serii przy CPU ×4 wykonałem po pięć naprzemiennych prób obu kompilacji. Druga sesja rozpoczęła się od wersji po zmianach, przy innym obciążeniu i innym rytmie odświeżania. Tabela pokazuje mediany osobno dla każdej sesji. Pomiary CPU ×1 to pojedyncze pary.
+
+| Scena | rAF [Hz] przed → po | p95 [ms] przed → po | Najdłuższe zadanie [ms] przed → po | Odstępy >25 ms przed → po |
+|---|---:|---:|---:|---:|
+| Otwarcie ×1 | 52,5 → 57,7 | 16,9 → 16,8 | 143 → 104 | 3% → 1% |
+| Zmiana modelu ×1 | 59,6 → 60,0 | 16,8 → 16,8 | 0 → 0 | 1% → 0% |
+| Otwarcie ×4, seria 1 | 19,4 → 26,7 | 100,2 → 66,6 | 739 → 378 | 58% → 70% |
+| Zmiana modelu ×4, seria 1 | 27,9 → 23,2 | 50,1 → 66,7 | 113 → 162 | 78% → 83% |
+| Otwarcie ×4, seria 2 | 11,3 → 18,2 | 406,4 → 104,0 | 1006 → 466 | 78% → 81% |
+| Zmiana modelu ×4, seria 2 | 19,0 → 22,3 | 79,5 → 72,4 | 171 → 89 | 84% → 84% |
+
+**W obu seriach skróciła się najdłuższa blokada otwarcia.** Łączny czas ponad 50 ms w długich zadaniach przy otwarciu spadł z 1179 do 342 ms oraz z 1674 do 706 ms. Zero w tabeli oznacza brak zadania trwającego co najmniej 50 ms. Udział przerw ponad 25 ms przy ×4 wzrósł. Miara ta liczy każdą przerwę raz, niezależnie od jej długości. W drugiej animacji wynik zmieniał kierunek między sesjami. Kryterium powtarzalnej poprawy p95 i udziału opóźnionych klatek dla tej animacji pozostaje niespełnione.
+
+Czas od początku pomiaru do wykrycia gotowego canvasa w rAF wyniósł 282 → 200 ms przy ×1 oraz 750 → 769 ms i 929 → 955 ms przy ×4. Dlatego nie zakładam szybszego pojawienia się logo na każdym urządzeniu. Przy ×4 po 700 ms najechania najdłuższe zadanie skróciło się z 1078 do 582 ms, a po fokusie i Enterze z 1052 do 545 ms. W tych pojedynczych próbach gotowość canvasa była o 65 ms późniejsza. To wskaźnik pośredni, bez pomiaru czasu prezentacji na monitorze.
+
+### 3. Odzyskiwanie logo i tła
+
+- Po wymuszeniu utraty WebGL poprzednio znikały oba obrazy i canvas. Teraz [logo](../src/components/home/LogoHologram.js) pokazuje dotychczasową grafikę, a po odzyskaniu kontekstu odtwarza wybraną formę. Zamykana projekcja pozostaje zamknięta. Sprawdziłem utratę przy otwieraniu, zmianie modelu i zamykaniu.
+- Przy wyjątku podczas transferu [tło](../src/background/CloudBackground.js) pozostawało z buforem 300 × 150. Teraz działa lokalnie przy 1366 × 768 oraz po zmianie rozmiaru do 1150 × 640. Sprawdziłem też brak workera i jego błąd po przekazaniu canvasa. Po takim błędzie działa jeden element zastępczy z tym samym silnikiem.
+- W zwykłym stanie strony głównej przed i po zmianach uzyskałem 60,0 Hz i p95 16,8 ms w jednej parze prób. Korzyścią tego etapu jest odzyskanie obrazu po awarii.
+
+### 4. Planety
+
+[Scena](../src/components/contact/planetScene.js) sprawdza budżet pracy także przed rozpoczęciem zadania i utworzeniem bufora. Przy ograniczonym ruchu przeglądarka dostaje czas między partiami, a kompletna scena zastępuje istniejące ikony po rysowaniu. Zmiana trasy przerywa dalszą pracę. Podstawowa ścieżka używa `scheduler.yield()`. Gdy go brakuje, `MessageChannel` pozwala uniknąć zwłoki serii timerów.
+
+| Izolowany start statycznej sceny, CPU ×4, mediany z 3 prób | Przed | Po |
+|---|---:|---:|
+| Najdłuższe zadanie | 1877 ms | 238 ms |
+| Czas do pierwszego wywołania rysowania | 1840 ms | 1853 ms |
+
+Wszystkie sześć odczytów obrazu po ustaleniu czasu dało tę samą sumę kontrolną. Limit 5 ms dotyczy dzielenia pracy. Pojedyncze operacje, zwłaszcza wytworzenie tekstury lądów, nadal mogą trwać dłużej. W oknie 1200 × 155 sekcja o wysokości 876,3 px wcześniej nie wychodziła z fazy pyłu. Po zmianie po 6,6 s była już uformowana. Próg jest liczony względem wysokości okna tylko wtedy, gdy dotychczasowe 30% wysokości sekcji się w nim nie mieści. Pełnoekranowy pył nadal działa przed odsłonięciem sekcji.
+
+### 5. Portfolio
+
+[Test regresji](../src/components/portfolio/ProjectParts.test.js) przed poprawką pokazał, że przy dostarczeniu widoczności 50% i wyjścia w jednym powiadomieniu film zaczynał się pobierać i odtwarzać. Teraz [odtwarzacz](../src/components/portfolio/ProjectParts.js) stosuje ostatnie zdarzenie rozstrzygające o starcie lub pauzie. Zachowuje wymagane 25% do startu oraz odtwarzanie przy częściowym wyjściu. W tym teście liczba zbędnych wywołań `play()` spadła z 1 do 0.
+
+W próbach z rejestrowaniem śladu i liczników wideo nie widziałem odtwarzania poza oknem po ustabilizowaniu widoku. W Chrome i Edge w trybie headless przy dwóch widocznych filmach przed i po zmianie p95 rAF wyniosło 8,1 ms i żaden film nie zgubił klatki w badanym oknie 1,75 s. Po przewinięciu i w próbie z lokalnym filmem w drugiej karcie licznik zgubionych klatek na stronie również pozostał zerowy. W trakcie samego przewijania klatki nadal wypadały. Liczba widocznych kart i obciążenie w trakcie śledzenia zmieniały się. Te dane nie dowodzą wzrostu FPS portfolio.
+
+W osobnym oknie Chrome przy dwóch filmach p95 rAF zmieniło się z 8,1 na 16,0 ms, a podczas przewijania ze 109,7 na 100,2 ms. Po ustawieniu tej samej pozycji przewinięcia sześć filmów dało p95 8,2 ms w obu wersjach. Z dodatkowym odtwarzaniem w innej karcie było to 8,2 → 8,1 ms. Pojedyncze próby częściowo nakładały się na testy awarii, więc traktuję te liczby jako diagnostyczne.
+
+### Kontrola obrazu i stabilności
+
+- Przy tym samym ziarnie losowania, zegarze i ścieżce kursora porównałem po 27 klatek hologramu, walizki i koperty. Dla tych 81 klatek zgadzały się skróty danych wierzchołków i odczytów pikseli WebGL. Zgadzały się też obie mapy. W dodatkowej próbie z modelami logo użytymi jako ikona jeden odczyt pikseli różnił się przy zgodnym buforze. Powtórzenie nie wykazało różnicy. Przyczyna pojedynczej rozbieżności pozostaje nieustalona.
+- Po każdym z pięciu cykli strona główna → portfolio → projekt → kontakt → strona główna wróciły trzy elementy canvas, jedno obserwowane wywołanie rAF oczekujące na wykonanie oraz zerowy bilans nowych buforów WebGL. Po wymuszeniu odśmiecania sterta JS wynosiła około 9–10 MiB. Test nie mierzy całej pamięci GPU ani pamięci workera.
+- Bez WebGL2 pozostały widoczne logo i cztery ikony kontaktowe. Sprawdziłem szybkie klikanie, zmianę języka na angielski, zmianę rozmiaru okna i powrót z ograniczonego ruchu. Przy wyłączonym `scheduler` pojedyncza próba planet dała 2506 → 253 ms najdłuższego zadania i 2453 → 2393 ms do pierwszego rysowania, z identycznym odczytem obrazu.
+- Przeszło 141 testów w 20 zestawach, kompilacja produkcyjna kopii bieżącego katalogu i walidacja 23 stron SEO, map witryny oraz 404. Do walidacji SEO portfolio wprowadziłem sprawdzenie opisu oraz liczby pozycji listy projektów po niezależnym usunięciu akapitu wstępnego. Pozostałe strony zachowały poprzednią kontrolę.
+- Sprawdzone sceny nie obejmują wszystkich faz, wielkości okna, innych GPU ani fizycznego słabszego komputera. Symulacja wolniejszego CPU nie pozwala obiecać stałych 60 FPS.
+
+## Analiza sprzed wdrożenia
+
 **Zacząłbym od pierwszego kliknięcia logo i przejść między modelami.** Przy czterokrotnym spowolnieniu CPU ponad 60% odstępów między wywołaniami animacji przekroczyło 25 ms podczas zmiany kształtu. Po ustabilizowaniu tej samej sceny rytm wracał do około 60 Hz. Dwa odtworzone błędy inicjalizacji i utraty grafiki warto naprawić osobno, żeby dało się jednoznacznie ocenić wynik każdej optymalizacji.
 
 ## Co i jak zmierzyłem
@@ -101,4 +177,4 @@ Wyniki potwierdzają zależność od odtwarzania i interakcji. Nie rozstrzygają
 - `npm run build` w kopii projektu zakończyło się pomyślnie, łącznie z walidacją 23 stron SEO, map witryny i 404. Narzędzia zgłosiły ostrzeżenia dotyczące danych Browserslist i przestarzałego API Node.
 - `npm test -- --watchAll=false --runInBand` w trybie CI zakończyło się powodzeniem. Przeszło 139 testów w 19 zestawach. Test okładek ostrzega o braku instancji i18next. Testy komponentów nie potwierdzają płynności renderowania WebGL.
 - Pomiary objęły lokalny frontend, bez zewnętrznych usług, fizycznego telefonu, drugiej przeglądarki, rzeczywistego obciążenia wieloma kartami i testu na drugim komputerze. Widok 390 × 844 był zmianą rozmiaru okna. Najważniejsze wyniki wymagają potwierdzenia na urządzeniu docelowym.
-- Dokument opisuje plan. Kod aplikacji i materiały wizualne pozostają bez zmian. Nie ma jeszcze pomiarów po optymalizacji ani porównania obrazów między wersjami.
+- Powyższy plan i jego pomiary przedstawiają stan wyjściowy. [Wyniki wdrożenia](#wyniki-wdrożenia) otwierają dokument.

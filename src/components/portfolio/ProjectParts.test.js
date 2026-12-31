@@ -10,7 +10,7 @@ beforeEach(() => {
     jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     global.IntersectionObserver = jest.fn(function (callback) {
-        intersect = ratio => callback([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]);
+        intersect = (...ratios) => callback(ratios.map(ratio => ({ isIntersecting: ratio > 0, intersectionRatio: ratio })));
         this.observe = jest.fn();
         this.disconnect = jest.fn();
     });
@@ -39,6 +39,19 @@ test('loads the poster first, plays inline when visible and resumes after scroll
     expect(video.pause).toHaveBeenCalledTimes(1);
     intersect(1);
     expect(video.play).toHaveBeenCalledTimes(2);
+});
+
+test('keeps the cover paused when it enters and exits in a single observer callback', () => {
+    const { container } = render(<ProjectCover project={project} alt="" />);
+    const video = container.querySelector('video');
+    intersect(0.5, 0);
+    expect(video.play).not.toHaveBeenCalled();
+    expect(video).not.toHaveAttribute('src');
+    intersect(0, 0.6, 0.08);
+    expect(video.play).toHaveBeenCalledTimes(1);
+    intersect(0.5, 0, 0.08);
+    expect(video.play).toHaveBeenCalledTimes(1);
+    expect(video.pause).toHaveBeenCalledTimes(2);
 });
 
 test('keeps the localized image if an overlay fails', () => {
