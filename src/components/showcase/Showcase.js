@@ -39,6 +39,23 @@ const projects = [
 const projectPaths = new Map(Object.entries(metadata.routes).map(([path, page]) => [page.project, path]));
 const last = projects.length - 1;
 
+function Orbit() {
+    return (
+        <svg className="scene__orbit" viewBox="0 0 200 200" fill="none">
+            <defs>
+                <linearGradient id="showcase-orbit" gradientUnits="userSpaceOnUse" x1="8.92" y1="57.53" x2="100" y2="-.5">
+                    <stop stopColor="currentColor" stopOpacity="0" />
+                    <stop offset="98.5%" stopColor="currentColor" />
+                    <stop offset="100%" stopColor="white" />
+                </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="109" transform="rotate(-90 100 100)" pathLength="360"
+                    stroke="currentColor" strokeDasharray=".45 3.55" strokeWidth="2.06" opacity=".46" />
+            <path d="M8.92 57.53 A100.5 100.5 0 0 1 100 -.5" stroke="url(#showcase-orbit)" />
+        </svg>
+    );
+}
+
 function Scene({ project }) {
     const { t } = useTranslation();
     const [view, setView] = useState(0);
@@ -47,7 +64,7 @@ function Scene({ project }) {
     return (
         <div className="scene">
             <div className="scene__art" aria-hidden="true">
-                <div className="scene__orbit" />
+                <Orbit />
                 {id === 'shelltyCMS' && <img className="scene__globe" src={globe} alt="" loading="lazy" />}
                 <img key={view} className="scene__object" src={images[view]} alt="" loading="lazy" />
                 {id === 'tomiForno' && <>

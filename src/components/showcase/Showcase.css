@@ -245,29 +245,13 @@
 .scene__orbit {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--tone);
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
     transform: rotate(calc(220deg + var(--shift) * 250deg));
-}
-
-.scene__orbit::before,
-.scene__orbit::after {
-    content: "";
-    position: absolute;
-    border-radius: inherit;
-}
-
-.scene__orbit::before {
-    inset: -5%;
-    background: repeating-conic-gradient(var(--tone) 0deg .45deg, transparent .45deg 4deg);
-    mask: radial-gradient(closest-side, transparent 98%, black 98.25%);
-    opacity: .46;
-}
-
-.scene__orbit::after {
-    inset: -2px;
-    background: conic-gradient(transparent 295deg, var(--tone) 359deg, white 360deg);
-    mask: radial-gradient(closest-side, transparent 99%, black 99%);
 }
 
 [data-project=tomiForno] .scene__object {
