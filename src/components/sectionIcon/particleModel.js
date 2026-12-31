@@ -28,7 +28,7 @@ export async function loadField(url) {
             const at = y * stride + x * 4;
             const dx = data[x < size - 1 ? at + 4 : at] - data[x > 0 ? at - 4 : at];
             const dy = data[at + below] - data[at - above];
-            const length = Math.hypot(dx, dy) || 1;
+            const length = Math.sqrt(dx * dx + dy * dy) || 1;
             data[at + 3] = data[at + 1];
             data[at + 1] = Math.round((dx / length + 1) * 127.5);
             data[at + 2] = Math.round((dy / length + 1) * 127.5);

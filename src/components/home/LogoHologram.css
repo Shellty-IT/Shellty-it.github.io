@@ -31,7 +31,7 @@
     opacity: 1;
 }
 
-.logo-hologram--projected .hero-logo img {
+.logo-hologram--projected:has(canvas[data-ready]) .hero-logo img {
     visibility: hidden;
     opacity: 0;
 }

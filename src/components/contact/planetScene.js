@@ -406,9 +406,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         return { vertices, buffer, states, count, current: 0 };
     }
 
-    function build(budget) {
-        const limit = performance.now() + budget;
+    function build() {
+        const limit = performance.now() + BUILD_BUDGET;
         while (clouds.length < jobs.length) {
+            if (performance.now() >= limit) return;
             job ??= jobs[clouds.length]();
             const total = job.data.length / STRIDE;
             while (job.done < total) {
@@ -419,6 +420,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
                 for (let i = 8; i < STRIDE; i++) job.data[at + i] = Math.random();
                 job.done++;
             }
+            if (performance.now() >= limit) return;
             clouds.push(createCloud(job.data, !still));
             job = null;
         }
@@ -452,9 +454,15 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     }
 
     function resize() {
+        if (still && clouds.length < jobs.length) return;
         measure();
-        if (still) draw(performance.now());
-        else schedule();
+        if (still) {
+            draw(performance.now());
+            if (size.width) canvas.dataset.ready = 'true';
+        } else {
+            if (!revealed) observeStage();
+            schedule();
+        }
     }
 
     function schedule() {
@@ -565,7 +573,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
             }
             if (clouds[i]) drawCloud(clouds[i], worlds[i].age > 0 ? undefined : DUST);
         }
-        if (clouds.length < jobs.length) build(BUILD_BUDGET);
+        if (clouds.length < jobs.length) build();
         schedule();
     }
 
@@ -583,39 +591,76 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const listeners = new AbortController();
     const options = { signal: listeners.signal, passive: true };
     const stage = canvas.parentElement;
-    const observer = new IntersectionObserver(entries => {
-        const entry = entries[entries.length - 1];
-        visible = entry.isIntersecting;
-        if (entry.intersectionRatio >= REVEAL_RATIO) revealed = true;
-        previous = performance.now();
-        schedule();
-    }, { threshold: [0, REVEAL_RATIO] });
+    let observer;
+    let revealThreshold;
+    function observeStage() {
+        const fraction = window.innerHeight / stage.getBoundingClientRect().height;
+        const threshold = fraction < REVEAL_RATIO ? fraction * REVEAL_RATIO : REVEAL_RATIO;
+        if (threshold === revealThreshold) return;
+        revealThreshold = threshold;
+        observer?.disconnect();
+        observer = new IntersectionObserver(entries => {
+            const entry = entries[entries.length - 1];
+            visible = entry.isIntersecting;
+            if (visible && entry.intersectionRatio >= threshold) revealed = true;
+            previous = performance.now();
+            schedule();
+        }, { threshold: [0, threshold] });
+        observer.observe(stage);
+    }
+
+    async function buildStill() {
+        const channel = window.scheduler?.yield ? null : new MessageChannel();
+        try {
+            while (clouds.length < jobs.length) {
+                if (channel) {
+                    await new Promise(resolve => {
+                        channel.port1.onmessage = resolve;
+                        channel.port2.postMessage(null);
+                    });
+                } else {
+                    await window.scheduler.yield();
+                }
+                if (listeners.signal.aborted) return;
+                build();
+            }
+            resize();
+        } finally {
+            channel?.port1.close();
+            channel?.port2.close();
+        }
+    }
+
     const sizeObserver = new ResizeObserver(resize);
 
     function stop() {
         cancelAnimationFrame(frame);
         listeners.abort();
-        observer.disconnect();
+        observer?.disconnect();
         sizeObserver.disconnect();
         visible = false;
         delete canvas.dataset.free;
         delete canvas.dataset.ready;
     }
 
+    canvas.addEventListener('webglcontextlost', stop, options);
     if (still) {
-        build(Infinity);
+        buildStill().catch(error => {
+            stop();
+            console.error(error);
+        });
     } else {
-        observer.observe(stage);
+        observeStage();
         stage.addEventListener('pointermove', locatePointer, options);
         stage.addEventListener('pointerdown', locatePointer, options);
         stage.addEventListener('pointerleave', releasePointer, options);
         stage.addEventListener('pointercancel', releasePointer, options);
+        canvas.dataset.ready = 'true';
+        canvas.dataset.free = 'true';
     }
-    canvas.addEventListener('webglcontextlost', stop, options);
-    canvas.dataset.ready = 'true';
-    if (!still) canvas.dataset.free = 'true';
     sizeObserver.observe(stage);
     sizeObserver.observe(canvas);
+    window.addEventListener('resize', resize, options);
 
     return {
         hover(index) {

@@ -54,6 +54,8 @@ export default function LogoHologram() {
 
         let resources;
         let particles;
+        const surface = canvas.current;
+        let contextLost = false;
         let form = 0;
         let opening = false;
         let timer;
@@ -77,19 +79,25 @@ export default function LogoHologram() {
         const open = async () => {
             const [{ createHologram }, fields, ...models] = await prepare();
             if (signal.aborted) return;
-            particles = createHologram(canvas.current, models, fields);
+            if (!contextLost) particles = createHologram(surface, models, fields);
+        };
+
+        const dispose = () => {
+            particles?.destroy();
+            particles = null;
         };
 
         const close = () => {
             setIsProjected(false);
-            timer = setTimeout(() => {
-                particles.destroy();
-                particles = null;
-            }, FADE_MS);
+            timer = setTimeout(dispose, FADE_MS);
         };
 
-        const showNext = async () => {
+        const project = async (next) => {
             if (opening) return;
+            if (contextLost) {
+                toggleGlow();
+                return;
+            }
             clearTimeout(timer);
             if (!particles) {
                 opening = true;
@@ -106,7 +114,7 @@ export default function LogoHologram() {
                     return;
                 }
             }
-            form = (form + 1) % (HOLOGRAMS.length + 1);
+            form = next;
             if (form === 0) {
                 particles.select(0);
                 timer = setTimeout(close, particles.morphDuration);
@@ -116,13 +124,25 @@ export default function LogoHologram() {
             }
         };
 
+        surface.addEventListener('webglcontextlost', event => {
+            event.preventDefault();
+            contextLost = true;
+            clearTimeout(timer);
+            setIsProjected(false);
+            dispose();
+        }, { signal });
+        surface.addEventListener('webglcontextrestored', () => {
+            contextLost = false;
+            if (form) project(form);
+        }, { signal });
+
         listen('pointerenter', preload);
         listen('focus', preload);
-        listen('click', showNext);
+        listen('click', () => project((form + 1) % (HOLOGRAMS.length + 1)));
         return () => {
             listeners.abort();
             clearTimeout(timer);
-            particles?.destroy();
+            dispose();
             setIsProjected(false);
         };
     }, [reduced]);
