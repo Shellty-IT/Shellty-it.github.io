@@ -1,4 +1,4 @@
-import { createProgram } from '../sectionIcon/particleWebGL';
+import { linkProgram, programsReady } from '../sectionIcon/particleWebGL';
 import { smooth } from './profileParticles';
 import { KIND, LAND_FIT, WORLDS, buildIcon, buildRoute, createIconMask, drawLands } from './planetShapes';
 
@@ -331,19 +331,27 @@ void main() {
     color = (mix(air, vec4(ground, 1.), disc * mix(.6, .97, whole))) * ready;
 }`;
 
-export function createPlanetScene(canvas, globes, { still = false } = {}) {
-    if (!window.Path2D || !window.WebGL2RenderingContext) return null;
+export async function createPlanetScene(canvas, globes, { still = false, signal = new AbortController().signal } = {}) {
+    if (signal.aborted || !window.Path2D || !window.WebGL2RenderingContext) return null;
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
     if (!gl) return null;
-    const points = createProgram(gl, VERTEX, FRAGMENT, ['v_state']);
-    if (!points) return null;
-    const bodies = createProgram(gl, BODY_VERTEX, BODY_FRAGMENT);
-    if (!bodies) {
-        gl.deleteProgram(points);
-        return null;
+    const points = linkProgram(gl, VERTEX, FRAGMENT, ['v_state']);
+    const bodies = linkProgram(gl, BODY_VERTEX, BODY_FRAGMENT);
+    gl.flush();
+    const icons = globes.map(globe => globe.querySelector('svg'));
+    let lands, ready = false;
+    try {
+        lands = await drawLands(icons, signal);
+        if (!lands) return null;
+        ready = await programsReady(gl, [points, bodies], signal);
+        if (!ready) return null;
+    } finally {
+        if (!ready) {
+            gl.deleteProgram(points);
+            gl.deleteProgram(bodies);
+        }
     }
 
-    const icons = globes.map(globe => globe.querySelector('svg'));
     const worlds = globes.map((_, i) => ({
         x: 0, y: 0, radius: 1, spin: i * 1.3, hover: 0, age: still ? FORMED : -i * STAGGER, stirred: 0,
     }));
@@ -377,7 +385,6 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     const [[, bodyUniforms], [, uniforms]] = programs;
 
     const texture = gl.createTexture();
-    const lands = drawLands(icons);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, lands.width, lands.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, lands.data);
     for (const [name, value] of [
@@ -386,7 +393,7 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
     ]) gl.texParameteri(gl.TEXTURE_2D, name, value);
 
     const amount = globes[0].clientWidth / 2 < COMPACT_RADIUS ? COMPACT : FULL;
-    const samplers = WORLDS.map(({ create }) => create());
+    const samplers = [];
     const jobs = icons.map((icon, owner) => () => {
         const extras = buildIcon(createIconMask(icon), amount.icon);
         if (owner + 1 < WORLDS.length) extras.push(...buildRoute(owner + 1));
@@ -440,6 +447,10 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
 
     function build() {
         const limit = performance.now() + BUILD_BUDGET;
+        while (samplers.length < WORLDS.length) {
+            samplers.push(WORLDS[samplers.length].create());
+            if (performance.now() >= limit) return;
+        }
         while (clouds.length < jobs.length) {
             if (performance.now() >= limit) return;
             job ??= jobs[clouds.length]();
@@ -447,7 +458,8 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
             while (job.done < total) {
                 if (job.done % 64 === 0 && performance.now() > limit) return;
                 const at = job.done * STRIDE;
-                job.data.set(job.done < job.surface ? samplers[job.owner]() : job.extras[job.done - job.surface], at);
+                const point = job.done < job.surface ? samplers[job.owner]() : job.extras[job.done - job.surface];
+                for (let i = 0; i < 7; i++) job.data[at + i] = point[i];
                 job.data[at + 7] = job.owner;
                 for (let i = 8; i < STRIDE; i++) job.data[at + i] = Math.random();
                 job.done++;
@@ -603,6 +615,11 @@ export function createPlanetScene(canvas, globes, { still = false } = {}) {
         frame = 0;
         if (!size.width) return;
         advance(now);
+        if (!clouds.length) {
+            build();
+            schedule();
+            return;
+        }
         gl.clear(gl.COLOR_BUFFER_BIT);
         for (const [program, at] of programs) {
             gl.useProgram(program);

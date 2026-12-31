@@ -21,10 +21,19 @@ export default function SocialPlanets() {
 
     useEffect(() => {
         if (!window.IntersectionObserver || !window.ResizeObserver) return;
-        scene.current = createPlanetScene(
-            canvas.current, [...list.current.querySelectorAll('.planet__globe')], { still: reduced },
-        );
+        const controller = new AbortController();
+        const { signal } = controller;
+        const surface = canvas.current;
+        surface.addEventListener('webglcontextlost', () => controller.abort(), { signal });
+        const globes = [...list.current.querySelectorAll('.planet__globe')];
+        createPlanetScene(surface, globes, { still: reduced, signal }).then(result => {
+            if (signal.aborted) result?.destroy();
+            else scene.current = result;
+        }).catch(error => {
+            if (!signal.aborted) console.error(error);
+        });
         return () => {
+            controller.abort();
             scene.current?.destroy();
             scene.current = null;
         };

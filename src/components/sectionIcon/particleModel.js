@@ -37,15 +37,15 @@ export async function loadField(url) {
     return { size, data };
 }
 
-export function decodeModel(buffer, count) {
+export function decodeModel(buffer, count, start = 0) {
     const total = buffer.byteLength / BYTES;
     if (!total || !Number.isInteger(total)) throw new Error('Invalid particle model length');
     const positions = new Uint32Array(buffer, 0, total);
     const normals = new Int8Array(buffer, total * 4, total * 2);
     const lights = new Uint8Array(buffer, total * 6, total);
     const views = new Uint8Array(buffer, total * 7, total * 2);
-    const points = new Array(Math.min(count, total));
-    for (let i = 0; i < points.length; i++) {
+    const points = new Array(Math.min(count, Math.max(0, total - start)));
+    for (let i = start; i < start + points.length; i++) {
         let nx = normals[i * 2] / 127;
         let ny = normals[i * 2 + 1] / 127;
         const nz = 1 - Math.abs(nx) - Math.abs(ny);
@@ -56,7 +56,7 @@ export function decodeModel(buffer, count) {
         }
         const faced = normals[i * 2] !== UNFACED;
         const length = faced ? Math.sqrt(nx * nx + ny * ny + nz * nz) : 1;
-        points[i] = {
+        points[i - start] = {
             x: unpack(positions[i], 11), y: unpack(positions[i] >>> 11, 11), z: unpack(positions[i] >>> 22, 10),
             normalX: faced ? nx / length : 0,
             normalY: faced ? ny / length : 0,

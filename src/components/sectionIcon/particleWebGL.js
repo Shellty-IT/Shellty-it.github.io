@@ -16,7 +16,7 @@ void main() {
     color = texture(glow, uv);
 }`;
 
-export function createProgram(gl, vertex, fragment, captured) {
+export function linkProgram(gl, vertex, fragment, captured) {
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
         const shader = gl.createShader(type);
@@ -27,13 +27,32 @@ export function createProgram(gl, vertex, fragment, captured) {
     }
     if (captured) gl.transformFeedbackVaryings(program, captured, gl.INTERLEAVED_ATTRIBS);
     gl.linkProgram(program);
+    return program;
+}
+
+export async function programsReady(gl, programs, signal) {
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    while (!signal.aborted && !gl.isContextLost()) {
+        if (!parallel || programs.every(program => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))) {
+            return programs.every(program => gl.getProgramParameter(program, gl.LINK_STATUS));
+        }
+        await new Promise(resolve => setTimeout(resolve, 4));
+    }
+    return false;
+}
+
+export function createProgram(gl, vertex, fragment) {
+    const program = linkProgram(gl, vertex, fragment);
     if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
     gl.deleteProgram(program);
     return null;
 }
 
-export function createGlowLayer(gl) {
-    const program = createProgram(gl, VERTEX, FRAGMENT);
+export function linkGlowProgram(gl) {
+    return linkProgram(gl, VERTEX, FRAGMENT);
+}
+
+export function createGlowLayer(gl, program = createProgram(gl, VERTEX, FRAGMENT)) {
     if (!program) return null;
     const target = gl.createFramebuffer();
     const texture = gl.createTexture();

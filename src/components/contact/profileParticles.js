@@ -1,4 +1,4 @@
-import { createGlowLayer, createProgram } from '../sectionIcon/particleWebGL';
+import { createGlowLayer, createProgram, linkGlowProgram, linkProgram, programsReady } from '../sectionIcon/particleWebGL';
 
 const SIDE = 164;
 const MASK = 328;
@@ -8,6 +8,8 @@ const GLOW = .11;
 const MIN_COUNT = 9000;
 const FLOAT_ZERO = -0;
 const MAX_COUNT = 30000;
+const HOLOGRAM_BATCH = 2048;
+const PREPARATION_BUDGET = 6;
 const REST_YAW = -.06;
 const REST_PITCH = -.045;
 const MODEL_PITCH = -.14;
@@ -424,12 +426,15 @@ class Particle {
         this.targetLight = target.light;
         this.flowDelta = target.flow - 1;
     }
+
+    flip() {
+        this.x = -this.x;
+        this.z = -this.z;
+        this.halfTurns++;
+    }
 }
 
-export function createProfileParticles(canvas, icons, {
-    glass = true, fill = FILL, density = DENSITY, glow = GLOW, sample = sampleVolume,
-    twofold = [], formed = false, sway = 0, swayPeriod = SWAY_PERIOD, minCount = MIN_COUNT, maxCount = MAX_COUNT, fields = [], physics = 'walled',
-} = {}) {
+function particleLayout(canvas, { fill = FILL, density = DENSITY, minCount = MIN_COUNT, maxCount = MAX_COUNT, physics }) {
     if (!window.Path2D || !window.WebGL2RenderingContext || !window.ResizeObserver) return null;
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
     if (!gl) return null;
@@ -438,17 +443,150 @@ export function createProfileParticles(canvas, icons, {
     if (!span) return null;
     const wanted = Math.round(Math.max(minCount, Math.min(maxCount, span * span * density)));
     const copies = physics === 'hologram' && wanted > MAX_COUNT ? 2 : 1;
-    const sampleCount = Math.ceil(wanted / copies);
+    return { gl, stage, copies, sampleCount: Math.ceil(wanted / copies) };
+}
+
+function isTurned(normalX, normalZ, cosY, sinY) {
+    return normalZ * cosY < normalX * sinY;
+}
+
+class ParticleSurface {
+    constructor(count, beams) {
+        this.surfaces = new Float32Array(count * SURFACE_STRIDE);
+        this.glowIndices = new Uint32Array(count * 2);
+        this.beams = beams;
+        this.reset();
+    }
+
+    reset() {
+        this.minX = this.minY = Infinity;
+        this.maxX = this.maxY = -Infinity;
+        this.logoCount = this.glowCount = this.haloCount = 0;
+    }
+
+    include({ target, halfTurns }) {
+        if (!target.logo) return;
+        this.logoCount++;
+        const x = halfTurns % 2 ? -target.x : target.x;
+        this.minX = Math.min(this.minX, x);
+        this.maxX = Math.max(this.maxX, x);
+        this.minY = Math.min(this.minY, target.y);
+        this.maxY = Math.max(this.maxY, target.y);
+    }
+
+    write(points, start, end) {
+        const { minX, maxX, minY, maxY, logoCount, surfaces, glowIndices } = this;
+        const hasLogo = logoCount > 0;
+        const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
+        const logoRadius = Math.max(.001, (maxY - minY) / 2);
+        const auraStride = Math.max(1, Math.ceil(logoCount / AURA_SPRITES));
+        this.auraStride = auraStride;
+        this.auraSize = hasLogo ? Math.min(AURA_LIMIT, (maxX - minX) / 2 * AURA_SIZE) : 0;
+        for (let i = start; i < end; i++) {
+            const { target, halfTurns } = points[i];
+            const { x, y, logo: ring } = target;
+            const side = halfTurns % 2 ? -1 : 1;
+            const at = i * SURFACE_STRIDE;
+            surfaces[at] = target.normalX * side;
+            surfaces[at + 1] = target.normalY;
+            surfaces[at + 2] = target.normalZ * side;
+            surfaces[at + 3] = target.viewCenter + halfTurns * Math.PI;
+            surfaces[at + 4] = target.viewRange;
+            surfaces[at + 5] = !hasLogo ? 0
+                : ring || Math.max(1.02, Math.hypot(x * side - centerX, y - centerY) / logoRadius);
+            const halo = (ring && i % auraStride === 0) || (this.beams && i % BEAM_SPRITES === 0);
+            if (halo) glowIndices[points.length + this.haloCount++] = i;
+            if (halo || i % HEAT_STRIDE === 0) glowIndices[this.glowCount++] = i;
+        }
+    }
+}
+
+export async function createHologramParticles(canvas, models, options, signal) {
+    const layout = particleLayout(canvas, options);
+    if (!layout || signal.aborted) return null;
+    const { gl, sampleCount } = layout;
+    const program = linkProgram(gl, VERTEX, FRAGMENT);
+    const glowProgram = layout.copies > 1 ? linkGlowProgram(gl) : null;
+    gl.flush();
+    let engine;
+    try {
+        const shapes = models.map(() => []);
+        const points = new Array(sampleCount);
+        const surface = new ParticleSurface(sampleCount, options.fields.length > 0);
+        const cosY = Math.cos(REST_YAW), sinY = Math.sin(REST_YAW);
+        let frameStart = -Infinity;
+        const waitForBudget = async () => {
+            if (performance.now() - frameStart >= PREPARATION_BUDGET) {
+                await new Promise(requestAnimationFrame);
+                frameStart = performance.now();
+            }
+        };
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            const length = Math.min(HOLOGRAM_BATCH, sampleCount - start);
+            for (const [index, model] of models.entries()) {
+                const chunk = options.sample(model, length, start);
+                if (chunk.length !== length) throw new Error('Incomplete particle model');
+                shapes[index].push(...chunk);
+            }
+            for (let i = start; i < start + length; i++) {
+                const target = shapes[0][i];
+                const point = new Particle(target, OPEN_RADIUS, .78 + Math.random() * .22, true);
+                if (isTurned(Math.fround(target.normalX), Math.fround(target.normalZ), cosY, sinY)) point.flip();
+                points[i] = point;
+                surface.include(point);
+            }
+        }
+        for (let start = 0; start < sampleCount; start += HOLOGRAM_BATCH) {
+            await waitForBudget();
+            if (signal.aborted) return null;
+            surface.write(points, start, Math.min(start + HOLOGRAM_BATCH, sampleCount));
+        }
+        if (!await programsReady(gl, [program], signal)) return null;
+        const glowReady = glowProgram && await programsReady(gl, [glowProgram], signal);
+        await waitForBudget();
+        if (signal.aborted) return null;
+        if (glowProgram && !glowReady) gl.deleteProgram(glowProgram);
+        engine = mountParticles(canvas, layout, shapes, options, program, {
+            points, surface, glowProgram: glowReady ? glowProgram : null,
+        });
+        await waitForBudget();
+        if (signal.aborted) {
+            engine.destroy();
+            return null;
+        }
+        return engine;
+    } finally {
+        if (!engine) {
+            gl.deleteProgram(program);
+            gl.deleteProgram(glowProgram);
+        }
+    }
+}
+
+export function createProfileParticles(canvas, icons, options = {}) {
+    const layout = particleLayout(canvas, options);
+    if (!layout) return null;
+    const { gl, sampleCount } = layout;
+    const { sample = sampleVolume, physics = 'walled' } = options;
     const shapes = Array.from(icons, icon => sample(icon, sampleCount));
     const count = shapes[0]?.length;
     if (physics !== 'walled' && shapes.some(shape => shape.length !== sampleCount)) {
         throw new Error('Incomplete particle model');
     }
     if (!count || shapes.some(shape => shape.length !== count)) return null;
-    const doubleSided = shapes.map((_, index) => twofold[index] !== false);
-
     const program = createProgram(gl, VERTEX, FRAGMENT);
     if (!program) return null;
+    return mountParticles(canvas, layout, shapes, options, program);
+}
+
+function mountParticles(canvas, { gl, stage, copies }, shapes, {
+    glass = true, fill = FILL, glow = GLOW, sample = sampleVolume,
+    twofold = [], formed = false, sway = 0, swayPeriod = SWAY_PERIOD, fields = [], physics = 'walled',
+}, program, prepared) {
+    const count = shapes[0].length;
+    const doubleSided = shapes.map((_, index) => twofold[index] !== false);
     const glassProgram = glass && createProgram(gl, GLASS_VERTEX, GLASS_FRAGMENT);
     const capProgram = glass && createProgram(gl, CAP_VERTEX, CAP_FRAGMENT);
     if (glass && (!glassProgram || !capProgram)) {
@@ -518,10 +656,10 @@ export function createProfileParticles(canvas, icons, {
     }
 
     resize();
-    if (copies > 1 || physics === 'scattered') glowLayer = createGlowLayer(gl);
+    if (copies > 1 || physics === 'scattered') glowLayer = createGlowLayer(gl, prepared?.glowProgram);
     gl.useProgram(program);
     gl.uniform1f(uniforms.copies, copies);
-    const points = shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1, formed));
+    const points = prepared?.points ?? shapes[0].map(target => new Particle(target, solid ? OPEN_RADIUS : radius, solid ? .78 + Math.random() * .22 : 1, formed));
     const vertices = new Float32Array(count * STRIDE);
 
     gl.bindVertexArray(cloud);
@@ -535,13 +673,11 @@ export function createProfileParticles(canvas, icons, {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, STRIDE * 4, offset * 4);
     });
-    let hasLogo = false;
-    let glowCount = 0;
-    let haloCount = 0;
-    const glowIndices = new Uint32Array(count * 2);
+    const surface = prepared?.surface ?? new ParticleSurface(count, fields.length > 0);
+    const { surfaces, glowIndices } = surface;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glowBuffer);
-    const surfaces = new Float32Array(count * SURFACE_STRIDE);
-    setSurfaces();
+    if (prepared) uploadSurfaces();
+    else setSurfaces();
     [['a_normal', 3, 0], ['a_view', 2, 3], ['a_reach', 1, 5]].forEach(([name, size, offset]) => {
         const location = gl.getAttribLocation(program, name);
         gl.enableVertexAttribArray(location);
@@ -569,7 +705,7 @@ export function createProfileParticles(canvas, icons, {
     let motionStyle = null;
     let started = 0;
     let previous = 0;
-    const created = performance.now();
+    let created = performance.now();
     let spinStart = Infinity;
     let pointer = null;
     let trailX = 0, trailY = 0;
@@ -582,56 +718,26 @@ export function createProfileParticles(canvas, icons, {
     let pitch = restPitch;
     let spread = solid ? 1 : 0;
     let spreadStart = 0;
-    let mirrored = doubleSided[0];
+    let mirrored = !prepared && doubleSided[0];
     let swapped = true;
     let releaseTimer;
     let revealTimer;
 
     function setSurfaces() {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        let logoCount = 0;
-        for (const { target, halfTurns } of points) {
-            if (!target.logo) continue;
-            logoCount++;
-            const x = halfTurns % 2 ? -target.x : target.x;
-            minX = Math.min(minX, x);
-            maxX = Math.max(maxX, x);
-            minY = Math.min(minY, target.y);
-            maxY = Math.max(maxY, target.y);
-        }
-        hasLogo = logoCount > 0;
-        const centerX = (minX + maxX) / 2, centerY = (minY + maxY) / 2;
-        const logoRadius = Math.max(.001, (maxY - minY) / 2);
-        const auraStride = Math.max(1, Math.ceil(logoCount / AURA_SPRITES));
-        glowCount = 0;
-        haloCount = 0;
-        for (let i = 0; i < count; i++) {
-            const { target, halfTurns } = points[i];
-            const { x, y, logo: ring } = target;
-            const side = halfTurns % 2 ? -1 : 1;
-            const at = i * SURFACE_STRIDE;
-            surfaces[at] = target.normalX * side;
-            surfaces[at + 1] = target.normalY;
-            surfaces[at + 2] = target.normalZ * side;
-            surfaces[at + 3] = target.viewCenter + halfTurns * Math.PI;
-            surfaces[at + 4] = target.viewRange;
-            surfaces[at + 5] = !hasLogo ? 0
-                : ring || Math.max(1.02, Math.hypot(x * side - centerX, y - centerY) / logoRadius);
-            const halo = (ring && i % auraStride === 0) || (fields.length && i % BEAM_SPRITES === 0);
-            if (halo) glowIndices[count + haloCount++] = i;
-            if (halo || i % HEAT_STRIDE === 0) glowIndices[glowCount++] = i;
-        }
+        surface.reset();
+        for (const point of points) surface.include(point);
+        surface.write(points, 0, count);
+        uploadSurfaces();
+    }
+
+    function uploadSurfaces() {
+        const { glowCount, haloCount, auraSize, auraStride } = surface;
         gl.useProgram(program);
-        const auraSize = hasLogo ? Math.min(AURA_LIMIT, (maxX - minX) / 2 * AURA_SIZE) : 0;
         gl.uniform2f(uniforms.aura, auraSize, auraStride);
         glowIndices.copyWithin(glowCount, count, count + haloCount);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, glowIndices, gl.STATIC_DRAW, 0, glowCount + haloCount);
         gl.bindBuffer(gl.ARRAY_BUFFER, surfaceBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, surfaces, gl.DYNAMIC_DRAW);
-    }
-
-    function isTurned(normalX, normalZ, cosY, sinY) {
-        return normalZ * cosY < normalX * sinY;
     }
 
     function unfold(now) {
@@ -641,10 +747,7 @@ export function createProfileParticles(canvas, icons, {
         for (let i = 0; i < count; i++) {
             const at = i * SURFACE_STRIDE;
             if (!isTurned(surfaces[at], surfaces[at + 2], cosY, sinY)) continue;
-            const p = points[i];
-            p.x = -p.x;
-            p.z = -p.z;
-            p.halfTurns++;
+            points[i].flip();
         }
         setSurfaces();
         mirrored = false;
@@ -697,6 +800,10 @@ export function createProfileParticles(canvas, icons, {
 
     function select(index, burst = false) {
         if (listeners.signal.aborted) return;
+        if (!observer) {
+            created = performance.now();
+            activate();
+        }
         if (solid) {
             clearTimeout(revealTimer);
             morph(index);
@@ -950,12 +1057,13 @@ export function createProfileParticles(canvas, icons, {
         const pulse = lit < PULSE_PERIOD / 2 ? lit : (lit - PULSE_PERIOD / 2) % PULSE_PERIOD;
         gl.uniform1f(uniforms.pulse, pulse / 1000);
         gl.drawArraysInstanced(gl.POINTS, 0, count, copies * (current > .02 ? STREAM_LAYERS : 2));
-        if (peakHeat > HEAT_THRESHOLD || (hasLogo && spread < 1)) {
+        if (peakHeat > HEAT_THRESHOLD || (surface.logoCount && spread < 1)) {
             gl.blendEquation(gl.FUNC_ADD);
             gl.blendFunc(gl.ONE, gl.ONE);
             if (glowLayer) gl.uniform1f(uniforms.scale, extent.scale * PIXEL_RATIO * glowLayer.begin());
             gl.uniform1f(uniforms.glow, glow);
             const heated = Math.fround(peakHeat * warmth) >= Math.fround(HEAT_THRESHOLD);
+            const { glowCount, haloCount } = surface;
             const offset = heated ? 0 : glowCount * glowIndices.BYTES_PER_ELEMENT;
             gl.drawElements(gl.POINTS, heated ? glowCount : haloCount, gl.UNSIGNED_INT, offset);
             gl.uniform1f(uniforms.glow, 0);
@@ -1015,12 +1123,10 @@ export function createProfileParticles(canvas, icons, {
         observer.observe(stage);
     }
 
-    observeStage();
     const sizeObserver = new ResizeObserver(() => {
         resize();
         observeStage();
     });
-    sizeObserver.observe(stage);
 
     function wake(next) {
         pointer = next;
@@ -1062,7 +1168,7 @@ export function createProfileParticles(canvas, icons, {
         clearTimeout(releaseTimer);
         clearTimeout(revealTimer);
         cancelAnimationFrame(frame);
-        observer.disconnect();
+        observer?.disconnect();
         sizeObserver.disconnect();
         listeners.abort();
         visible = false;
@@ -1071,23 +1177,28 @@ export function createProfileParticles(canvas, icons, {
 
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
-    stage.addEventListener('pointermove', move, options);
-    stage.addEventListener('pointerdown', move, options);
-    stage.addEventListener('pointerup', releaseTouch, options);
-    if (physics === 'scattered') {
-        window.addEventListener('resize', observeStage, options);
-        window.addEventListener('pointermove', follow, options);
-        document.documentElement.addEventListener('pointerleave', reset, options);
-    } else {
-        stage.addEventListener('pointerleave', reset, options);
-    }
-    stage.addEventListener('pointercancel', reset, options);
     canvas.addEventListener('webglcontextlost', stop, options);
-    if (formed) {
-        spread = 0;
-        form(FORMED);
+    function activate() {
+        observeStage();
+        sizeObserver.observe(stage);
+        stage.addEventListener('pointermove', move, options);
+        stage.addEventListener('pointerdown', move, options);
+        stage.addEventListener('pointerup', releaseTouch, options);
+        if (physics === 'scattered') {
+            window.addEventListener('resize', observeStage, options);
+            window.addEventListener('pointermove', follow, options);
+            document.documentElement.addEventListener('pointerleave', reset, options);
+        } else {
+            stage.addEventListener('pointerleave', reset, options);
+        }
+        stage.addEventListener('pointercancel', reset, options);
+        if (formed) {
+            spread = 0;
+            form(FORMED);
+        }
+        canvas.dataset.ready = 'true';
     }
-    canvas.dataset.ready = 'true';
+    if (!prepared) activate();
 
     return {
         select,

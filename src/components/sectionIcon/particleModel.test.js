@@ -30,6 +30,11 @@ test('keeps unfaced particles and limits the sample to the available points', ()
     });
 });
 
+test('decodes consecutive batches in the same order as the complete model', () => {
+    expect([...decodeModel(model, 1), ...decodeModel(model, 4, 1)]).toEqual(decodeModel(model, 2));
+    expect(decodeModel(model, 1, 2)).toEqual([]);
+});
+
 test.each([0, 1, 8, 10, 17])('rejects a %i byte model before reading misaligned attributes', length => {
     expect(() => decodeModel(model.slice(0, length), 2)).toThrow(/invalid particle model/i);
 });

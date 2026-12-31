@@ -57,7 +57,9 @@ export default function LogoHologram() {
         const surface = canvas.current;
         let contextLost = false;
         let form = 0;
-        let opening = false;
+        let preparation;
+        let opening;
+        let previewTimer;
         let timer;
 
         const prepare = () => {
@@ -72,17 +74,35 @@ export default function LogoHologram() {
             return resources;
         };
 
-        const preload = () => prepare().catch(error => {
-            if (!signal.aborted) console.error(error);
-        });
+        const build = async (controller) => {
+            try {
+                const [{ createHologram }, fields, ...models] = await prepare();
+                if (controller.signal.aborted) return;
+                const result = await createHologram(surface, models, fields, controller.signal);
+                if (controller.signal.aborted) result?.destroy();
+                else particles = result;
+            } catch (error) {
+                if (!controller.signal.aborted) console.error(error);
+            } finally {
+                if (preparation?.controller === controller) preparation = null;
+            }
+        };
 
-        const open = async () => {
-            const [{ createHologram }, fields, ...models] = await prepare();
-            if (signal.aborted) return;
-            if (!contextLost) particles = createHologram(surface, models, fields);
+        const preload = () => {
+            if (contextLost || particles) return;
+            if (!preparation) {
+                const controller = new AbortController();
+                preparation = { controller, promise: build(controller) };
+            }
+            return preparation.promise;
         };
 
         const dispose = () => {
+            preparation?.controller.abort();
+            preparation = null;
+            clearTimeout(previewTimer);
+            previewTimer = null;
+            opening = null;
             particles?.destroy();
             particles = null;
         };
@@ -99,16 +119,14 @@ export default function LogoHologram() {
                 return;
             }
             clearTimeout(timer);
+            clearTimeout(previewTimer);
+            previewTimer = null;
             if (!particles) {
-                opening = true;
-                try {
-                    await open();
-                } catch (error) {
-                    if (!signal.aborted) console.error(error);
-                } finally {
-                    opening = false;
-                }
-                if (signal.aborted) return;
+                const pending = preload();
+                opening = pending;
+                await pending;
+                if (opening !== pending) return;
+                opening = null;
                 if (!particles) {
                     toggleGlow();
                     return;
@@ -136,8 +154,17 @@ export default function LogoHologram() {
             if (form) project(form);
         }, { signal });
 
-        listen('pointerenter', preload);
-        listen('focus', preload);
+        const preview = () => {
+            if (contextLost || particles || preparation) return;
+            preload();
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(dispose, 5000);
+        };
+        window.addEventListener('resize', () => {
+            if (previewTimer) dispose();
+        }, { signal });
+        listen('pointerenter', preview);
+        listen('focus', preview);
         listen('click', () => project((form + 1) % (HOLOGRAMS.length + 1)));
         return () => {
             listeners.abort();

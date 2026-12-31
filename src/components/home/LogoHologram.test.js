@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import LogoHologram from './LogoHologram';
 import { createHologram } from './hologram';
@@ -19,6 +19,52 @@ afterEach(() => {
     delete window.matchMedia;
     delete window.IntersectionObserver;
     delete window.WebGL2RenderingContext;
+});
+
+test('prepares on focus without projecting and reuses the result on click', async () => {
+    const { getByRole, container } = render(<LogoHologram />);
+    const button = getByRole('button');
+    fireEvent.focus(button);
+    await waitFor(() => expect(createHologram).toHaveBeenCalledTimes(1));
+    const engine = createHologram.mock.results[0].value;
+    expect(engine.select).not.toHaveBeenCalled();
+    expect(container.firstChild).not.toHaveClass('logo-hologram--projected');
+    fireEvent.click(button);
+    await waitFor(() => expect(engine.select).toHaveBeenCalledWith(0));
+    expect(createHologram).toHaveBeenCalledTimes(1);
+    expect(container.firstChild).toHaveClass('logo-hologram--projected');
+});
+
+test('discards an unused preview when the viewport changes', async () => {
+    const { getByRole } = render(<LogoHologram />);
+    const button = getByRole('button');
+    fireEvent.focus(button);
+    await waitFor(() => expect(createHologram).toHaveBeenCalledTimes(1));
+    const preview = createHologram.mock.results[0].value;
+    fireEvent.resize(window);
+    expect(preview.destroy).toHaveBeenCalledTimes(1);
+    fireEvent.click(button);
+    await waitFor(() => expect(createHologram).toHaveBeenCalledTimes(2));
+    expect(preview.select).not.toHaveBeenCalled();
+});
+
+test('shares one opening across rapid clicks and cancels it on unmount', async () => {
+    let finish;
+    createHologram.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const { getByRole, unmount } = render(<LogoHologram />);
+    const button = getByRole('button');
+    fireEvent.click(button);
+    await waitFor(() => expect(createHologram).toHaveBeenCalledTimes(1));
+    const signal = createHologram.mock.calls[0][3];
+    fireEvent.click(button);
+    expect(createHologram).toHaveBeenCalledTimes(1);
+    expect(signal.aborted).toBe(false);
+    unmount();
+    expect(signal.aborted).toBe(true);
+    const engine = { select: jest.fn(), destroy: jest.fn() };
+    await act(async () => finish(engine));
+    expect(engine.select).not.toHaveBeenCalled();
+    expect(engine.destroy).toHaveBeenCalledTimes(1);
 });
 
 test('restores the selected model after context loss and leaves a closing hologram closed', async () => {

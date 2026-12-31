@@ -207,12 +207,19 @@ function drawEarth() {
 function traceShores() {
     const onSeam = ([longitude, latitude]) => Math.abs(longitude) === 180 || latitude === -90;
     let length = 0;
-    const edges = SHORES.flatMap(shore => shore.map((from, i) => [from, shore[(i + 1) % shore.length]]))
-        .filter(([from, to]) => !(onSeam(from) && onSeam(to)))
-        .map(([from, to]) => {
-            length += separation(onEarth(from), onEarth(to));
-            return { from, to, until: length };
-        });
+    const edges = [];
+    for (const shore of SHORES) {
+        let start = onEarth(shore[0]);
+        for (let i = 0; i < shore.length; i++) {
+            const from = shore[i], to = shore[(i + 1) % shore.length];
+            const end = onEarth(to);
+            if (!onSeam(from) || !onSeam(to)) {
+                length += separation(start, end);
+                edges.push({ from, to, until: length });
+            }
+            start = end;
+        }
+    }
     return () => {
         const at = random() * length, t = random();
         let low = 0, high = edges.length - 1;
@@ -306,11 +313,14 @@ function drawIcon(ctx, svg, fit, { clearing, plate } = {}) {
     }
 }
 
-export function drawLands(icons) {
+export async function drawLands(icons, signal) {
     const height = MASK * 2;
     const ctx = maskContext(height);
     const lands = new Uint8Array(MASK * height * 4);
-    icons.forEach((svg, channel) => {
+    for (const [channel, svg] of icons.entries()) {
+        if (window.scheduler?.yield) await window.scheduler.yield();
+        else await new Promise(resolve => setTimeout(resolve, 0));
+        if (signal.aborted) return null;
         ctx.clearRect(0, 0, MASK, height);
         ctx.save();
         drawIcon(ctx, svg, LAND_FIT);
@@ -318,7 +328,7 @@ export function drawLands(icons) {
         ctx.restore();
         const { data } = ctx.getImageData(0, 0, MASK, height);
         for (let i = 0; i < data.length; i += 4) lands[i + channel] = data[i + 3];
-    });
+    }
     return { data: lands, width: MASK, height };
 }
 
