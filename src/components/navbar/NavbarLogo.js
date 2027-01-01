@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import GlowIcon from '../glowIcon/GlowIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useWebGLCanvas } from '../../hooks/useWebGLCanvas';
-import { decodeModel, loadModel } from '../sectionIcon/particleModel';
+import { loadModel } from '../sectionIcon/particleModel';
 import homeIcon from '../../assets/icons/home/home.webp';
 import homeGlow from '../../assets/icons/home/home_glow.webp';
 import logoModel from '../../assets/logo/particles/navbar.bin';
@@ -18,15 +18,16 @@ export default function NavbarLogo() {
         const loading = new AbortController();
         let particles;
         const load = async () => {
-            const [{ createProfileParticles }, points] = await Promise.all([
-                import('../contact/profileParticles'),
+            const [{ createParticles }, model] = await Promise.all([
+                import('../sectionIcon/particleEngine'),
                 loadModel(logoModel, loading.signal),
             ]);
             if (loading.signal.aborted) return;
-            particles = createProfileParticles(canvas.current, [points], {
-                glass: false, fill: 1, density: 1.4, minCount: 1500, glow: .035,
-                sample: decodeModel, formed: true, sway: .32,
-            });
+            const engine = await createParticles(canvas.current, [model], {
+                density: 1.4, minCount: 1500, physics: 'walled', formed: true, sway: .32,
+            }, loading.signal);
+            if (loading.signal.aborted) engine?.destroy();
+            else particles = engine;
         };
         load().catch(error => {
             if (!loading.signal.aborted) console.error(error);

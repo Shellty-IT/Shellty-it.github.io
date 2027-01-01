@@ -1,5 +1,6 @@
+import { smooth } from '../../utils/smooth';
+import { TURBULENCE } from '../sectionIcon/particleShaders';
 import { linkProgram, programsReady } from '../sectionIcon/particleWebGL';
-import { smooth } from './profileParticles';
 import { KIND, LAND_FIT, WORLDS, buildIcon, buildRoute, createIconMask, drawLands } from './planetShapes';
 
 const TAU = Math.PI * 2;
@@ -23,11 +24,11 @@ const GLOW = .32;
 const GLOW_STRIDE = 7;
 const TEAR_FROM = .35;
 const TEAR_FULL = 1.1;
-const REST = 2500;
+const REST = 3600;
 const SWEEP_REACH = 2.25;
 const WOUNDS = 8;
 const WOUND_GAP = 18;
-const HEALING = 480;
+const HEALING = 620;
 const MOON_SPEED = .34;
 const MOON_REACH = 1.56;
 
@@ -81,6 +82,7 @@ flat out vec4 v_color;
 flat out vec4 v_occluder;
 out vec4 v_state;
 ${POSE}
+${TURBULENCE}
 vec3 ramp(float light) {
     vec3 tint = mix(vec3(.03, .2, .42), vec3(.05, .52, .8), smoothstep(.0, .42, light));
     tint = mix(tint, vec3(.2, .8, .98), smoothstep(.42, .85, light));
@@ -205,7 +207,7 @@ void main() {
     vec2 shift = a_state.xy, speed = a_state.zw;
     if (u_step != 0. && !satellite && kind != ${KIND.route}) {
         float loose = kind == ${KIND.icon} ? .4 : kind == ${KIND.surface} ? .85 : 1.3;
-        float tension = (kind == ${KIND.icon} ? .0065 : .0045) * (.85 + .3 * a_seed.y);
+        float tension = (kind == ${KIND.icon} ? .0056 : .0042) * (.75 + .5 * a_seed.y);
         vec2 gap = u_cursor.xy - place - shift;
         gap -= u_sweep * clamp(dot(gap, u_sweep) / max(.001, dot(u_sweep, u_sweep)), 0., 1.);
         float near = smoothstep(0., .7, 1. - dot(gap, gap) / (reach * reach));
@@ -213,15 +215,19 @@ void main() {
         float turn = a_seed.y * ${TAU};
         vec2 thrown = u_heading * (.45 + .75 * a_seed.x) + vec2(cos(turn), sin(turn)) * .26;
         speed += (thrown * .0095 * state.w - speed) * hold;
-        speed = (speed - shift * tension * tension * u_step) * exp(-2. * tension * u_step);
-        shift += speed * u_step;
+        vec3 eddy = turbulence(vec3((place - planet.xy + shift) / state.w * 3.4, a_seed.x), u_time);
+        speed += eddy.xy * .4 * tension * tension * length(shift) * u_step;
+        vec2 pace = speed + shift * tension;
+        float settling = exp(-tension * u_step);
+        shift = (shift + pace * u_step) * settling;
+        speed = (speed - pace * tension * u_step) * settling;
     }
     v_state = vec4(shift, speed);
     place += shift + away / max(1., length(away)) * 17. * push * push;
     float flown = length(shift) / state.w;
     float haze = smoothstep(.1, .9, flown);
-    light += push * .5 + min(.45, length(speed) / state.w * 60.) * (1. - haze) - .3 * haze;
-    shown *= mix(1., .5, haze) * (1. - smoothstep(.8, 1.4, flown));
+    light += push * .5 + min(.8, length(speed) / state.w * 110.) * (1. - .5 * haze) - .2 * haze;
+    shown *= mix(1., .65, haze) * (1. - smoothstep(.9, 1.6, flown));
 
     if (shown < .02 || light < .03) return;
     float dots = max(1., 1.32 * size * (.75 + .5 * a_seed.y)) * grown;

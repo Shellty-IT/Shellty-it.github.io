@@ -10,7 +10,6 @@ jest.mock('./hologram', () => ({ createHologram: jest.fn() }));
 
 beforeEach(() => {
     window.matchMedia = () => ({ matches: false });
-    window.Path2D = jest.fn();
     window.IntersectionObserver = jest.fn();
     window.ResizeObserver = jest.fn();
     window.WebGL2RenderingContext = jest.fn();
@@ -19,7 +18,6 @@ beforeEach(() => {
 
 afterEach(() => {
     delete window.matchMedia;
-    delete window.Path2D;
     delete window.IntersectionObserver;
     delete window.ResizeObserver;
     delete window.WebGL2RenderingContext;

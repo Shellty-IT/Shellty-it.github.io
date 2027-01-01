@@ -1,6 +1,8 @@
 const RANGE = 96;
 const BYTES = 9;
 const UNFACED = -128;
+export const POINT_STRIDE = 10;
+export const REACH = 7;
 const unpack = (value, bits) => ((value & (1 << bits) - 1) / ((1 << bits) - 1) * 2 - 1) * RANGE;
 
 export async function loadModel(url, signal) {
@@ -37,15 +39,16 @@ export async function loadField(url) {
     return { size, data };
 }
 
-export function decodeModel(buffer, count, start = 0) {
+export function decodeModel(buffer, count) {
     const total = buffer.byteLength / BYTES;
     if (!total || !Number.isInteger(total)) throw new Error('Invalid particle model length');
+    if (total < count) throw new Error('Incomplete particle model');
     const positions = new Uint32Array(buffer, 0, total);
     const normals = new Int8Array(buffer, total * 4, total * 2);
     const lights = new Uint8Array(buffer, total * 6, total);
     const views = new Uint8Array(buffer, total * 7, total * 2);
-    const points = new Array(Math.min(count, Math.max(0, total - start)));
-    for (let i = start; i < start + points.length; i++) {
+    const points = new Float32Array(count * POINT_STRIDE);
+    for (let i = 0; i < count; i++) {
         let nx = normals[i * 2] / 127;
         let ny = normals[i * 2 + 1] / 127;
         const nz = 1 - Math.abs(nx) - Math.abs(ny);
@@ -54,17 +57,20 @@ export function decodeModel(buffer, count, start = 0) {
             nx = (1 - Math.abs(ny)) * (nx < 0 ? -1 : 1);
             ny = (1 - Math.abs(originalX)) * (ny < 0 ? -1 : 1);
         }
-        const faced = normals[i * 2] !== UNFACED;
-        const length = faced ? Math.sqrt(nx * nx + ny * ny + nz * nz) : 1;
-        points[i - start] = {
-            x: unpack(positions[i], 11), y: unpack(positions[i] >>> 11, 11), z: unpack(positions[i] >>> 22, 10),
-            normalX: faced ? nx / length : 0,
-            normalY: faced ? ny / length : 0,
-            normalZ: faced ? nz / length : 0,
-            viewCenter: views[i * 2] / 128 * Math.PI,
-            viewRange: views[i * 2 + 1] / 200 * Math.PI,
-            light: lights[i] / 200, logo: (lights[i] & 7) / 7, size: .62, flow: .08,
-        };
+        const at = i * POINT_STRIDE;
+        points[at] = unpack(positions[i], 11);
+        points[at + 1] = unpack(positions[i] >>> 11, 11);
+        points[at + 2] = unpack(positions[i] >>> 22, 10);
+        points[at + 3] = lights[i] / 200;
+        if (normals[i * 2] !== UNFACED) {
+            const length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+            points[at + 4] = nx / length;
+            points[at + 5] = ny / length;
+            points[at + 6] = nz / length;
+        }
+        points[at + REACH] = (lights[i] & 7) / 7;
+        points[at + 8] = views[i * 2] / 128 * Math.PI;
+        points[at + 9] = views[i * 2 + 1] / 200 * Math.PI;
     }
     return points;
 }

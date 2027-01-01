@@ -1,10 +1,10 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import ParticleIcon from './ParticleIcon';
-import { createProfileParticles } from '../contact/profileParticles';
+import { createParticles } from './particleEngine';
 import { loadModel } from './particleModel';
 
-jest.mock('../contact/profileParticles', () => ({ createProfileParticles: jest.fn() }));
+jest.mock('./particleEngine', () => ({ createParticles: jest.fn() }));
 jest.mock('./particleModel', () => ({ loadModel: jest.fn() }));
 
 const models = [{ url: 'a' }, { url: 'b' }, { url: 'c', twofold: false }];
@@ -15,7 +15,7 @@ beforeEach(() => {
     window.ResizeObserver = jest.fn();
     window.WebGL2RenderingContext = jest.fn();
     loadModel.mockImplementation(async url => url);
-    createProfileParticles.mockImplementation(() => ({ add: jest.fn(), select: jest.fn(), destroy: jest.fn() }));
+    createParticles.mockImplementation(async () => ({ add: jest.fn(), select: jest.fn(), destroy: jest.fn() }));
 });
 
 afterEach(() => {
@@ -34,7 +34,7 @@ test('skips an unavailable model and restores the selected shape after WebGL rec
     });
     const { container, getByRole, unmount } = renderIcon();
     await waitFor(() => expect(loadModel).toHaveBeenCalledTimes(3));
-    const first = createProfileParticles.mock.results[0].value;
+    const first = await createParticles.mock.results[0].value;
     expect(log).toHaveBeenCalledWith(error);
     expect(first.add).toHaveBeenCalledWith('c', false);
     fireEvent.click(getByRole('button'));
@@ -45,14 +45,27 @@ test('skips an unavailable model and restores the selected shape after WebGL rec
     fireEvent(canvas, loss);
     expect(loss.defaultPrevented).toBe(true);
     fireEvent(canvas, new Event('webglcontextrestored'));
-    await waitFor(() => expect(createProfileParticles).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(createParticles).toHaveBeenCalledTimes(2));
     expect(first.destroy).toHaveBeenCalledTimes(1);
-    const restored = createProfileParticles.mock.results[1].value;
-    expect(restored.select).toHaveBeenLastCalledWith(1);
+    const restored = await createParticles.mock.results[1].value;
+    await waitFor(() => expect(restored.select).toHaveBeenLastCalledWith(1));
     fireEvent.click(getByRole('button'));
     expect(restored.select).toHaveBeenLastCalledWith(0);
     unmount();
     expect(restored.destroy).toHaveBeenCalledTimes(1);
+});
+
+test('releases an engine that becomes ready after the icon has been removed', async () => {
+    let finish;
+    createParticles.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const { unmount } = renderIcon();
+    await waitFor(() => expect(createParticles).toHaveBeenCalledTimes(1));
+    unmount();
+    expect(createParticles.mock.calls[0][3].aborted).toBe(true);
+    const late = { add: jest.fn(), select: jest.fn(), destroy: jest.fn() };
+    await act(async () => finish(late));
+    expect(late.destroy).toHaveBeenCalledTimes(1);
+    expect(loadModel).toHaveBeenCalledTimes(1);
 });
 
 test('keeps the image fallback without downloading models when WebGL is unavailable', () => {

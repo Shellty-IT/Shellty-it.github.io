@@ -1,4 +1,4 @@
-import { smooth } from './profileParticles';
+import { smooth } from '../../utils/smooth';
 
 const PLATES = [
     [-22, 87, -3, 99, 0, 100, 32, 80, 33, 78, 24, 63, -2, 54, -7, 54, -12, 59, -12, 72, -21, 84],

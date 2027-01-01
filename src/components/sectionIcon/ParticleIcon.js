@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import SectionIcon from './SectionIcon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useWebGLCanvas } from '../../hooks/useWebGLCanvas';
-import { createProfileParticles } from '../contact/profileParticles';
-import { decodeModel, loadModel } from './particleModel';
+import { createParticles } from './particleEngine';
+import { loadModel } from './particleModel';
 import './ParticleIcon.css';
 
 export default function ParticleIcon({ className, nodes, icon, glow, size, models, label, sway, swayPeriod }) {
@@ -31,10 +31,11 @@ export default function ParticleIcon({ className, nodes, icon, glow, size, model
                     if (particles) {
                         particles.add(points, model.twofold);
                     } else {
-                        particles = createProfileParticles(canvas.current, [points], {
-                            glass: false, fill: 1, density: .45, glow: .035, sample: decodeModel,
-                            twofold: [model.twofold], sway, swayPeriod, physics: 'scattered',
-                        });
+                        const engine = await createParticles(canvas.current, [points], {
+                            density: .45, physics: 'scattered', twofold: [model.twofold], sway, swayPeriod,
+                        }, loading.signal);
+                        if (loading.signal.aborted) engine?.destroy();
+                        else particles = engine;
                         if (!particles) return;
                     }
                     loaded.push(index);

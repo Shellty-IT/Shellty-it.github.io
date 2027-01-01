@@ -47,7 +47,7 @@ export default function LogoHologram() {
             setIsLit(lit => !lit);
         };
 
-        if (reduced || !window.Path2D || !window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) {
+        if (reduced || !window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) {
             listen('click', toggleGlow);
             return () => listeners.abort();
         }
