@@ -1,16 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 
-const NEXT_PHASE = {
-    nodes: { phase: 'forming', delay: 1000 },
-    forming: { phase: 'visible', delay: 1200 },
-};
 const FIRST_PULSE_DELAY = 600;
 const RECURRING_PULSE_START = 3000;
 const PULSE_DURATION = 1600;
 const pulseInterval = () => 6000 + Math.random() * 2000;
 
 /**
- * Fazy ikony nagłówka: hidden → (wejście w viewport) → nodes → forming → visible.
+ * Fazy ikony nagłówka: hidden → (wejście w viewport) → visible.
  * Po pojawieniu się ikona pulsuje klasą `pulseClass` co ~6-8 s.
  */
 export function useIconPhase(pulseClass) {
@@ -20,17 +16,10 @@ export function useIconPhase(pulseClass) {
     useEffect(() => {
         if (iconPhase !== 'hidden') return;
         const observer = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) setIconPhase('nodes');
+            if (entry.isIntersecting) setIconPhase('visible');
         }, { threshold: 0.25 });
         observer.observe(iconRef.current);
         return () => observer.disconnect();
-    }, [iconPhase]);
-
-    useEffect(() => {
-        const next = NEXT_PHASE[iconPhase];
-        if (!next) return;
-        const id = setTimeout(() => setIconPhase(next.phase), next.delay);
-        return () => clearTimeout(id);
     }, [iconPhase]);
 
     useEffect(() => {

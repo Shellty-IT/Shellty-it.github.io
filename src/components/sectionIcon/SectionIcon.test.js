@@ -5,7 +5,6 @@ import SectionIcon from './SectionIcon';
 
 const props = {
     className: 'exp-icon',
-    nodes: [{ id: 0, x: '20%', y: '10%' }],
     icon: 'base.webp',
     glow: 'glow.webp',
 };
@@ -31,19 +30,11 @@ afterEach(() => {
     delete global.IntersectionObserver;
 });
 
-test('preserves the reveal sequence, first pulse and recurring pulse timing', () => {
+test('appears on entering the viewport and keeps the pulse timing', () => {
     const { container } = render(<SectionIcon {...props} />);
     const icon = container.firstChild;
     expect(icon).toHaveClass('section-icon--hidden');
     enterViewport();
-    expect(icon).toHaveClass('section-icon--nodes');
-    advance(999);
-    expect(icon).toHaveClass('section-icon--nodes');
-    advance(1);
-    expect(icon).toHaveClass('section-icon--forming');
-    advance(1199);
-    expect(icon).toHaveClass('section-icon--forming');
-    advance(1);
     expect(icon).toHaveClass('section-icon--visible');
     advance(599);
     expect(icon).not.toHaveClass('section-icon--pulse');
@@ -61,15 +52,14 @@ test('preserves the reveal sequence, first pulse and recurring pulse timing', ()
     expect(icon).toHaveClass('section-icon--pulse');
 });
 
-test('keeps animation updates inside the icon and preserves its images and node positions', () => {
+test('keeps animation updates inside the icon and preserves its images', () => {
     const renderContent = jest.fn(() => <p>Section content</p>);
     function Section() {
         return <><SectionIcon {...props} size="200" />{renderContent()}</>;
     }
     const { container, rerender } = render(<Section />);
     enterViewport();
-    advance(1000);
-    advance(1200);
+    advance(600);
     expect(renderContent).toHaveBeenCalledTimes(1);
     const images = container.querySelectorAll('img');
     expect([...images].map(img => img.getAttribute('src'))).toEqual(['base.webp', 'glow.webp']);
@@ -79,19 +69,16 @@ test('keeps animation updates inside the icon and preserves its images and node 
         expect(img).toHaveAttribute('aria-hidden', 'true');
         expect(img).toHaveAttribute('draggable', 'false');
     }
-    expect(container.querySelector('.section-icon__node')).toHaveStyle({ left: '20%', top: '10%' });
     const count = observers.length;
     rerender(<Section />);
     expect(observers).toHaveLength(count);
     expect(container.firstChild).toHaveClass('section-icon--visible');
 });
 
-test.each([0, 1000, 2200, 2800, 12200])('unmount at %i ms clears animation work', elapsed => {
+test.each([0, 600, 2200, 10000])('unmount at %i ms clears animation work', elapsed => {
     const { unmount } = render(<SectionIcon {...props} />);
     enterViewport();
-    if (elapsed >= 1000) advance(1000);
-    if (elapsed >= 2200) advance(1200);
-    if (elapsed > 2200) advance(elapsed - 2200);
+    advance(elapsed);
     unmount();
     expect(jest.getTimerCount()).toBe(0);
     expect(observers.every(observer => observer.disconnect.mock.calls.length > 0)).toBe(true);

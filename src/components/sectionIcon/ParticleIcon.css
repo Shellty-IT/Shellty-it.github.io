@@ -46,9 +46,10 @@
 }
 
 .particle-icon canvas[data-ready] {
-    animation: sectionIconFloat 4.5s ease-in-out infinite, particle-icon-flash 1.6s 2.2s ease-in-out;
+    animation: sectionIconFloat 4.5s ease-in-out infinite, particle-icon-flash 1.6s 2.5s ease-in-out;
 }
 
+.particle-icon--loading .particle-icon__fallback,
 .particle-icon__stage:has([data-ready]) + .particle-icon__fallback {
     display: none;
 }
@@ -62,7 +63,7 @@
         opacity: 1;
     }
 
-    .particle-icon .particle-icon__fallback :is(.section-icon__img--lit, .section-icon__nodes) {
+    .particle-icon .particle-icon__fallback .section-icon__img--lit {
         display: none;
     }
 }

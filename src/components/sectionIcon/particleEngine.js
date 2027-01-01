@@ -1,7 +1,7 @@
 import { smooth } from '../../utils/smooth';
 import { POINT_STRIDE, decodeModel } from './particleModel';
 import {
-    CAMERA, DUST_RADIUS, FRAGMENT, MOTION_FRAGMENT, MOTION_OUTPUTS, MOTION_VERTEX, SIDE, VERTEX,
+    CAMERA, FRAGMENT, MOTION_FRAGMENT, MOTION_OUTPUTS, MOTION_VERTEX, SIDE, VERTEX,
 } from './particleShaders';
 import { prepareGlow } from './particleShape';
 import { createGlowLayer, linkGlowProgram, linkProgram, programsReady } from './particleWebGL';
@@ -24,7 +24,11 @@ const THROW = 1.65 / 110;
 const STIRRING = .003;
 const AFTERGLOW = 2200;
 const REVEAL_RATIO = .55;
-const REVEAL_DELAY = 350;
+const AVALANCHE = 6.8;
+const ALL_BORN = 1.45;
+const BIRTH_SHARE = .58;
+const CATCH_UP = 400;
+const SCATTER = { x: 205, y: 125, z: 120 };
 const STREAM_LAYERS = 4;
 const STATE_STRIDE = 12;
 const FLOAT_BYTES = 4;
@@ -34,11 +38,12 @@ const PHYSICS = {
     hologram: { speed: .9, pull: .0038, gust: .00002, shine: .2, warmth: 1, fade: 30, haze: 0, detail: 0 },
     scattered: { speed: 1.2, pull: .003, gust: .000022, shine: .2, warmth: .5, fade: 30, haze: 1, detail: 1 },
 };
-const FIRST = { duration: 2100, stagger: .5, swirl: 0, turns: 0, front: [1, 0], ignition: 0 };
+const FIRST = { duration: 2600, stagger: .34, swirl: 0, turns: 0, front: [0, 0], ignition: .5 };
 const MORPH = { duration: 3000, stagger: .34, swirl: 1.15, turns: 2, front: [0, 0], ignition: .5, dissolved: .26, swap: .42, settling: .58 };
 const FLOW = { duration: 2400, stagger: .42, swirl: 1, turns: 1, front: [.5, .5], ignition: .4, dissolved: .2, swap: .4, settling: .62 };
 
 const clamp = value => Math.min(1, Math.max(0, value));
+const avalanche = elapsed => ALL_BORN * Math.expm1(AVALANCHE * clamp(elapsed / BIRTH_SHARE)) / Math.expm1(AVALANCHE);
 
 function measureLayout(stage, { density, minCount = MIN_COUNT, physics }) {
     const span = Math.min(stage.clientWidth, stage.clientHeight);
@@ -59,14 +64,16 @@ function restingState(points) {
     return state;
 }
 
-function dustState(points) {
-    const state = new Float32Array(points.length / POINT_STRIDE * STATE_STRIDE);
-    for (let from = 0, to = 0; to < state.length; from += POINT_STRIDE, to += STATE_STRIDE) {
+function scatteredState(count) {
+    const state = new Float32Array(count * STATE_STRIDE);
+    for (let to = 0; to < state.length; to += STATE_STRIDE) {
         const phase = Math.random() * TAU;
-        const x = (points[from] / SIDE + (Math.random() - .5) * .12) * DUST_RADIUS * 1.8;
-        const wave = Math.sin(x / 42 + Math.floor(phase) * .32);
-        state[to] = x;
-        state[to + 1] = wave * 30 - x * .24 + Math.cos(phase) * (3 + Math.random() ** 3 * 62);
+        const height = Math.random() * 2 - 1;
+        const across = Math.sqrt(1 - height * height);
+        const radius = Math.sqrt(Math.random());
+        state[to] = Math.cos(phase) * across * radius * SCATTER.x;
+        state[to + 1] = height * radius * SCATTER.y;
+        state[to + 2] = Math.sin(phase) * across * radius * SCATTER.z;
     }
     return state;
 }
@@ -84,10 +91,11 @@ export async function createParticles(canvas, models, options, signal) {
     gl.flush();
     let engine;
     try {
-        const shapes = models.map(model => decodeModel(model, layout.count));
-        if (await programsReady(gl, Object.values(programs), signal)) {
-            engine = mountParticles(canvas, gl, layout, shapes, programs, options);
-        }
+        const loading = Promise.all(models);
+        loading.catch(() => {});
+        if (!await programsReady(gl, Object.values(programs), signal)) return null;
+        const shapes = (await loading).map(model => decodeModel(model, layout.count));
+        if (!signal.aborted) engine = mountParticles(canvas, gl, layout, shapes, programs, options);
         return engine ?? null;
     } finally {
         if (!engine) Object.values(programs).forEach(program => gl.deleteProgram(program));
@@ -112,7 +120,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
         'step', 'time', 'pull', 'gust', 'cursor', 'sweep', 'push', 'size',
     ]);
     const cloud = locate(programs.cloud, [
-        'rotation', 'facing', 'twofold', 'extent', 'size', 'heading', 'scale', 'time', 'glow', 'solid', 'dust',
+        'rotation', 'facing', 'twofold', 'extent', 'size', 'heading', 'scale', 'time', 'glow', 'solid', 'dust', 'born',
         'shine', 'warmth', 'pulse', 'aura', 'current', 'copies', 'fade', 'haze', 'detail',
     ]);
 
@@ -151,7 +159,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
         }
     }
 
-    const initial = formed ? restingState(models[0]) : dustState(models[0]);
+    const initial = formed ? restingState(models[0]) : scatteredState(count);
     models.forEach((points, index) => addShape(points, twofold[index]));
     const states = [0, 1].map(() => createBuffer(gl.ARRAY_BUFFER, initial, gl.DYNAMIC_COPY));
     const departure = createBuffer(gl.ARRAY_BUFFER, initial, gl.DYNAMIC_COPY);
@@ -185,6 +193,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
     let started = formed ? -Infinity : Infinity;
     let spread = formed ? 0 : 1;
     let initialSpread = 0;
+    let born = formed ? ALL_BORN : 0;
     let created = performance.now();
     let previous = created;
     let pulseStart = created;
@@ -201,7 +210,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
     const trail = { x: 0, y: 0 };
     let visible = false;
     let frame = 0;
-    let observer, revealThreshold, releaseTimer, revealTimer;
+    let observer, revealThreshold, releaseTimer;
 
     gl.useProgram(programs.motion);
     gl.uniform1f(motion.pull, pull);
@@ -283,7 +292,6 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
     function select(index) {
         if (listeners.signal.aborted) return;
         if (!observer) activate();
-        clearTimeout(revealTimer);
         selected = index;
         form(morphStyle);
         attachShape(motionArrays, shapes[index]);
@@ -317,8 +325,10 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
         const elapsed = clamp((now - started) / style.duration);
         rotation = initialRotation + (style.turns * TAU - initialRotation) * smooth(elapsed);
         if (style === FIRST) {
-            spread = 1 - smooth(elapsed * 2 - 1);
+            spread = 1 - smooth((elapsed - .66) / .34);
+            born = Math.max(born, avalanche(elapsed));
         } else {
+            born = Math.min(ALL_BORN, born + step / CATCH_UP);
             const settled = smooth((elapsed - style.settling) / (1 - style.settling));
             spread = Math.max(initialSpread, smooth(elapsed / style.dissolved)) * (1 - settled);
             if (shown !== selected && elapsed >= style.swap) showShape(selected);
@@ -355,6 +365,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
         gl.uniform1f(cloud.twofold, shapes[shown].twofold);
         gl.uniform1f(cloud.heading, heading % TAU);
         gl.uniform1f(cloud.dust, style === FIRST ? 1 : 0);
+        gl.uniform1f(cloud.born, born);
         gl.uniform1f(cloud.time, time);
     }
 
@@ -423,10 +434,7 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
         if (listeners.signal.aborted) return;
         const entry = entries[entries.length - 1];
         visible = entry.isIntersecting;
-        clearTimeout(revealTimer);
-        if (visible && started === Infinity && entry.intersectionRatio >= revealThreshold) {
-            revealTimer = setTimeout(() => form(FIRST), REVEAL_DELAY);
-        }
+        if (visible && started === Infinity && entry.intersectionRatio >= revealThreshold) form(FIRST);
         schedule();
     }
 
@@ -503,7 +511,6 @@ function mountParticles(canvas, gl, { count, copies }, models, programs, {
 
     function stop() {
         clearTimeout(releaseTimer);
-        clearTimeout(revealTimer);
         cancelAnimationFrame(frame);
         observer?.disconnect();
         sizeObserver.disconnect();

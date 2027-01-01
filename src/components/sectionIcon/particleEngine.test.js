@@ -86,22 +86,36 @@ test('releases every WebGL resource and stops drawing when destroyed', async () 
     expect(frames).toEqual([]);
 });
 
-test('waits for the icon to be visible long enough before forming it', async () => {
+test('starts as soon as the icon is in view and multiplies the particles until all are present', async () => {
     const engine = await createParticles(canvas, [model], scattered, new AbortController().signal);
+    const born = () => context.calls.uniform1f.mock.calls.filter(([location]) => location === 'u_born').pop()[1];
     show(true, .2);
-    jest.advanceTimersByTime(1000);
     runFrame(performance.now() + 5000);
     expect(uniform('u_elapsed')).toEqual([0, 0]);
+    expect(born()).toBe(0);
     show(true, 1);
-    jest.advanceTimersByTime(349);
-    show(false, 0);
-    jest.advanceTimersByTime(1000);
-    runFrame(performance.now());
-    expect(frames).toEqual([]);
+    const start = performance.now();
+    const population = [300, 600, 900, 1200, 5000].map(time => {
+        runFrame(start + time);
+        return born();
+    });
+    const growth = population.slice(0, 4).map((value, i) => value - (population[i - 1] ?? 0));
+    expect(growth).toEqual([...growth].sort((a, b) => a - b));
+    expect(growth[0]).toBeGreaterThan(0);
+    expect(population[4]).toBeGreaterThan(1);
+    expect(uniform('u_elapsed')[0]).toBe(1);
+    engine.destroy();
+});
+
+test('completes the particles when the next model is chosen before the first one has formed', async () => {
+    const engine = await createParticles(canvas, [model, model], scattered, new AbortController().signal);
+    const born = () => context.calls.uniform1f.mock.calls.filter(([location]) => location === 'u_born').pop()[1];
     show(true, 1);
-    jest.advanceTimersByTime(350);
-    runFrame(performance.now() + 5000);
-    expect(uniform('u_elapsed')).toEqual([1, 1]);
+    runFrame(performance.now() + 100);
+    expect(born()).toBeLessThan(.1);
+    engine.select(1);
+    for (let time = 200; time < 1200; time += 40) runFrame(performance.now() + time);
+    expect(born()).toBeGreaterThan(1);
     engine.destroy();
 });
 
@@ -122,6 +136,10 @@ test('keeps a dormant hologram asleep until a model is selected', async () => {
 test('frees the programs when a model is incomplete, fails to link or is no longer needed', async () => {
     const { signal } = new AbortController();
     await expect(createParticles(canvas, [model.slice(9)], scattered, signal)).rejects.toThrow(/incomplete/i);
+    expect([...context.living]).toEqual([]);
+
+    const missing = Promise.reject(new Error('Missing model'));
+    await expect(createParticles(canvas, [missing], scattered, signal)).rejects.toThrow(/missing model/i);
     expect([...context.living]).toEqual([]);
 
     mountStage(false);

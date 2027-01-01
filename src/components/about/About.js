@@ -50,17 +50,6 @@ const ICON_MODELS = [
     { url: helixModel },
 ];
 
-const DNA_STARS = [
-    { id: 0, x: "18%", y: "22%" },
-    { id: 1, x: "72%", y: "15%" },
-    { id: 2, x: "45%", y: "50%" },
-    { id: 3, x: "28%", y: "75%" },
-    { id: 4, x: "80%", y: "65%" },
-    { id: 5, x: "55%", y: "85%" },
-    { id: 6, x: "12%", y: "48%" },
-    { id: 7, x: "88%", y: "38%" },
-];
-
 /* ─── TraitItem ─── */
 const TraitItem = ({ traitKey, icon, iconGlow, isMobile, onMobileTap, t }) => {
     const [hovered, setHovered] = useState(false);
@@ -194,7 +183,6 @@ const About = () => {
                     <ParticleIcon
                         className="dna"
                         label={t('about.animateIconAria')}
-                        nodes={DNA_STARS}
                         icon={aboutIcon}
                         glow={aboutGlow}
                         size="200"

@@ -50,17 +50,6 @@ const ICON_MODELS = [
     { url: networkModel },
     { url: atomModel },
 ];
-const ICON_NODES = [
-    { id: 0, x: "20%", y: "12%" },
-    { id: 1, x: "80%", y: "12%" },
-    { id: 2, x: "10%", y: "42%" },
-    { id: 3, x: "50%", y: "35%" },
-    { id: 4, x: "90%", y: "42%" },
-    { id: 5, x: "25%", y: "72%" },
-    { id: 6, x: "50%", y: "88%" },
-    { id: 7, x: "75%", y: "72%" },
-    { id: 8, x: "50%", y: "55%" },
-];
 
 // ─── Konfiguracja: Tier 1 - core ─────────────────────────────────────────────
 const CORE_SKILLS = [
@@ -172,7 +161,6 @@ const Skills = () => {
                     <ParticleIcon
                         className="sk-icon-wrap"
                         label={t('skills.animateIconAria')}
-                        nodes={ICON_NODES}
                         icon={skillsIcon}
                         glow={skillsGlow}
                         models={ICON_MODELS}

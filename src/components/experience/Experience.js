@@ -68,18 +68,6 @@ const ICON_MODELS = [
     { url: badgeModel },
 ];
 
-const NODE_POINTS = [
-    { id: 0, x: "20%", y: "20%" },
-    { id: 1, x: "50%", y: "10%" },
-    { id: 2, x: "80%", y: "20%" },
-    { id: 3, x: "10%", y: "50%" },
-    { id: 4, x: "50%", y: "50%" },
-    { id: 5, x: "90%", y: "50%" },
-    { id: 6, x: "20%", y: "80%" },
-    { id: 7, x: "50%", y: "90%" },
-    { id: 8, x: "80%", y: "80%" },
-];
-
 const JobItem = ({ job: { key, bulletCount, tags }, collapsible }) => {
     const { t } = useTranslation();
     const [expanded, setExpanded] = useState(false);
@@ -182,7 +170,6 @@ const Experience = () => {
                     <ParticleIcon
                         className="exp-icon"
                         label={t('experience.animateIconAria')}
-                        nodes={NODE_POINTS}
                         icon={experienceIcon}
                         glow={experienceGlow}
                         models={ICON_MODELS}

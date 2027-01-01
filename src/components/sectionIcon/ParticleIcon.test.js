@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import ParticleIcon from './ParticleIcon';
 import { createParticles } from './particleEngine';
 import { loadModel } from './particleModel';
@@ -8,14 +9,14 @@ jest.mock('./particleEngine', () => ({ createParticles: jest.fn() }));
 jest.mock('./particleModel', () => ({ loadModel: jest.fn() }));
 
 const models = [{ url: 'a' }, { url: 'b' }, { url: 'c', twofold: false }];
-const renderIcon = () => render(<ParticleIcon nodes={[]} models={models} label="Next" />);
+const renderIcon = () => render(<ParticleIcon models={models} label="Next" />);
 
 beforeEach(() => {
     window.IntersectionObserver = class { observe() {} disconnect() {} };
     window.ResizeObserver = jest.fn();
     window.WebGL2RenderingContext = jest.fn();
     loadModel.mockImplementation(async url => url);
-    createParticles.mockImplementation(async () => ({ add: jest.fn(), select: jest.fn(), destroy: jest.fn() }));
+    createParticles.mockImplementation(async (canvas, [points]) => await points && ({ add: jest.fn(), select: jest.fn(), destroy: jest.fn() }));
 });
 
 afterEach(() => {
@@ -68,9 +69,20 @@ test('releases an engine that becomes ready after the icon has been removed', as
     expect(loadModel).toHaveBeenCalledTimes(1);
 });
 
+test('shows the image only when the particles cannot be drawn', async () => {
+    let finish;
+    createParticles.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const { container } = renderIcon();
+    expect(container.firstChild).toHaveClass('particle-icon--loading');
+    await act(async () => finish(null));
+    expect(container.firstChild).not.toHaveClass('particle-icon--loading');
+    expect(loadModel).toHaveBeenCalledTimes(1);
+});
+
 test('keeps the image fallback without downloading models when WebGL is unavailable', () => {
     delete window.WebGL2RenderingContext;
     const { container } = renderIcon();
+    expect(container.firstChild).not.toHaveClass('particle-icon--loading');
     expect(container.querySelector('.section-icon__img--base')).not.toBeNull();
     expect(loadModel).not.toHaveBeenCalled();
 });

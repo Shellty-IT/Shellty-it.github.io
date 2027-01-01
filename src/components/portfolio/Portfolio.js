@@ -22,18 +22,6 @@ const ICON_MODELS = [
     { url: briefcaseModel },
     { url: monitorModel, twofold: false },
 ];
-const ICON_NODES = [
-    { id: 0, x: "15%", y: "15%" },
-    { id: 1, x: "50%", y: "8%" },
-    { id: 2, x: "85%", y: "15%" },
-    { id: 3, x: "25%", y: "45%" },
-    { id: 4, x: "75%", y: "45%" },
-    { id: 5, x: "15%", y: "80%" },
-    { id: 6, x: "50%", y: "88%" },
-    { id: 7, x: "85%", y: "80%" },
-    { id: 8, x: "50%", y: "50%" },
-];
-
 const TILE_TECH_LIMIT = 3;
 
 let lastFilter = 'all';
@@ -147,7 +135,6 @@ const Portfolio = () => {
                     <ParticleIcon
                         className="pf-icon"
                         label={t('portfolio.animateIconAria')}
-                        nodes={ICON_NODES}
                         icon={portfolioIcon}
                         glow={portfolioGlow}
                         size="200"

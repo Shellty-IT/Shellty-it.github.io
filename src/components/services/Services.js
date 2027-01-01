@@ -31,18 +31,6 @@ import gearModel from '../../assets/icons/services/gear.bin';
 import { EnvelopeIcon } from '../ctaButton/CtaIcons';
 import showreelThumbnail from '../../assets/thumbnails/services-video.webp';
 
-const NODE_POINTS = [
-    { id: 0, x: '22%', y: '22%' },
-    { id: 1, x: '50%', y: '12%' },
-    { id: 2, x: '78%', y: '22%' },
-    { id: 3, x: '12%', y: '50%' },
-    { id: 4, x: '50%', y: '50%' },
-    { id: 5, x: '88%', y: '50%' },
-    { id: 6, x: '22%', y: '78%' },
-    { id: 7, x: '50%', y: '88%' },
-    { id: 8, x: '78%', y: '78%' },
-];
-
 const CARDS = [
     { Icon: WebsiteIcon, service: 'website' },
     { Icon: WebAppsIcon, service: 'app' },
@@ -129,7 +117,6 @@ const Services = () => {
                     <div className="sec-head-area">
                         <ParticleIcon
                             className="svc-icon-wrap"
-                            nodes={NODE_POINTS}
                             icon={servicesIcon}
                             glow={servicesIcon}
                             models={ICON_MODELS}

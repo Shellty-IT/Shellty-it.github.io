@@ -1,10 +1,10 @@
 export const SIDE = 164;
 export const CAMERA = 920;
-export const DUST_RADIUS = 118;
 export const HEAT_STRIDE = 11;
 export const BEAM_SPRITES = 16;
 export const AURA_SPRITES = 90;
 
+const SNAP = .54;
 const HEAT_THRESHOLD = .035;
 const AURA_POWER = 2.2;
 const FIELD_DEPTH = 16;
@@ -79,6 +79,17 @@ vec3 along(vec3 target, float t, vec4 random) {
     vec3 filaments = turbulence(place * .031, u_time) * 15. + (random.xyz - .5) * 9.;
     return place + (ribbon + filaments) * sin(t * PI) * u_swirl;
 }
+vec3 arriving(vec3 target, vec2 t, vec4 random) {
+    float gathered = smoothstep(.1, .62, t.x);
+    float turn = gathered * 2.4 + t.x * .5;
+    vec3 cloud = a_from * mix(1., .4, gathered);
+    cloud.xz = vec2(cloud.x * cos(turn) + cloud.z * sin(turn), cloud.z * cos(turn) - cloud.x * sin(turn));
+    cloud *= 1. + .5 * gathered * turbulence(a_from * .022 + 3., .5 * u_time);
+    cloud += turbulence(cloud * .026, .6 * u_time) * 24.;
+    float snapped = smoothstep(0., 1., 1. - pow(1. - t.y, 2.2));
+    vec3 filaments = turbulence(cloud * .034, u_time) * 26. + (random.xyz - .5) * 8.;
+    return mix(cloud, target, snapped) + filaments * sin(snapped * PI);
+}
 void main() {
     vec4 random = randomOf(gl_VertexID);
     float side = sideOf(a_normal.xyz);
@@ -87,8 +98,16 @@ void main() {
     float wave = clamp(dot(target.xy, u_front) / ${SIDE}. + .5, 0., 1.);
     float delay = (mix(clump, wave, step(.01, dot(u_front, u_front))) * .8 + random.w * .2) * u_stagger;
     vec2 progress = clamp((u_elapsed - delay) / (1. - u_stagger), 0., 1.);
-    vec3 place = along(target, progress.x, random);
-    vec3 travel = (place - along(target, progress.y, random)) / u_step;
+    vec3 place, before;
+    if (u_dust > 0.) {
+        progress = clamp((u_elapsed - ${SNAP} - .55 * delay) / .24, 0., 1.);
+        place = arriving(target, vec2(u_elapsed.x, progress.x), random);
+        before = arriving(target, vec2(u_elapsed.y, progress.y), random);
+    } else {
+        place = along(target, progress.x, random);
+        before = along(target, progress.y, random);
+    }
+    vec3 travel = (place - before) / u_step;
 
     float formed = progress.x == 0. || progress.x == 1. ? 1. : smoothstep(.75, 1., progress.x);
     formed = mix(formed, progress.x, u_dust);
@@ -115,7 +134,7 @@ void main() {
 
     vec3 pace = speed + shift * pull;
     float settling = exp(-pull * u_step);
-    vec3 before = shift;
+    vec3 lag = shift;
     shift = (shift + pace * u_step) * settling;
     speed = (speed - pace * pull * u_step) * settling;
 
@@ -138,9 +157,9 @@ void main() {
 
     float energy = max(0., dot(abs(speed), vec3(1.)) - .14) * 2.35 + impact * 3.;
     float flare = smoothstep(.1, .9, turbulence(place * .03, u_time).y);
-    energy += u_ignition * flare * smoothstep(.02, .11, length(travel));
+    energy += u_ignition * flare * smoothstep(mix(.02, .12, u_dust), mix(.11, .5, u_dust), length(travel));
     heat = min(1., max(heat, energy));
-    vec2 shown = abs(travel.xy + (shift.xy - before.xy) / u_step);
+    vec2 shown = abs(travel.xy + (shift.xy - lag.xy) / u_step);
     float brightness = max(min(1., (shown.x + shown.y) * 2.4 + impact * 3.), a_speed.w * exp(-u_step / 110.));
 
     v_place = vec4(place, formed);
@@ -171,6 +190,7 @@ uniform float u_time;
 uniform float u_glow;
 uniform float u_solid;
 uniform float u_dust;
+uniform float u_born;
 uniform float u_shine;
 uniform float u_warmth;
 uniform float u_pulse;
@@ -193,6 +213,8 @@ vec2 swirl(vec2 at) {
 void main() {
     gl_Position = vec4(2., 2., 0., 1.);
     gl_PointSize = 1.;
+    float rank = fract(float(gl_VertexID) * .618034);
+    if (rank >= u_born) return;
     vec3 p = a_place.xyz;
     float formed = a_place.w, brightness = a_speed.w, reach = a_normal.w;
     float side = sideOf(a_normal.xyz);
@@ -200,7 +222,6 @@ void main() {
     vec3 normal = rotated(facing);
     float faced = step(.5, dot(normal, normal));
     float density = .62 + .28 * brightness;
-    density = mix(density, .64 * max(0., 1. - abs(p.x) / ${DUST_RADIUS}.), u_dust * (1. - formed));
     float away = abs(mod(u_heading + (side < 0. ? PI : 0.) - a_view.x + PI, 2. * PI) - PI);
     float seen = a_view.y < PI ? smoothstep(-.12, .12, a_view.y - away) : 1.;
     float surface = density * 1.5 * seen * mix(1., smoothstep(.02, .22, normal.z), faced);
@@ -295,6 +316,7 @@ void main() {
     float volume = clamp(density + thickness * .023 + .5 * warmed, min(.19, density), 1.);
     surface *= mix(.3, 1., smoothstep(-46., 4., p.z));
     float alpha = mix(volume * mix(1., seen, formed), min(1., surface), u_solid) * clamp(min(room.x, room.y) / u_fade, 0., 1.);
+    alpha *= smoothstep(0., .3, 1. - rank / u_born);
     alpha *= mix(layer < 2. ? 1. : fine * .8, life, u_current);
     alpha *= mix(1., mix(1., .6, smoothstep(20., 90., flown)) * (1. - smoothstep(130., 230., flown)), u_haze);
     if (u_glow > 0.) alpha = glowing * glowing * u_glow * u_copies + (aura + beam * u_copies) * alpha;
@@ -316,6 +338,7 @@ void main() {
     light += faced * u_solid * (.39 * dot(normal, vec3(-.35, -.62, .7)) - .32 + .3 * shine + .42 * rim * rim);
     float spark = pow(.5 + .5 * sin(u_time * 1.7 + phase * 5.), 40.);
     light += logo * (.06 + .65 * spark) + power * .66 - .25 * haze;
+    light -= u_dust * (1. - u_solid) * .3;
     light -= (1. - u_solid) * 1.1 * max(0., .62 - volume);
     if (u_current > 0.) {
         float speck = fract(phase * 7.31);
