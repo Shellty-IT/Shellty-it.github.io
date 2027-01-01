@@ -7,7 +7,7 @@ const DENSITY = .16;
 const GLOW = .11;
 const MIN_COUNT = 9000;
 const FLOAT_ZERO = -0;
-const MAX_COUNT = 30000;
+const MAX_COUNT = 26000;
 const HOLOGRAM_BATCH = 512;
 const PREPARATION_BUDGET = 5;
 const IDLE_PREPARATION_BUDGET = 8;
@@ -51,7 +51,7 @@ const AURA_SIZE = 4.2;
 const AURA_LIMIT = 140;
 const SWAY_PERIOD = 7000;
 const FIELD_DEPTH = 16;
-const STREAM_LAYERS = 5;
+const STREAM_LAYERS = 4;
 const STREAM_STEPS = 6;
 const BEAM_SPRITES = 16;
 const HEAT_STRIDE = 11;
@@ -137,10 +137,14 @@ void main() {
         for (int i = 0; i < ${STREAM_STEPS}; i++) {
             float inside = (field.r - .5) * ${FIELD_DEPTH}.;
             vec2 slope = field.gb * 2. - 1.;
-            vec2 heading = swirl(at);
-            heading -= slope * dot(heading, slope) * (1. - smoothstep(.5, 6., inside));
-            heading = mix(heading, vec2(-slope.y, slope.x), rim);
-            vec2 next = at + mix(heading, outward, circuit) * stride;
+            vec2 heading = outward;
+            if (rim > 0.) {
+                heading = vec2(-slope.y, slope.x);
+            } else if (circuit == 0.) {
+                heading = swirl(at);
+                heading -= slope * dot(heading, slope) * (1. - smoothstep(.5, 6., inside));
+            }
+            vec2 next = at + heading * stride;
             vec4 ahead = fieldAt(next);
             inside = (ahead.r - .5) * ${FIELD_DEPTH}.;
             if (inside < -3.) break;
@@ -199,7 +203,8 @@ void main() {
         v_color = vec4(mix(vec3(.04, .5, 1.), vec3(.53, .88, 1.), hot), 1.) * alpha;
         return;
     }
-    gl_PointSize = max(2.7, a_look.x * zoom * u_scale) * (1. + .15 * power);
+    float diameter = mix(a_look.x, .96, .55 * u_solid);
+    gl_PointSize = max(2.7 - .65 * u_current, diameter * zoom * u_scale) * (1. + .15 * power);
     float gleam = sin(p.y * .105 + p.x * .058 - u_time * 2.8 + streamY);
     float light = a_look.y + .12 * gleam + .006 * p.z + .07 * depthFlow;
     float shine = pow(max(0., dot(normal, vec3(-.24, -.3, .923))), 22.);
@@ -435,16 +440,16 @@ class Particle {
     }
 }
 
-function particleLayout(canvas, { fill = FILL, density = DENSITY, minCount = MIN_COUNT, maxCount = MAX_COUNT, physics }) {
+function particleLayout(canvas, { fill = FILL, density = DENSITY, minCount = MIN_COUNT, physics }) {
     if (!window.Path2D || !window.WebGL2RenderingContext || !window.ResizeObserver) return null;
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
     if (!gl) return null;
     const stage = canvas.parentElement;
     const span = Math.min(stage.clientWidth, stage.clientHeight) * fill;
     if (!span) return null;
-    const wanted = Math.round(Math.max(minCount, Math.min(maxCount, span * span * density)));
+    const wanted = Math.max(minCount, Math.round(span * span * density));
     const copies = physics === 'hologram' && wanted > MAX_COUNT ? 2 : 1;
-    return { gl, stage, copies, sampleCount: Math.ceil(wanted / copies) };
+    return { gl, stage, copies, sampleCount: Math.min(MAX_COUNT, Math.ceil(wanted / copies)) };
 }
 
 function isTurned(normalX, normalZ, cosY, sinY) {

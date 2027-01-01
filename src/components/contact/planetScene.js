@@ -19,8 +19,8 @@ const TRAVEL = 2;
 const SETTLED = DELAY + TRAVEL + .2;
 const DUST = 380;
 const ICON_REACH = .66;
-const GLOW = .2;
-const GLOW_STRIDE = 4;
+const GLOW = .32;
+const GLOW_STRIDE = 7;
 const TEAR_FROM = .35;
 const TEAR_FULL = 1.1;
 const REST = 2500;
@@ -142,7 +142,8 @@ void main() {
                 shown *= 1. - smoothstep(.1, .75, cleared);
             }
             if (kind == ${KIND.aloft}) shown *= 1. - smoothstep(1.02, 1.16, p.y);
-            light += step(0., flow) * 1.2 * pow(max(0., cos((flow - state.x * .9) * ${TAU})), 14.);
+            if (shown == 0. && formed == 1. && u_step == 0.) return;
+            if (flow >= 0.) light += 1.2 * pow(max(0., cos((flow - state.x * .9) * ${TAU})), 14.);
         } else if (kind == ${KIND.ring}) {
             float angle = p.y - state.x * 1.6 / p.x;
             p = pose(vec3(cos(angle) * p.x, p.z, sin(angle) * p.x), lean);
@@ -150,8 +151,9 @@ void main() {
             float shade = toward < 0. ? smoothstep(.92, 1.06, length(p - SUN * toward)) : 1.;
             light *= mix(.12, 1., shade) * (.92 + .22 * p.z);
         } else if (kind == ${KIND.icon}) {
-            float angle = length(p.xy) * ICON_REACH;
-            float bend = sin(angle) / max(.0001, length(p.xy));
+            float distanceFromCenter = length(p.xy);
+            float angle = distanceFromCenter * ICON_REACH;
+            float bend = sin(angle) / max(.0001, distanceFromCenter);
             float glint = pow(max(0., cos((p.x + p.y) * 1.5 - u_time * .9)), 24.);
             float shade = smoothstep(-.8, .6, p.x * .5 + p.y * .7);
             light = light * (1.22 - .5 * shade) + .5 * glint * p.z;

@@ -346,14 +346,29 @@ export function buildIcon(inside, cells) {
     const step = 2 / cells;
     const points = [];
     for (let row = 0; row < cells; row++) {
-        const stagger = row % 2 ? .72 : .28;
+        const stagger = row % 2 ? .75 : .25;
+        const v = (row + .5) * step - 1;
         for (let column = 0; column < cells; column++) {
-            const u = (column + stagger + (random() - .5) * .5) * step - 1;
-            const v = (row + .25 + random() * .5) * step - 1;
+            const u = (column + stagger) * step - 1;
             if (!inside(u, v)) continue;
-            const edge = !inside(u + step, v) || !inside(u - step, v) || !inside(u, v + step) || !inside(u, v - step);
-            if (edge) points.push(point(KIND.icon, [u, v, .12 + random() * .66], .55));
-            points.push(point(KIND.icon, [u, v, 1], edge ? 1.55 : .74 + random() * .2, { size: edge ? 1.15 : 1.1 }));
+            const dx = !inside(u + step, v) ? step : !inside(u - step, v) ? -step : 0;
+            const dy = !inside(u, v + step) ? step : !inside(u, v - step) ? -step : 0;
+            const edge = dx !== 0 || dy !== 0;
+            let x, y;
+            if (edge) {
+                const offset = inside(u + dx * .5, v + dy * .5) ? .25 : -.25;
+                x = u + dx * offset;
+                y = v + dy * offset;
+            } else {
+                x = u + (random() - .5) * step * .36;
+                y = v + (random() - .5) * step * .36;
+            }
+            if (!inside(x, y)) {
+                x = u;
+                y = v;
+            }
+            if (edge) points.push(point(KIND.icon, [x, y, .12 + random() * .66], .55));
+            points.push(point(KIND.icon, [x, y, 1], edge ? 1.55 : .74 + random() * .2, { size: 1.1 }));
         }
     }
     return points;
